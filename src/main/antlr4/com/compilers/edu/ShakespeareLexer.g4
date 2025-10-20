@@ -21,7 +21,7 @@ EXEUNT           : E X E U N T                    ; // stylistically
 GOTO             : ORDER ' ' ADVANCE ' ' 'to '    ;
 
 fragment ORDER   : L'et us' | W'e shall' | W'e must' ;
-fragment ADVANCE : 'return' | 'proceed'              ;
+fragment ADVANCE : R'eturn' | P'roceed'              ;
 
 // Stacks
 REMEMBER : R'emember';
