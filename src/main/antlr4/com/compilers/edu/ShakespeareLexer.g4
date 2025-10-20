@@ -107,7 +107,7 @@ OTHER_PUNC : [,;/\-—] -> skip ;
 // Roman Numerals
 mode NUMERAL;
 
-ROMAN_NUMERAL      : THOUS                ;
+ROMAN_NUMERAL      : THOUS -> popMode     ;
 
 fragment THOUS     : MS | (MS? FIVEHUNDS) ;
 fragment FIVEHUNDS : DS | (DS? HUNDS)     ;
@@ -131,5 +131,3 @@ fragment NINETY    : 'XC'                 ;
 fragment FORTY     : 'XL'                 ;
 fragment NINE      : 'IX'                 ;
 fragment FOUR      : 'IV'                 ;
-
-END_OF_MODE        : ':' | '.' -> popMode ;
