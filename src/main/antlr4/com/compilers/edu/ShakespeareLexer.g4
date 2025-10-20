@@ -1,0 +1,118 @@
+lexer grammar ShakespeareLexer;
+
+// Control Flow
+ACT              : 'Act'                             ;
+SCENE            : 'Scene'                           ;
+ENTER            : 'Enter'                           ;
+EXIT             : 'Exit'                            ;
+EXEUNT           : 'Exeunt'                          ;
+GOTO             : ORDER ' ' ADVANCE ' ' 'to '       ;
+
+fragment ORDER   : 'Let us' | 'We shall' | 'We must' ;
+fragment ADVANCE : 'return' | 'proceed'              ;
+
+// Stacks
+REMEMBER : R'emember';
+RECALL : R'ecall';
+
+// Input-Output
+INT_IN   : LISTEN ' ' HEART ;
+CHAR_IN  : OPEN ' ' MIND    ;
+INT_OUT  : OPEN ' ' HEART   ;
+CHAR_OUT : SPEAK ' ' MIND   ;
+
+fragment LISTEN : 'Listen to';
+fragment OPEN : 'Open';
+fragment SPEAK: 'Speak';
+fragment HEART : ('your ' | 'thy ') 'heart' ;
+fragment MIND : ('your ' | 'thy ') 'mind';
+
+// Mathematics
+SUM    : S'um'           ;
+DIFF   : D'ifference'    ;
+PROD   : P'roduct'       ;
+DIV    : Q'uotient'      ;
+SQUARE : S'quare'        ;
+ROOT   : S'quare' R'oot' ;
+CUBE   : C'ube'          ;
+
+// Comparison
+IFSO  : 'If so,' ;
+AS    : 'as'     ;
+THAN  : 'than'   ;
+NOT   : 'not'    ;
+
+// Roman Numerals
+ROMAN_NUMERAL      : THOUS                ;
+
+fragment THOUS     : MS | (MS? FIVEHUNDS) ;
+fragment FIVEHUNDS : DS | (DS? HUNDS)     ;
+fragment HUNDS     : CS | (CS? FIFTIES)   ;
+fragment FIFTIES   : LS | (LS? TENS)      ;
+fragment TENS      : XS | (XS? FIVES)     ;
+fragment FIVES     : VS | (VS? ONES)      ;
+fragment ONES      : IS                   ;
+
+fragment MS        : 'M'+ | 'M'* NINEHUND ;
+fragment DS        : 'D'+ | 'D'* FOURHUND ;
+fragment CS        : 'C'+ | 'C'* NINETY   ;
+fragment LS        : 'L'+ | 'L'* FORTY    ;
+fragment XS        : 'X'+ | 'X'* NINE     ;
+fragment VS        : 'V'+ | 'V'* FOUR     ;
+fragment IS        : 'I'+                 ;
+
+fragment NINEHUND  : 'CM'                 ;
+fragment FOURHUND  : 'CD'                 ;
+fragment NINETY    : 'XC'                 ;
+fragment FORTY     : 'XL'                 ;
+fragment NINE      : 'IX'                 ;
+fragment FOUR      : 'IV'                 ;
+
+// Grammatical particles - has to go after numerals because of "I"
+COPULA : A'm' | A're' | I's' | W'as' | W'ere' ;
+
+FIRST_P  : I | M'y' | M'e' ;
+SECOND_P : Y'ou' | Y'our' | Y'ourself'
+         | T'hou' | T'hee' | T'hy' | T'hine' | T'hyself'
+         ;
+
+// General text
+WORD     : [a-zA-Z]+ ('\''[a-zA-Z]+)? ;
+LBRACK   : '['       ;
+RBRACK   : ']'       ;
+PUNC     : [.!]      ;
+COMMA    : ','       ;
+APO      : '\''      ;
+COLON    : ':'       ;
+QUESTION : '?'       ;
+
+// Whitespace
+WS   :	[ \n\r\t\f]+ -> skip;
+
+// Case-Insensitive Letters
+fragment A : [aA] ;
+fragment B : [bB] ;
+fragment C : [cC] ;
+fragment D : [dD] ;
+fragment E : [eE] ;
+fragment F : [fF] ;
+fragment G : [gG] ;
+fragment H : [hH] ;
+fragment I : [iI] ;
+fragment J : [jJ] ;
+fragment K : [kK] ;
+fragment L : [lL] ;
+fragment M : [mM] ;
+fragment N : [nN] ;
+fragment O : [oO] ;
+fragment P : [pP] ;
+fragment Q : [qQ] ;
+fragment R : [rR] ;
+fragment S : [sS] ;
+fragment T : [tT] ;
+fragment U : [uU] ;
+fragment V : [vV] ;
+fragment W : [wW] ;
+fragment X : [xX] ;
+fragment Y : [yY] ;
+fragment Z : [zZ] ;
