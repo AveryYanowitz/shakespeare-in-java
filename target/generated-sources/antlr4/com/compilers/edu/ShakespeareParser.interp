@@ -1,5 +1,6 @@
 token literal names:
 null
+null
 'Act'
 'Scene'
 'Enter'
@@ -27,18 +28,20 @@ null
 null
 null
 null
-null
 '['
 ']'
 null
 ','
-'\''
 ':'
 '?'
+'-'
+null
+null
 null
 
 token symbolic names:
 null
+NAME
 ACT
 SCENE
 ENTER
@@ -62,23 +65,24 @@ IFSO
 AS
 THAN
 NOT
-ROMAN_NUMERAL
 COPULA
 FIRST_P
 SECOND_P
 WORD
 LBRACK
 RBRACK
-PUNC
+DECL_END
 COMMA
-APO
 COLON
 QUESTION
+HYPHEN
 WS
+OTHER_PUNC
+ROMAN_NUMERAL
 
 rule names:
 program
 
 
 atn:
-[4, 1, 36, 5, 2, 0, 7, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 3, 0, 2, 1, 0, 0, 0, 2, 3, 5, 6, 0, 0, 3, 1, 1, 0, 0, 0, 0]
+[4, 1, 38, 5, 2, 0, 7, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 3, 0, 2, 1, 0, 0, 0, 2, 3, 5, 7, 0, 0, 3, 1, 1, 0, 0, 0, 0]

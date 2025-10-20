@@ -1,8 +1,4 @@
 // Generated from /Users/averyy/Desktop/Programming/Compilers/Conference Project/shakespeare-lang/src/main/antlr4/com/compilers/edu/ShakespeareParser.g4 by ANTLR 4.9.2
-
-    import java.util.Set;
-    import com.compilers.edu.util.FileToString;
-
 import org.antlr.v4.runtime.atn.*;
 import org.antlr.v4.runtime.dfa.DFA;
 import org.antlr.v4.runtime.*;
@@ -20,11 +16,12 @@ public class ShakespeareParser extends Parser {
 	protected static final PredictionContextCache _sharedContextCache =
 		new PredictionContextCache();
 	public static final int
-		ACT=1, SCENE=2, ENTER=3, EXIT=4, EXEUNT=5, GOTO=6, REMEMBER=7, RECALL=8, 
-		INT_IN=9, CHAR_IN=10, INT_OUT=11, CHAR_OUT=12, COPULA=13, FIRST_P=14, 
-		SECOND_P=15, SUM=16, DIFF=17, PROD=18, DIV=19, ROOT=20, SQUARE=21, CUBE=22, 
-		IFSO=23, AS=24, THAN=25, NOT=26, SENTENCE=27, LBRACK=28, RBRACK=29, DECL=30, 
-		COMMA=31, APO=32, COLON=33, QUESTION=34, ROMAN_NUMERAL=35, WS=36;
+		NAME=1, ACT=2, SCENE=3, ENTER=4, EXIT=5, EXEUNT=6, GOTO=7, REMEMBER=8, 
+		RECALL=9, INT_IN=10, CHAR_IN=11, INT_OUT=12, CHAR_OUT=13, SUM=14, DIFF=15, 
+		PROD=16, DIV=17, SQUARE=18, ROOT=19, CUBE=20, IFSO=21, AS=22, THAN=23, 
+		NOT=24, ROMAN_NUMERAL=25, COPULA=26, FIRST_P=27, SECOND_P=28, SENTENCE=29, 
+		LBRACK=30, RBRACK=31, DECL_END=32, COMMA=33, APO=34, COLON=35, QUESTION=36, 
+		WS=37;
 	public static final int
 		RULE_program = 0;
 	private static String[] makeRuleNames() {
@@ -36,21 +33,20 @@ public class ShakespeareParser extends Parser {
 
 	private static String[] makeLiteralNames() {
 		return new String[] {
-			null, "'Act'", "'Scene'", "'Enter'", "'Exit'", "'Exeunt'", null, null, 
-			null, null, null, null, null, null, null, null, "'sum'", "'difference'", 
-			"'product'", "'quotient'", "'square root'", "'square'", "'cube'", "'If so,'", 
-			"'as'", "'than'", "'not'", null, "'['", "']'", null, "','", "'''", "':'", 
-			"'?'"
+			null, null, "'Act'", "'Scene'", "'Enter'", "'Exit'", "'Exeunt'", null, 
+			null, null, null, null, null, null, null, null, null, null, null, null, 
+			null, "'If so,'", "'as'", "'than'", "'not'", null, null, null, null, 
+			null, "'['", "']'", null, "','", "'''", "':'", "'?'"
 		};
 	}
 	private static final String[] _LITERAL_NAMES = makeLiteralNames();
 	private static String[] makeSymbolicNames() {
 		return new String[] {
-			null, "ACT", "SCENE", "ENTER", "EXIT", "EXEUNT", "GOTO", "REMEMBER", 
-			"RECALL", "INT_IN", "CHAR_IN", "INT_OUT", "CHAR_OUT", "COPULA", "FIRST_P", 
-			"SECOND_P", "SUM", "DIFF", "PROD", "DIV", "ROOT", "SQUARE", "CUBE", "IFSO", 
-			"AS", "THAN", "NOT", "SENTENCE", "LBRACK", "RBRACK", "DECL", "COMMA", 
-			"APO", "COLON", "QUESTION", "ROMAN_NUMERAL", "WS"
+			null, "NAME", "ACT", "SCENE", "ENTER", "EXIT", "EXEUNT", "GOTO", "REMEMBER", 
+			"RECALL", "INT_IN", "CHAR_IN", "INT_OUT", "CHAR_OUT", "SUM", "DIFF", 
+			"PROD", "DIV", "SQUARE", "ROOT", "CUBE", "IFSO", "AS", "THAN", "NOT", 
+			"ROMAN_NUMERAL", "COPULA", "FIRST_P", "SECOND_P", "SENTENCE", "LBRACK", 
+			"RBRACK", "DECL_END", "COMMA", "APO", "COLON", "QUESTION", "WS"
 		};
 	}
 	private static final String[] _SYMBOLIC_NAMES = makeSymbolicNames();
@@ -99,10 +95,6 @@ public class ShakespeareParser extends Parser {
 	@Override
 	public ATN getATN() { return _ATN; }
 
-	 
-	    FileToString fts = new FileToString("allchars.txt");
-	    Set<String> validNames = fts.getLineSetOrNone();
-
 	public ShakespeareParser(TokenStream input) {
 		super(input);
 		_interp = new ParserATNSimulator(this,_ATN,_decisionToDFA,_sharedContextCache);
@@ -138,8 +130,8 @@ public class ShakespeareParser extends Parser {
 	}
 
 	public static final String _serializedATN =
-		"\3\u608b\ua72a\u8133\ub9ed\u417c\u3be7\u7786\u5964\3&\7\4\2\t\2\3\2\3"+
-		"\2\3\2\2\2\3\2\2\2\2\5\2\4\3\2\2\2\4\5\7\b\2\2\5\3\3\2\2\2\2";
+		"\3\u608b\ua72a\u8133\ub9ed\u417c\u3be7\u7786\u5964\3\'\7\4\2\t\2\3\2\3"+
+		"\2\3\2\2\2\3\2\2\2\2\5\2\4\3\2\2\2\4\5\7\t\2\2\5\3\3\2\2\2\2";
 	public static final ATN _ATN =
 		new ATNDeserializer().deserialize(_serializedATN.toCharArray());
 	static {

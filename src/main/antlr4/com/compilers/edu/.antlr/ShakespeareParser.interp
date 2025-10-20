@@ -1,5 +1,6 @@
 token literal names:
 null
+null
 'Act'
 'Scene'
 'Enter'
@@ -15,17 +16,18 @@ null
 null
 null
 null
-'sum'
-'difference'
-'product'
-'quotient'
-'square root'
-'square'
-'cube'
+null
+null
+null
+null
 'If so,'
 'as'
 'than'
 'not'
+null
+null
+null
+null
 null
 '['
 ']'
@@ -35,10 +37,10 @@ null
 ':'
 '?'
 null
-null
 
 token symbolic names:
 null
+NAME
 ACT
 SCENE
 ENTER
@@ -51,29 +53,29 @@ INT_IN
 CHAR_IN
 INT_OUT
 CHAR_OUT
-COPULA
-FIRST_P
-SECOND_P
 SUM
 DIFF
 PROD
 DIV
-ROOT
 SQUARE
+ROOT
 CUBE
 IFSO
 AS
 THAN
 NOT
+ROMAN_NUMERAL
+COPULA
+FIRST_P
+SECOND_P
 SENTENCE
 LBRACK
 RBRACK
-DECL
+DECL_END
 COMMA
 APO
 COLON
 QUESTION
-ROMAN_NUMERAL
 WS
 
 rule names:
@@ -81,4 +83,4 @@ program
 
 
 atn:
-[3, 24715, 42794, 33075, 47597, 16764, 15335, 30598, 22884, 3, 38, 7, 4, 2, 9, 2, 3, 2, 3, 2, 3, 2, 2, 2, 3, 2, 2, 2, 2, 5, 2, 4, 3, 2, 2, 2, 4, 5, 7, 8, 2, 2, 5, 3, 3, 2, 2, 2, 2]
+[3, 24715, 42794, 33075, 47597, 16764, 15335, 30598, 22884, 3, 39, 7, 4, 2, 9, 2, 3, 2, 3, 2, 3, 2, 2, 2, 3, 2, 2, 2, 2, 5, 2, 4, 3, 2, 2, 2, 4, 5, 7, 9, 2, 2, 5, 3, 3, 2, 2, 2, 2]

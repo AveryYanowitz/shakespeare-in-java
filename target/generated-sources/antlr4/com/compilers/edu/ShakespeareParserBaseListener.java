@@ -1,10 +1,6 @@
 // Generated from com/compilers/edu/ShakespeareParser.g4 by ANTLR 4.13.2
 package com.compilers.edu;
 
-    import java.util.Set;
-    import com.compilers.edu.util.FileToString;
-
-
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.tree.ErrorNode;
 import org.antlr.v4.runtime.tree.TerminalNode;

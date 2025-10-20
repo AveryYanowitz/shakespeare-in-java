@@ -1,12 +1,24 @@
 lexer grammar ShakespeareLexer;
 
+@header {
+    import java.util.Set;
+    import com.compilers.edu.util.FileToString;
+}
+@members { 
+    FileToString fts = new FileToString("allchars.txt");
+    Set<String> validNames = fts.getLineSetOrNone();
+}
+
+tokens {NAME}
+
+
 // Control Flow
-ACT              : 'Act'                             ;
-SCENE            : 'Scene'                           ;
-ENTER            : 'Enter'                           ;
-EXIT             : 'Exit'                            ;
-EXEUNT           : 'Exeunt'                          ;
-GOTO             : ORDER ' ' ADVANCE ' ' 'to '       ;
+ACT              : 'Act'    -> pushMode(NUMERAL)  ;
+SCENE            : 'Scene'  -> pushMode(NUMERAL)  ;
+ENTER            : 'Enter'                        ;
+EXIT             : 'Exit'                         ;
+EXEUNT           : 'Exeunt'                       ;
+GOTO             : ORDER ' ' ADVANCE ' ' 'to '    ;
 
 fragment ORDER   : 'Let us' | 'We shall' | 'We must' ;
 fragment ADVANCE : 'return' | 'proceed'              ;
@@ -42,32 +54,6 @@ AS    : 'as'     ;
 THAN  : 'than'   ;
 NOT   : 'not'    ;
 
-// Roman Numerals
-ROMAN_NUMERAL      : THOUS                ;
-
-fragment THOUS     : MS | (MS? FIVEHUNDS) ;
-fragment FIVEHUNDS : DS | (DS? HUNDS)     ;
-fragment HUNDS     : CS | (CS? FIFTIES)   ;
-fragment FIFTIES   : LS | (LS? TENS)      ;
-fragment TENS      : XS | (XS? FIVES)     ;
-fragment FIVES     : VS | (VS? ONES)      ;
-fragment ONES      : IS                   ;
-
-fragment MS        : 'M'+ | 'M'* NINEHUND ;
-fragment DS        : 'D'+ | 'D'* FOURHUND ;
-fragment CS        : 'C'+ | 'C'* NINETY   ;
-fragment LS        : 'L'+ | 'L'* FORTY    ;
-fragment XS        : 'X'+ | 'X'* NINE     ;
-fragment VS        : 'V'+ | 'V'* FOUR     ;
-fragment IS        : 'I'+                 ;
-
-fragment NINEHUND  : 'CM'                 ;
-fragment FOURHUND  : 'CD'                 ;
-fragment NINETY    : 'XC'                 ;
-fragment FORTY     : 'XL'                 ;
-fragment NINE      : 'IX'                 ;
-fragment FOUR      : 'IV'                 ;
-
 // Grammatical particles - has to go after numerals because of "I"
 COPULA : A'm' | A're' | I's' | W'as' | W'ere' ;
 
@@ -77,17 +63,14 @@ SECOND_P : Y'ou' | Y'our' | Y'ourself'
          ;
 
 // General text
-WORD     : [a-zA-Z]+ ('\''[a-zA-Z]+)? ;
-LBRACK   : '['       ;
-RBRACK   : ']'       ;
-PUNC     : [.!]      ;
-COMMA    : ','       ;
-APO      : '\''      ;
-COLON    : ':'       ;
-QUESTION : '?'       ;
-
-// Whitespace
-WS   :	[ \n\r\t\f]+ -> skip;
+WORD : [a-zA-Z']+ ;
+LBRACK    : '['       ;
+RBRACK    : ']'       ;
+DECL_END  : [.!]      ;
+COMMA     : ','       ;
+COLON     : ':'       ;
+QUESTION  : '?'       ;
+HYPHEN    : '-'       ;
 
 // Case-Insensitive Letters
 fragment A : [aA] ;
@@ -116,3 +99,37 @@ fragment W : [wW] ;
 fragment X : [xX] ;
 fragment Y : [yY] ;
 fragment Z : [zZ] ;
+
+// Ignore
+WS   :	[ \n\r\t\f]+  -> skip ;
+OTHER_PUNC : [,;/\-—] -> skip ;
+
+// Roman Numerals
+mode NUMERAL;
+
+ROMAN_NUMERAL      : THOUS                ;
+
+fragment THOUS     : MS | (MS? FIVEHUNDS) ;
+fragment FIVEHUNDS : DS | (DS? HUNDS)     ;
+fragment HUNDS     : CS | (CS? FIFTIES)   ;
+fragment FIFTIES   : LS | (LS? TENS)      ;
+fragment TENS      : XS | (XS? FIVES)     ;
+fragment FIVES     : VS | (VS? ONES)      ;
+fragment ONES      : IS                   ;
+
+fragment MS        : 'M'+ | 'M'* NINEHUND ;
+fragment DS        : 'D'+ | 'D'* FOURHUND ;
+fragment CS        : 'C'+ | 'C'* NINETY   ;
+fragment LS        : 'L'+ | 'L'* FORTY    ;
+fragment XS        : 'X'+ | 'X'* NINE     ;
+fragment VS        : 'V'+ | 'V'* FOUR     ;
+fragment IS        : 'I'+                 ;
+
+fragment NINEHUND  : 'CM'                 ;
+fragment FOURHUND  : 'CD'                 ;
+fragment NINETY    : 'XC'                 ;
+fragment FORTY     : 'XL'                 ;
+fragment NINE      : 'IX'                 ;
+fragment FOUR      : 'IV'                 ;
+
+END_OF_MODE        : ':' | '.' -> popMode ;
