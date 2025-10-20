@@ -13,14 +13,14 @@ tokens {NAME}
 
 
 // Control Flow
-ACT              : 'Act'    -> pushMode(NUMERAL)  ;
-SCENE            : 'Scene'  -> pushMode(NUMERAL)  ;
-ENTER            : 'Enter'                        ;
-EXIT             : 'Exit'                         ;
-EXEUNT           : 'Exeunt'                       ;
+ACT              : A'ct'    -> pushMode(NUMERAL)  ;
+SCENE            : S'cene'  -> pushMode(NUMERAL)  ;
+ENTER            : E N T E R                      ; // these 3 can be in
+EXIT             : E X I T                        ; // caps or lower-case,
+EXEUNT           : E X E U N T                    ; // stylistically
 GOTO             : ORDER ' ' ADVANCE ' ' 'to '    ;
 
-fragment ORDER   : 'Let us' | 'We shall' | 'We must' ;
+fragment ORDER   : L'et us' | W'e shall' | W'e must' ;
 fragment ADVANCE : 'return' | 'proceed'              ;
 
 // Stacks
