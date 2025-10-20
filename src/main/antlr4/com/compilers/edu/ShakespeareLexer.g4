@@ -13,8 +13,8 @@ tokens {NAME}
 
 
 // Control Flow
-ACT              : A'ct'    -> pushMode(NUMERAL)  ;
-SCENE            : S'cene'  -> pushMode(NUMERAL)  ;
+ACT              : A'ct '    -> pushMode(NUMERAL)  ;
+SCENE            : S'cene '  -> pushMode(NUMERAL)  ;
 ENTER            : E N T E R                      ; // these 3 can be in
 EXIT             : E X I T                        ; // caps or lower-case,
 EXEUNT           : E X E U N T                    ; // stylistically
@@ -40,13 +40,16 @@ fragment HEART : ('your ' | 'thy ') 'heart' ;
 fragment MIND : ('your ' | 'thy ') 'mind';
 
 // Mathematics
-SUM    : S'um'           ;
-DIFF   : D'ifference'    ;
-PROD   : P'roduct'       ;
-DIV    : Q'uotient'      ;
-SQUARE : S'quare'        ;
-ROOT   : S'quare' R'oot' ;
-CUBE   : C'ube'          ;
+SUM    : THE 'sum of'         ;
+DIFF   : THE 'difference ' 
+        ('of' | 'between')    ;
+PROD   : THE 'product of'     ;
+DIV    : THE 'quotient of'    ;
+SQUARE : THE 'square of'      ;
+ROOT   : THE 'square root of' ;
+CUBE   : THE 'cube of'        ;
+
+fragment THE : T'he ';
 
 // Comparison
 IFSO  : 'If so,' ;
@@ -102,7 +105,7 @@ fragment Z : [zZ] ;
 
 // Ignore
 WS   :	[ \n\r\t\f]+  -> skip ;
-OTHER_PUNC : [,;/\-—] -> skip ;
+OTHER_PUNC : [,;/\-—()] -> skip ;
 
 // Roman Numerals
 mode NUMERAL;
