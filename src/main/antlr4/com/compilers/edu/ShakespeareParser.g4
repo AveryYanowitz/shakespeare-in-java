@@ -4,5 +4,4 @@ options {
 	tokenVocab=ShakespeareLexer;
 }
 
-
-program: GOTO;
+title: .*? DOT NAME EOF;

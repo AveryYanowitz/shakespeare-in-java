@@ -12,6 +12,16 @@ public class GetCharNames {
     
     private final static String CRITICAL_STR = "<p class=\"normalsans\">";
 
+    public static String populate(String dir, String filename) {
+        try (FileWriter fw = new FileWriter(dir+"/"+filename)) {
+            init();
+            fw.write(getDelimitedNames("\n"));
+            return "";
+        } catch (IOException ioe) {
+            return _html.toString();
+        }
+    }
+
     private static void init() throws IOException {
         reset();
         
@@ -89,12 +99,6 @@ public class GetCharNames {
 
     private static String clean(String s) {
         return s.replaceAll("'", "\\'").trim();
-    }
-
-    public static void main(String[] args) throws IOException {
-        try (FileWriter fw = new FileWriter("src/main/resources/allchars.txt")) {
-            fw.write(getDelimitedNames("\n"));
-        }
     }
     
 }

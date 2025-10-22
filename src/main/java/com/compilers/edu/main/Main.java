@@ -6,10 +6,12 @@ import java.util.List;
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
+import org.antlr.v4.runtime.RuleContext;
 import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.Vocabulary;
 
 import com.compilers.edu.ShakespeareLexer;
+import com.compilers.edu.ShakespeareParser;
 
 public class Main {
 
@@ -26,8 +28,10 @@ public class Main {
             CommonTokenStream stream = new CommonTokenStream(lexer);
             stream.fill();
             prettyPrint(stream, lexer.getVocabulary());
-            // ShakespeareParser parser = new ShakespeareParser(tokens);
-            // IO.println(parser.program().toStringTree());
+
+            ShakespeareParser parser = new ShakespeareParser(stream);
+            RuleContext ctx = parser.title();
+            IO.println(ctx.toStringTree());
         }
     }
 

@@ -11,10 +11,9 @@ lexer grammar ShakespeareLexer;
 
 tokens {NAME}
 
-
 // Control Flow
-ACT              : A'ct '    -> pushMode(NUMERAL)  ;
-SCENE            : S'cene '  -> pushMode(NUMERAL)  ;
+ACT              : A'ct'    -> pushMode(NUMERAL)  ;
+SCENE            : S'cene'  -> pushMode(NUMERAL)  ;
 ENTER            : E N T E R                      ; // these 3 can be in
 EXIT             : E X I T                        ; // caps or lower-case,
 EXEUNT           : E X E U N T                    ; // stylistically
@@ -66,14 +65,19 @@ SECOND_P : Y'ou' | Y'our' | Y'ourself'
          ;
 
 // General text
-WORD : [a-zA-Z']+ ;
-LBRACK    : '['       ;
-RBRACK    : ']'       ;
-DECL_END  : [.!]      ;
-COMMA     : ','       ;
-COLON     : ':'       ;
-QUESTION  : '?'       ;
-HYPHEN    : '-'       ;
+WORD : [a-zA-Z']+ {
+    if (validNames.contains(getText())) {
+        setType(NAME);
+    }
+};
+LBRACK    : '['        ;
+RBRACK    : ']'        ;
+DOT       : '.'        ;
+EXCL      : '!'        ;
+COMMA     : ','        ;
+COLON     : ':'        ;
+QUESTION  : '?'        ;
+HYPHEN    : '-'        ;
 
 // Case-Insensitive Letters
 fragment A : [aA] ;
