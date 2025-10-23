@@ -65,11 +65,13 @@ SECOND_P : Y'ou' | Y'our' | Y'ourself'
          ;
 
 // General text
-WORD : [a-zA-Z']+ {
+PHRASE : WORD (' ' WORD)* {
     if (validNames.contains(getText())) {
         setType(NAME);
     }
 };
+
+WORD      : [a-zA-Z']+ ;
 LBRACK    : '['        ;
 RBRACK    : ']'        ;
 DOT       : '.'        ;
