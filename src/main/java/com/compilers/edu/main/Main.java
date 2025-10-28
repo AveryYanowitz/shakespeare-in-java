@@ -6,6 +6,7 @@ import java.util.List;
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
+import org.antlr.v4.runtime.RuleContext;
 import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.Vocabulary;
 import org.antlr.v4.runtime.tree.Tree;
@@ -25,12 +26,13 @@ public class Main {
         for (String file : files){
             CharStream in = CharStreams.fromFileName(DIRBASE + file);
             ShakespeareLexer lexer = new ShakespeareLexer(in);
+            Vocabulary vocab = lexer.getVocabulary();
             CommonTokenStream stream = new CommonTokenStream(lexer);
             stream.fill();
             // prettyPrint(stream, lexer.getVocabulary());
 
             ShakespeareParser parser = new ShakespeareParser(stream);
-            printTreeString(parser.program());
+            printTreeString(parser.program(), vocab);
         }
     }
 
@@ -42,10 +44,10 @@ public class Main {
         }
     }
 
-    public static void printTreeString(Tree tree) {
+    public static void printTreeString(Tree tree, Vocabulary vocab) {
         if (tree != null) {
             StringBuilder sb = new StringBuilder();
-            _buildTreeString(sb, "", 0, tree);
+            _buildTreeString(sb, "", 0, tree, vocab);
             System.out.println(sb.toString());
         } else {
             System.out.println("<>");
@@ -53,7 +55,7 @@ public class Main {
     }
 
     private static void _buildTreeString(StringBuilder sb, String parentPrefix,
-                                    int childNum, Tree treeNode) {
+                                    int childNum, Tree treeNode, Vocabulary vocab) {
         final int TAB = 4;
         Object payload = treeNode.getPayload();
 
@@ -62,30 +64,39 @@ public class Main {
         sb.append(nextPrefix);
         sb.append("] ");
 
-        if (payload instanceof Token tk) {
-            sb.append(tk.getText());
-        } else {
-            sb.append(_removeContextSuffix(payload));
-        }
+        _addNodeToSb(sb, payload, vocab);
         sb.append('\n');
 
         for (int i = 0; i < treeNode.getChildCount(); i++) {           
             sb.repeat(' ', 1 + TAB*nextPrefix.length());
             Tree child = treeNode.getChild(i);
-            _buildTreeString(sb, nextPrefix, i, child);
+            _buildTreeString(sb, nextPrefix, i, child, vocab);
         }
     }
 
-    private static String _removeContextSuffix(Object payload) {
-        if (payload == null) {
-            return "null";
+    private static void _addNodeToSb(StringBuilder sb, Object payload, Vocabulary vocab) {
+        switch (payload) {
+            case null -> {
+                sb.append("null");
+            }
+            case Token tk -> {
+                int type = tk.getType();
+                sb.append(vocab.getDisplayName(type));
+                sb.append(" ");
+                sb.append(tk.getText());
+            }
+            case RuleContext rc -> {
+                String className = rc.getClass().getSimpleName();
+                int occurrence = className.lastIndexOf("Context");
+                if (occurrence != -1) {
+                    className = className.substring(0, occurrence);
+                }
+                sb.append(className);
+            }
+            default -> {
+                throw new UnsupportedOperationException(payload.getClass().getSimpleName());
+            }
         }
-        String className = payload.getClass().getSimpleName();
-        int occurrence = className.lastIndexOf("Context");
-        if (occurrence != -1) {
-            return className.substring(0, occurrence);
-        }
-        return className;
     }
 
     private static String _nextPrefix(String parentPrefix, int childNum) {

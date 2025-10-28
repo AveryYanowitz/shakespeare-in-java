@@ -17,7 +17,7 @@ SCENE            : S'cene'  -> pushMode(NUMERAL)  ;
 ENTER            : E N T E R                      ; // these 3 can be in
 EXIT             : E X I T                        ; // caps or lower-case,
 EXEUNT           : E X E U N T                    ; // stylistically
-GOTO             : ORDER ' ' ADVANCE ' ' 'to '    ;
+GOTO             : ORDER ' ' ADVANCE ' to'    ;
 
 fragment ORDER   : L'et us' | W'e shall' | W'e must' ;
 fragment ADVANCE : R'eturn' | P'roceed'              ;
@@ -32,34 +32,36 @@ CHAR_IN  : OPEN ' ' MIND    ;
 INT_OUT  : OPEN ' ' HEART   ;
 CHAR_OUT : SPEAK ' ' MIND   ;
 
-fragment LISTEN : 'Listen to';
-fragment OPEN : 'Open';
-fragment SPEAK: 'Speak';
-fragment HEART : ('your ' | 'thy ') 'heart' ;
-fragment MIND : ('your ' | 'thy ') 'mind';
+fragment LISTEN : 'Listen to'                  ;
+fragment OPEN   : 'Open'                       ;
+fragment SPEAK  : 'Speak'                      ;
+fragment HEART  : ('your' | 'thy') ' ' 'heart' ;
+fragment MIND   : ('your' | 'thy') ' ' 'mind'  ;
 
 // Mathematics
-SUM    : THE 'sum of'         ;
-DIFF   : THE 'difference ' 
-        ('of' | 'between')    ;
-PROD   : THE 'product of'     ;
-DIV    : THE 'quotient of'    ;
-SQUARE : THE 'square of'      ;
-ROOT   : THE 'square root of' ;
-CUBE   : THE 'cube of'        ;
+SUM    : T'he sum of'          ;
+DIFF   : T'he difference ' 
+            ('of' | 'between') ;
 
-fragment THE : T'he ';
+PROD   : T'he product of'      ;
+DIV    : T'he quotient of'     ;
+MOD    : T'he remainder of'    ;
+
+SQUARE : T'he square of'       ;
+CUBE   : T'he cube of'         ;
+ROOT   : T'he square root of'  ;
 
 // Comparison
-IFSO  : 'If so,' ;
+IFSO  : 'If so'  ;
+IFNOT : 'If not' ;
 AS    : 'as'     ;
 THAN  : 'than'   ;
 NOT   : 'not'    ;
 AND   : 'and'    ;
+MORE_  : 'more'   ;
 
-
-// Grammatical particles - has to go after numerals because of "I"
-COPULA : A'm' | A're' | I's' | W'as' | W'ere' ;
+// Grammatical particles
+COPULA : A'm' | A're' | A'rt' | I's' | W'as' | W'ere' ;
 
 FIRST_P   : I | M'y' | M'e' ;
 SECOND_P  : Y'ou' | Y'our' | Y'ourself'
@@ -67,19 +69,21 @@ SECOND_P  : Y'ou' | Y'our' | Y'ourself'
           ;
 
 // General text
+ZERO      : N O T H I N G ;
+
 WORD      : [a-zA-Z']+ {
     if (validNames.contains(getText())) {
         setType(NAME);
     }
 };
 
-LBRACK    : '['             ;
-RBRACK    : ']'             ;
-DOT       : '.'             ;
-EXCL      : '!'             ;
-COMMA     : ','             ;
-COLON     : ':'             ;
-QUESTION  : '?'             ;
+LBRACK  : '['             ;
+RBRACK  : ']'             ;
+DOT     : '.'             ;
+EXCLAIM : '!'             ;
+COMMA   : ','             ;
+COLON   : ':'             ;
+QMARK   : '?'             ;
 
 // Case-Insensitive Letters
 fragment A : [aA] ;
@@ -113,10 +117,14 @@ fragment Z : [zZ] ;
 WS   :	[ \n\r\t\f]+  -> skip ;
 OTHER_PUNC : [;/\-—()] -> skip ;
 
+
+
+
 // Roman Numerals
 mode NUMERAL;
 
 ROMAN_NUMERAL      : THOUS -> popMode     ;
+NUMERAL_WS   :	[ \n\r\t\f]+  -> skip     ;
 
 fragment THOUS     : MS | (MS? FIVEHUNDS) ;
 fragment FIVEHUNDS : DS | (DS? HUNDS)     ;
