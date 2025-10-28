@@ -55,31 +55,31 @@ IFSO  : 'If so,' ;
 AS    : 'as'     ;
 THAN  : 'than'   ;
 NOT   : 'not'    ;
+AND   : 'and'    ;
+
 
 // Grammatical particles - has to go after numerals because of "I"
 COPULA : A'm' | A're' | I's' | W'as' | W'ere' ;
 
-FIRST_P  : I | M'y' | M'e' ;
-SECOND_P : Y'ou' | Y'our' | Y'ourself'
-         | T'hou' | T'hee' | T'hy' | T'hine' | T'hyself'
-         ;
+FIRST_P   : I | M'y' | M'e' ;
+SECOND_P  : Y'ou' | Y'our' | Y'ourself'
+          | T'hou' | T'hee' | T'hy' | T'hine' | T'hyself'
+          ;
 
 // General text
-PHRASE : WORD (' ' WORD)* {
+WORD      : [a-zA-Z']+ {
     if (validNames.contains(getText())) {
         setType(NAME);
     }
 };
 
-WORD      : [a-zA-Z']+ ;
-LBRACK    : '['        ;
-RBRACK    : ']'        ;
-DOT       : '.'        ;
-EXCL      : '!'        ;
-COMMA     : ','        ;
-COLON     : ':'        ;
-QUESTION  : '?'        ;
-HYPHEN    : '-'        ;
+LBRACK    : '['             ;
+RBRACK    : ']'             ;
+DOT       : '.'             ;
+EXCL      : '!'             ;
+COMMA     : ','             ;
+COLON     : ':'             ;
+QUESTION  : '?'             ;
 
 // Case-Insensitive Letters
 fragment A : [aA] ;
@@ -111,7 +111,7 @@ fragment Z : [zZ] ;
 
 // Ignore
 WS   :	[ \n\r\t\f]+  -> skip ;
-OTHER_PUNC : [,;/\-—()] -> skip ;
+OTHER_PUNC : [;/\-—()] -> skip ;
 
 // Roman Numerals
 mode NUMERAL;
