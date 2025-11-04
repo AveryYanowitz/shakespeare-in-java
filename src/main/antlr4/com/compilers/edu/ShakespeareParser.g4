@@ -1,16 +1,42 @@
 parser grammar ShakespeareParser;
 
+@header {
+    import java.util.Set;
+	import java.util.HashSet;
+    import com.compilers.edu.util.FileToString;
+}
+@members { 
+    FileToString fts = new FileToString("allchars.txt");
+    Set<String> validNames = fts.getLineSetOrNone();
+	Set<String> declaredNames = new HashSet<>();
+
+	public boolean foundDeclaredName() { 
+		return declaredNames.contains(_input.LT(1).getText());
+	}
+
+	public boolean foundValidName() {
+		return validNames.contains(_input.LT(1).getText());
+	}
+
+	public void declareName() {
+		declaredNames.add(_input.LT(1).getText());
+	}
+
+}
+
 options {
 	tokenVocab=ShakespeareLexer;
 }
 
-program: title dramatis_personae act+ EOF;
+program: title dramatis_personae act+ EOF
+		| valid_name {declareName();} 
+			declared_name EOF;
 
 title: phrase eos ;
 
 // Dramatis Personae
-dramatis_personae : character_decl+     # DramatisPersonae      ;
-character_decl	  : NAME COMMA phrase eos 	# CharacterDeclaration  ;
+dramatis_personae : character_decl+       # DramatisPersonae           ;
+character_decl	  : valid_name {declareName();} COMMA phrase eos # CharacterDeclaration ;
 
 // Acts and Scenes
 act 	   : act_decl scene+ 						 ;
@@ -20,21 +46,13 @@ act_decl   : ACT ROMAN_NUMERAL (COLON phrase)? eos   ;
 scene_decl : SCENE ROMAN_NUMERAL (COLON phrase)? eos ;
 
 // Stage Directions
-stage_direction : LBRACK ENTER names RBRACK # EnterStatement 
-				| LBRACK EXIT NAME RBRACK 		# ExitStatement
+stage_direction : LBRACK ENTER declared_name (AND declared_name)? RBRACK # EnterStatement 
+				| LBRACK EXIT declared_name RBRACK 		# ExitStatement
 				| LBRACK EXEUNT RBRACK	   	    # ExeuntStatement
 				;
 
-/* I thought about making this recursive, 
-but I think AST-building will be easier 
-if I can use .name() to get a flat list of the names */
-names : NAME
-		  | NAME AND NAME
-		  | (NAME COMMA)+ NAME COMMA AND NAME // oxford comma ftw
-		  ;
-
 // Lines
-line : NAME COLON ((statement eos) | question)+ ;
+line : declared_name COLON ((statement eos) | question)+ ;
 
 // Statements
 statement : INT_IN  # IntegerInputStatement
@@ -74,10 +92,14 @@ arithmetic : op=(SQUARE | CUBE | ROOT) # ExponentialExpression
 		   ;
 
 // Tiny pieces
-phrase	: ~(DOT | EXCLAIM)+? ;
+valid_name 		: {foundValidName()}? ~(DOT | EXCLAIM)+ ;
 
-person : FIRST_P  # FirstPerson
-	   | SECOND_P # SecondPerson
-	   | NAME	  # ThirdPerson
+declared_name	: {foundDeclaredName()}? ~(DOT | EXCLAIM)+ ;
+
+phrase	: ~(DOT | EXCLAIM)+?;
+
+person : FIRST_P 		  # FirstPerson
+	   | SECOND_P 		  # SecondPerson
+	   | declared_name	  # ThirdPerson
        ; 
 eos : DOT | EXCLAIM # EndOfSentence ;

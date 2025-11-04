@@ -29,7 +29,7 @@ public class Main {
             Vocabulary vocab = lexer.getVocabulary();
             CommonTokenStream stream = new CommonTokenStream(lexer);
             stream.fill();
-            // prettyPrint(stream, lexer.getVocabulary());
+            prettyPrint(stream, lexer.getVocabulary());
 
             ShakespeareParser parser = new ShakespeareParser(stream);
             printTreeString(parser.program(), vocab);

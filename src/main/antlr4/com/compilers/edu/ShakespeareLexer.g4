@@ -9,7 +9,7 @@ lexer grammar ShakespeareLexer;
     Set<String> validNames = fts.getLineSetOrNone();
 }
 
-tokens {NAME}
+// tokens {NAME}
 
 // Control Flow
 ACT              : A'ct'    -> pushMode(NUMERAL)  ;
@@ -32,9 +32,9 @@ CHAR_IN  : OPEN ' ' MIND    ;
 INT_OUT  : OPEN ' ' HEART   ;
 CHAR_OUT : SPEAK ' ' MIND   ;
 
-fragment LISTEN : 'Listen to'                  ;
-fragment OPEN   : 'Open'                       ;
-fragment SPEAK  : 'Speak'                      ;
+fragment LISTEN : L 'isten to'                  ;
+fragment OPEN   : O 'pen'                       ;
+fragment SPEAK  : S 'peak'                      ;
 fragment HEART  : ('your' | 'thy') ' ' 'heart' ;
 fragment MIND   : ('your' | 'thy') ' ' 'mind'  ;
 
@@ -58,7 +58,7 @@ AS    : 'as'     ;
 THAN  : 'than'   ;
 NOT   : 'not'    ;
 AND   : 'and'    ;
-MORE_  : 'more'   ;
+MORE_  : 'more'  ;
 
 // Grammatical particles
 COPULA : A'm' | A're' | A'rt' | I's' | W'as' | W'ere' ;
@@ -69,21 +69,21 @@ SECOND_P  : Y'ou' | Y'our' | Y'ourself'
           ;
 
 // General text
-ZERO      : N O T H I N G ;
+ZERO   : N O T H I N G ;
 
-WORD      : [a-zA-Z']+ {
+WORD   : [a-zA-Z']+ /*{
     if (validNames.contains(getText())) {
         setType(NAME);
     }
-};
+}*/; 
 
-LBRACK  : '['             ;
-RBRACK  : ']'             ;
-DOT     : '.'             ;
-EXCLAIM : '!'             ;
-COMMA   : ','             ;
-COLON   : ':'             ;
-QMARK   : '?'             ;
+LBRACK  : '[' ;
+RBRACK  : ']' ;
+DOT     : '.' ;
+EXCLAIM : '!' ;
+COMMA   : ',' ;
+COLON   : ':' ;
+QMARK   : '?' ;
 
 // Case-Insensitive Letters
 fragment A : [aA] ;
@@ -116,9 +116,6 @@ fragment Z : [zZ] ;
 // Ignore
 WS   :	[ \n\r\t\f]+  -> skip ;
 OTHER_PUNC : [;/\-—()] -> skip ;
-
-
-
 
 // Roman Numerals
 mode NUMERAL;
