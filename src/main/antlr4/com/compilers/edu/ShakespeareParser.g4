@@ -9,8 +9,8 @@ program: title dramatis_personae act+ EOF;
 title: phrase eos ;
 
 // Dramatis Personae
-dramatis_personae : character_decl+     # DramatisPersonae      ;
-character_decl	  : NAME COMMA phrase eos 	# CharacterDeclaration  ;
+dramatis_personae : character_decl+     		# DramatisPersonae      ;
+character_decl	  : phrase COMMA phrase eos 	# CharacterDeclaration  ;
 
 // Acts and Scenes
 act 	   : act_decl scene+ 						 ;
@@ -20,21 +20,13 @@ act_decl   : ACT ROMAN_NUMERAL (COLON phrase)? eos   ;
 scene_decl : SCENE ROMAN_NUMERAL (COLON phrase)? eos ;
 
 // Stage Directions
-stage_direction : LBRACK ENTER names RBRACK # EnterStatement 
-				| LBRACK EXIT NAME RBRACK 		# ExitStatement
+stage_direction : LBRACK ENTER phrase (AND phrase)? RBRACK # EnterStatement 
+				| LBRACK EXIT phrase RBRACK 		# ExitStatement
 				| LBRACK EXEUNT RBRACK	   	    # ExeuntStatement
 				;
 
-/* I thought about making this recursive, 
-but I think AST-building will be easier 
-if I can use .name() to get a flat list of the names */
-names : NAME
-		  | NAME AND NAME
-		  | (NAME COMMA)+ NAME COMMA AND NAME // oxford comma ftw
-		  ;
-
 // Lines
-line : NAME COLON ((statement eos) | question)+ ;
+line : phrase COLON ((statement eos) | question)+ ;
 
 // Statements
 statement : INT_IN  # IntegerInputStatement
@@ -74,10 +66,10 @@ arithmetic : op=(SQUARE | CUBE | ROOT) # ExponentialExpression
 		   ;
 
 // Tiny pieces
-phrase	: ~(DOT | EXCLAIM)+? ;
-
 person : FIRST_P  # FirstPerson
 	   | SECOND_P # SecondPerson
-	   | NAME	  # ThirdPerson
+	   | phrase	  # ThirdPerson
        ; 
-eos : DOT | EXCLAIM # EndOfSentence ;
+
+phrase	: ~(DOT | EXCLAIM)+? ;
+eos : DOT | EXCLAIM ;

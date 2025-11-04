@@ -1,16 +1,5 @@
 lexer grammar ShakespeareLexer;
 
-@header {
-    import java.util.Set;
-    import com.compilers.edu.util.FileToString;
-}
-@members { 
-    FileToString fts = new FileToString("allchars.txt");
-    Set<String> validNames = fts.getLineSetOrNone();
-}
-
-tokens {NAME}
-
 // Control Flow
 ACT              : A'ct'    -> pushMode(NUMERAL)  ;
 SCENE            : S'cene'  -> pushMode(NUMERAL)  ;
@@ -71,11 +60,7 @@ SECOND_P  : Y'ou' | Y'our' | Y'ourself'
 // General text
 ZERO      : N O T H I N G ;
 
-WORD      : [a-zA-Z']+ {
-    if (validNames.contains(getText())) {
-        setType(NAME);
-    }
-};
+WORD      : [a-zA-Z']+;
 
 LBRACK  : '['             ;
 RBRACK  : ']'             ;
