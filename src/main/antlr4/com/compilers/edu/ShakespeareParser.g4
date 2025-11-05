@@ -29,28 +29,22 @@ stage_direction : LBRACK ENTER phrase (AND phrase)? RBRACK # EnterStatement
 line : phrase COLON ((statement eos) | question)+ ;
 
 // Statements
-statement  : INT_IN  # IntegerInputStatement
-		   | CHAR_IN # CharInputStatement
-		   | INT_OUT  # IntegerOutputStatement
-		   | CHAR_OUT # CharOutputStatement
-		   | REMEMBER phrase # PushStatement
-		   | RECALL phrase   # PopStatement
-		   | GOTO ACT ROMAN_NUMERAL   # GotoActStatement
-	       |	GOTO SCENE ROMAN_NUMERAL # GotoSceneStatement
-		   | IFSO COMMA statement 			 #IfSoStatement
-		   | IFNOT COMMA statement 			 #IfNotStatement
-		   | person (COPULA (AS WORD AS)?)? integer # VarAssignmentStatement
+statement  : INT_IN  								 # IntegerInputStatement
+		   | CHAR_IN 								 # CharInputStatement
+		   | INT_OUT  								 # IntegerOutputStatement
+		   | CHAR_OUT 								 # CharOutputStatement
+		   | REMEMBER phrase 						 # PushStatement
+		   | RECALL phrase   						 # PopStatement
+		   | GOTO ACT ROMAN_NUMERAL   				 # GotoActStatement
+	       | GOTO SCENE ROMAN_NUMERAL 			 	 # GotoSceneStatement
+		   | IFSO COMMA statement 			 		 # IfSoStatement
+		   | IFNOT COMMA statement 			 		 # IfNotStatement
+		   | person (COPULA (AS WORD AS)?)? integer  # VarAssignmentStatement
 		   ;
 
-question   : COPULA person  comparison person QMARK  # PersonToPersonQuestion
-	       | COPULA person  comparison integer QMARK # PersonToIntQuestion
-  	 	   | COPULA integer comparison person QMARK  # IntToPersonQuestion
-	 	   | COPULA integer comparison integer QMARK # IntToIntQuestion
+question   : COPULA integer AS WORD AS integer QMARK # EqualityTest
+		   | COPULA integer MORE_? WORD THAN 		 # AtLeastTest
 	  	   ;
-
-comparison : AS WORD AS 	  # EqualityExpression	
-		   | MORE_? WORD THAN # AtLeastExpression 
-		   ;
 
 // Arithmetic Expressions
 integer    : arithmetic integer AND integer # ArithmeticExpression

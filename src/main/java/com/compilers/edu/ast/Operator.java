@@ -1,12 +1,10 @@
 package com.compilers.edu.ast;
 
 public enum Operator {
-    POW,
+    EXPONENT,
     TIMES,
-    DIV,
+    DIVIDE,
     MOD,
     PLUS,
     MINUS,
-    EQUAL,
-    
 }

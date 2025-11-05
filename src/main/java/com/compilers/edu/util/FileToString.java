@@ -9,24 +9,43 @@ import java.util.List;
 import java.util.Set;
 
 public class FileToString {
-    private final String _DIR, _FILENAME;
+    private static final String _DEFAULT_DIR = "src/main/resources/";
+    private static String _dir, _filename;
     
 
-    public FileToString(String filename) {
-        _DIR = "src/main/resources/";
-        _FILENAME = filename;
+    /**
+     * Until this method is called again, either by the user or by another method in this class,
+     * all functions will read from the given file, with the directory being _DEFAULT_DIR
+     * 
+     * @param filename The filename to read from
+     */
+    public static void configure(String filename) {
+        _dir = _DEFAULT_DIR;
+        _filename = filename;
     }
 
-    public FileToString(String dir, String filename) {
-        _DIR = dir;
-        _FILENAME = filename;
-        
+    /**
+     * Until this method is called again, either by the user or by another method in this class,
+     * all functions will read from the given file in the given directory
+     * 
+     * @param dir The directory to read from
+     * @param filename The filename to read from
+     */
+
+    public static void configure(String dir, String filename) {
+        _dir = dir;
+        _filename = filename;
     }
 
-    public List<String> getLines() throws IOException {
+    /**
+     * Turn the currently-set file into a list of Strings, with each String representing one line
+     * @return All of the lines in order
+     * @throws IOException If an error is encountered during file-reading
+     */
+    public static List<String> getLines() throws IOException {
         String nextLine;
         List<String> allLines;
-        try (BufferedReader BR = new BufferedReader(new FileReader(_DIR + _FILENAME))) {
+        try (BufferedReader BR = new BufferedReader(new FileReader(_dir + _filename))) {
             allLines = new ArrayList<>();
             while ((nextLine = BR.readLine()) != null) {
                 allLines.add(nextLine);
@@ -35,14 +54,72 @@ public class FileToString {
         return allLines;
     }
 
-    public Set<String> getLineSetOrNone() {
+    /**
+     * Turn the currently-set file into a list of Strings, with each String representing one line
+     * 
+     * @param filename The filename to read from; this changes the filename of all subsequent calls to this class
+     * @return All of the lines in order
+     * @throws IOException If an error is encountered during file-reading
+     */
+    public static List<String> getLines(String filename) throws IOException {
+        configure(filename);
+        return getLines();
+    }
+
+    /**
+     * Turn the currently-set file into a list of Strings, with each String representing one line
+     * 
+     * @param dir The directory to read from; this changes the directory of all subsequent calls to this class
+     * @param filename The filename to read from; this changes the filename of all subsequent calls to this class
+     * @return All of the lines in order
+     * @throws IOException If an error is encountered during file-reading
+     */
+    public static List<String> getLines(String dir, String filename) throws IOException {
+        configure(dir, filename);
+        return getLines();
+    }
+
+    /**
+     * Turn the currently-set file into a Set of Strings, with each String representing one unique line.
+     * If the file does not exist, or an IOException is otherwise encountered during file-reading,
+     * a warning will be printed and the method will return an empty set.
+     * @return All of the unique lines, in no particular order
+     */
+    public static Set<String> getLineSetOrNone() {
         try {
             List<String> lines = getLines();
             return new HashSet<>(lines);
         } catch (IOException e) {
-            System.err.println("WARNING: Unable to parse file "+_DIR+_FILENAME);
+            System.err.println("WARNING: Unable to parse file "+_dir+_filename);
             System.err.println(e.getMessage());
             return Set.of();
         }
+    }
+
+    /**
+     * Turn the given file into a Set of Strings, with each String representing one unique line.
+     * If the file does not exist, or an IOException is otherwise encountered during file-reading,
+     * a warning will be printed and the method will return an empty set.
+     * 
+     * @param filename The filename to read from; this changes the filename of all subsequent calls to this class
+     * @return All of the unique lines, in no particular order
+     */
+    public static Set<String> getLineSetOrNone(String filename) {
+        configure(filename);
+        return getLineSetOrNone();
+    }
+
+    /**
+     * Turn the given file into a Set of Strings, with each String representing one unique line.
+     * If the file does not exist, or an IOException is otherwise encountered during file-reading,
+     * a warning will be printed and the method will return an empty set.
+     * 
+     * @param dir The directory to read from; this changes the directory of all subsequent calls to this class
+     * @param filename The filename to read from; this changes the filename of all subsequent calls to this class
+     * @return All of the unique lines, in no particular order
+     */
+    public static Set<String> getLineSetOrNone(String dir, String filename) {
+        configure(dir, filename);
+        return getLineSetOrNone();
     }
 }

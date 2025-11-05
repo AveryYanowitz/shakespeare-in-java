@@ -1,0 +1,41 @@
+package com.compilers.edu.util;
+
+import java.util.Set;
+import java.util.Stack;
+
+public class Player extends Stack<Integer> {
+    private static Set<String> validPlyrs = FileToString.getLineSetOrNone("allchars.txt");
+
+    private String _name;
+
+    public Player(String name) {
+        if (!validPlyrs.remove(name)) {
+            throw new IllegalArgumentException("Name could not be found");
+        }
+        _name = name;
+    }
+
+    public String getName() {
+        return _name;
+    }
+
+    @Override
+    public String toString() {
+        return _name;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o instanceof Player pl) {
+            // Should always return false, but just in case...
+            return this == pl || _name.equals(pl._name);
+        }
+        return false;
+    }
+
+    @Override
+    public int hashCode() {
+        return _name.hashCode();
+    }
+
+}

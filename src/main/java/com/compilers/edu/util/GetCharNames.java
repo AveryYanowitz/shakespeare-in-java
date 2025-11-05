@@ -25,8 +25,7 @@ public class GetCharNames {
     private static void init() throws IOException {
         reset();
         
-        FileToString fts = new FileToString("allchars.html");
-        List<String> lines = fts.getLines();
+        List<String> lines = FileToString.getLines("allchars.html");
         for (String l : lines) {
             _html.append(l);
             _html.append("\n");
