@@ -44,7 +44,6 @@ public class Tagged<T> implements Comparable<Tagged<T>> {
      */
     public Player getPlayer() {
         return _player;
-    }    
+    }
 
 }
-

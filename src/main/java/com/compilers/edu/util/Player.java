@@ -3,6 +3,8 @@ package com.compilers.edu.util;
 import java.util.Set;
 import java.util.Stack;
 
+import com.compilers.edu.file_reading.FileToString;
+
 public class Player extends Stack<Integer> {
     private static Set<String> validPlyrs = FileToString.getLineSetOrNone("allchars.txt");
 

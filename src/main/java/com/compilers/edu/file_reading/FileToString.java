@@ -1,4 +1,4 @@
-package com.compilers.edu.util;
+package com.compilers.edu.file_reading;
 
 import java.io.BufferedReader;
 import java.io.FileReader;

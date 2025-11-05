@@ -1,4 +1,4 @@
-package com.compilers.edu.util;
+package com.compilers.edu.file_reading;
 
 import java.io.FileWriter;
 import java.io.IOException;
