@@ -47,7 +47,7 @@ AS    : 'as'     ;
 THAN  : 'than'   ;
 NOT   : 'not'    ;
 AND   : 'and'    ;
-MORE_  : 'more'   ;
+MORE_ : 'more'   ;
 
 // Grammatical particles
 COPULA : A'm' | A're' | A'rt' | I's' | W'as' | W'ere' ;

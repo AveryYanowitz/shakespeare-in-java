@@ -21,44 +21,42 @@ scene_decl : SCENE ROMAN_NUMERAL (COLON phrase)? eos ;
 
 // Stage Directions
 stage_direction : LBRACK ENTER phrase (AND phrase)? RBRACK # EnterStatement 
-				| LBRACK EXIT phrase RBRACK 		# ExitStatement
-				| LBRACK EXEUNT RBRACK	   	    # ExeuntStatement
+				| LBRACK EXIT phrase RBRACK 			   # ExitStatement
+				| LBRACK EXEUNT RBRACK	   	    		   # ExeuntStatement
 				;
 
 // Lines
 line : phrase COLON ((statement eos) | question)+ ;
 
 // Statements
-statement : INT_IN  # IntegerInputStatement
-		  | CHAR_IN # CharInputStatement
-		  | INT_OUT  # IntegerOutputStatement
-		  | CHAR_OUT # CharOutputStatement
-		  | REMEMBER phrase # PushStatement
-		  | RECALL phrase   # PopStatement
-		  | GOTO ACT ROMAN_NUMERAL   # GotoActStatement
-	      |	GOTO SCENE ROMAN_NUMERAL # GotoSceneStatement
-		  | IFSO COMMA statement #IfSoStatement
-		  | IFNOT COMMA statement #IfNotStatement
-		  | SECOND_P (COPULA (equality_exp)?)? integer # VarAssignmentStatement
-		  ;
+statement  : INT_IN  # IntegerInputStatement
+		   | CHAR_IN # CharInputStatement
+		   | INT_OUT  # IntegerOutputStatement
+		   | CHAR_OUT # CharOutputStatement
+		   | REMEMBER phrase # PushStatement
+		   | RECALL phrase   # PopStatement
+		   | GOTO ACT ROMAN_NUMERAL   # GotoActStatement
+	       |	GOTO SCENE ROMAN_NUMERAL # GotoSceneStatement
+		   | IFSO COMMA statement 			 #IfSoStatement
+		   | IFNOT COMMA statement 			 #IfNotStatement
+		   | person (COPULA (AS WORD AS)?)? integer # VarAssignmentStatement
+		   ;
 
-question  : COPULA person comparison person QMARK   # PersonToPersonComparison
-	      | COPULA person comparison integer QMARK  # PersonToIntComparison
-		  | COPULA integer comparison person QMARK  # IntToPersonComparison
-		  | COPULA integer comparison integer QMARK # IntToIntComparison
-		  ;
+question   : COPULA person  comparison person QMARK  # PersonToPersonQuestion
+	       | COPULA person  comparison integer QMARK # PersonToIntQuestion
+  	 	   | COPULA integer comparison person QMARK  # IntToPersonQuestion
+	 	   | COPULA integer comparison integer QMARK # IntToIntQuestion
+	  	   ;
 
-comparison : equality_exp 	  # EqualityExpression	
+comparison : AS WORD AS 	  # EqualityExpression	
 		   | MORE_? WORD THAN # AtLeastExpression 
 		   ;
 
-equality_exp : AS WORD AS ;
-
 // Arithmetic Expressions
-integer : arithmetic integer AND integer # ArithmeticExpression
-		| person					 	 # PersonExpression
-		| phrase						 # ConstantExpression
-		;
+integer    : arithmetic integer AND integer # ArithmeticExpression
+		   | person					 	    # PersonExpression
+		   | phrase						 	# ConstantExpression
+		   ;
 
 arithmetic : op=(SQUARE | CUBE | ROOT) # ExponentialExpression	
 		   | op=(PROD | DIV | MOD)     # MultiplicativeExpression 
@@ -70,6 +68,5 @@ person : FIRST_P  # FirstPerson
 	   | SECOND_P # SecondPerson
 	   | phrase	  # ThirdPerson
        ; 
-
-phrase	: ~(DOT | EXCLAIM)+? ;
-eos : DOT | EXCLAIM ;
+phrase : ~(DOT | EXCLAIM)+? ;
+eos    : DOT | EXCLAIM ;

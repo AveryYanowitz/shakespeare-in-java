@@ -100,10 +100,10 @@ public class Main {
     }
 
     private static String _nextPrefix(String parentPrefix, int childNum) {
-        String next = Integer.toString(childNum);
+        String nextNum = Integer.toString(childNum);
         if (parentPrefix.isEmpty()) {
-            return next;
+            return nextNum;
         }
-        return parentPrefix + "." + next;
+        return parentPrefix + "." + nextNum;
     }
 }
