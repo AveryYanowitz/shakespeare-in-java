@@ -7,7 +7,7 @@ import com.compilers.edu.file_reading.FileToString;
 
 public class Player extends Stack<Integer> {
     private static Set<String> validPlyrs = FileToString.getLineSetOrNone("allchars.txt");
-
+    private boolean _onstage;
     private String _name;
 
     public Player(String name) {
@@ -15,10 +15,23 @@ public class Player extends Stack<Integer> {
             throw new IllegalArgumentException("Name could not be found");
         }
         _name = name;
+        _onstage = false;
+    }
+
+    public void enter() {
+        _onstage = true;
+    }
+
+    public void exit() {
+        _onstage = false;
     }
 
     public String getName() {
         return _name;
+    }
+
+    public boolean isOnstage() {
+        return _onstage;
     }
 
     @Override

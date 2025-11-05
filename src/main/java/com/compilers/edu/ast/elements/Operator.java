@@ -1,4 +1,4 @@
-package com.compilers.edu.ast;
+package com.compilers.edu.ast.elements;
 
 public enum Operator {
     EXPONENT,

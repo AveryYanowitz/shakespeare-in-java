@@ -5,12 +5,10 @@ public class Tagged<T> implements Comparable<Tagged<T>> {
 
     private final T _item;
     private final int _uid;
-    private final Player _player;
 
-    public Tagged(T x, Player player) {
+    public Tagged(T x) {
         _item = x;
         _uid = _nextUid;
-        _player = player;
         
         _nextUid++;
     }
@@ -22,7 +20,7 @@ public class Tagged<T> implements Comparable<Tagged<T>> {
 
     @Override
     public String toString() {
-        return _item + "#" + _uid + " (" + _player + ")";
+        return _item + "#" + _uid;
     }
 
     /**
@@ -37,13 +35,6 @@ public class Tagged<T> implements Comparable<Tagged<T>> {
      */
     public int getUid() {
         return _uid;
-    }
-
-    /**
-     * @return The player this item references (may be null)
-     */
-    public Player getPlayer() {
-        return _player;
     }
 
 }

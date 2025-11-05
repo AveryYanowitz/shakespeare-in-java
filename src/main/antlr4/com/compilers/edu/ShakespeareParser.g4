@@ -26,25 +26,24 @@ stage_direction : LBRACK ENTER phrase (AND phrase)? RBRACK # EnterStatement
 				;
 
 // Lines
-line : phrase COLON ((statement eos) | question)+ ;
+line : phrase COLON (statement eos)+ ;
 
 // Statements
 statement  : INT_IN  								 # IntegerInputStatement
 		   | CHAR_IN 								 # CharInputStatement
 		   | INT_OUT  								 # IntegerOutputStatement
 		   | CHAR_OUT 								 # CharOutputStatement
+
 		   | REMEMBER phrase 						 # PushStatement
 		   | RECALL phrase   						 # PopStatement
 		   | GOTO ACT ROMAN_NUMERAL   				 # GotoActStatement
 	       | GOTO SCENE ROMAN_NUMERAL 			 	 # GotoSceneStatement
+		   | COPULA integer AS WORD AS integer QMARK # EqualityTestStatement
+		   | COPULA integer MORE_? WORD THAN 		 # AtLeastTestStatement
 		   | IFSO COMMA statement 			 		 # IfSoStatement
 		   | IFNOT COMMA statement 			 		 # IfNotStatement
 		   | person (COPULA (AS WORD AS)?)? integer  # VarAssignmentStatement
 		   ;
-
-question   : COPULA integer AS WORD AS integer QMARK # EqualityTest
-		   | COPULA integer MORE_? WORD THAN 		 # AtLeastTest
-	  	   ;
 
 // Arithmetic Expressions
 integer    : arithmetic integer AND integer # ArithmeticExpression
