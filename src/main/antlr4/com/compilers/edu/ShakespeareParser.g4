@@ -53,7 +53,7 @@ integer    : arithmetic integer AND integer # ArithmeticExpression
 
 arithmetic : op=(SQUARE | CUBE | ROOT) # ExponentialExpression	
 		   | op=(PROD | DIV | MOD)     # MultiplicativeExpression 
-		   | op=(SUM | DIFF) 		   # AdditiveExpression 		
+		   | op=(SUM | DIFF) 		   # AdditiveExpression
 		   ;
 
 // Tiny pieces
@@ -61,5 +61,6 @@ person : FIRST_P  # FirstPerson
 	   | SECOND_P # SecondPerson
 	   | phrase	  # ThirdPerson
        ; 
+
 phrase : ~(DOT | EXCLAIM)+? ;
 eos    : DOT | EXCLAIM ;

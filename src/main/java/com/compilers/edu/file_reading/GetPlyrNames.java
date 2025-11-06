@@ -6,7 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class GetCharNames {
+public class GetPlyrNames {
     private static StringBuilder _html;
     private static int _index;
     
