@@ -21,7 +21,7 @@ public class LexParseMain {
     public static void main(String[] args) throws IOException {
         String[] files = (args.length > 0) ?
                             args
-                            : new String[]{"test.spl"};
+                            : new String[]{"full.spl"};
 
         for (String file : files){
             CharStream in = CharStreams.fromFileName(DIRBASE + file);

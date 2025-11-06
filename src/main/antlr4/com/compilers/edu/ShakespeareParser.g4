@@ -21,10 +21,10 @@ scene_decl : SCENE ROMAN_NUMERAL (COLON phrase)? eos ;
 
 
 // Lines
-line : phrase COLON (sentence eos)+ 			# DialogueLine
-	 | LBRACK ENTER phrase (AND phrase)? RBRACK # EnterLine
+line : LBRACK ENTER phrase (AND phrase)? RBRACK # EnterLine
 	 | LBRACK EXIT phrase RBRACK 			    # ExitLine
 	 | LBRACK EXEUNT RBRACK	   	    		    # ExeuntLine
+	 | phrase COLON (sentence eos)+ 			# DialogueLine
 	;
 
 // Statements

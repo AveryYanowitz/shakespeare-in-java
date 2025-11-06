@@ -8,10 +8,14 @@ import java.util.Map;
 
 import com.compilers.edu.ShakespeareParser;
 import com.compilers.edu.ShakespeareParser.ActContext;
+import com.compilers.edu.ShakespeareParser.CharInputSentenceContext;
+import com.compilers.edu.ShakespeareParser.CharOutputSentenceContext;
 import com.compilers.edu.ShakespeareParser.DialogueLineContext;
 import com.compilers.edu.ShakespeareParser.EnterLineContext;
 import com.compilers.edu.ShakespeareParser.ExeuntLineContext;
 import com.compilers.edu.ShakespeareParser.ExitLineContext;
+import com.compilers.edu.ShakespeareParser.IntegerInputSentenceContext;
+import com.compilers.edu.ShakespeareParser.IntegerOutputSentenceContext;
 import com.compilers.edu.ShakespeareParser.LineContext;
 import com.compilers.edu.ShakespeareParser.PhraseContext;
 import com.compilers.edu.ShakespeareParser.SceneContext;
@@ -98,7 +102,7 @@ public class AstBuilder {
 
                 sentenceNum = 1;
                 for (SentenceContext sentence : lns.sentence()) {
-                    stmts.add(buildSentence(sentence));
+                    stmts.add(buildSentence(sentence, speaker));
                     sentenceNum++;
                 }
             }
@@ -118,24 +122,29 @@ public class AstBuilder {
                 // speaker stays null
                 stmts.add(_tag(exit));
             }
-            case ExeuntLineContext xnts -> {
+            case ExeuntLineContext _ -> {
                 List<Player> leaving = new ArrayList<>(cast.values());
-                leaving.removeIf(player -> !player.isOnstage());
                 Sentence.Exit exeunt = new Sentence.Exit(leaving);
 
                 // speaker stays null
                 stmts.add(_tag(exeunt));
             }
-            default -> throw new UnsupportedOperationException("Unimplemented statement type");
+            default -> throw new UnsupportedOperationException("Unexpected line type");
         };
 
         
         return _tag(new Line(stmts, speaker), loc);
     }
 
-    private static Tagged<Sentence> buildSentence(SentenceContext sentence) {
-        // TODO Not implemented
-        return null;
+    private static Tagged<Sentence> buildSentence(SentenceContext sentence, Player speaker) {
+        Location loc = getCurrentLoc();
+        return _tag(switch(sentence) {
+            case IntegerInputSentenceContext _ -> new Sentence.IntInStatement(speaker);
+            case CharInputSentenceContext _ -> new Sentence.CharInStatement(speaker);
+            case IntegerOutputSentenceContext _ -> new Sentence.IntOutStatement(speaker);
+            case CharOutputSentenceContext _ -> new Sentence.CharOutStatement(speaker);
+            default -> throw new UnsupportedOperationException("Unexpected statement type");
+        }, loc);
     }
 
     private static Player buildPlayer(PhraseContext ctx, Location loc, boolean onstage) {
@@ -143,9 +152,6 @@ public class AstBuilder {
         Player player = cast.get(name);
         if (player == null) {
             throw new AstException("Undeclared player "+name, loc);
-        }
-        if (player.isOnstage() != onstage) {
-            throw new AstException("Player "+name+" is not onstage");
         }
         return player;
     }

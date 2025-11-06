@@ -8,7 +8,9 @@ import org.antlr.v4.runtime.CommonTokenStream;
 
 import com.compilers.edu.ShakespeareLexer;
 import com.compilers.edu.ShakespeareParser;
+import com.compilers.edu.ast.dramatic_structure.Act;
 import com.compilers.edu.ast.dramatic_structure.Play;
+import com.compilers.edu.ast.dramatic_structure.Scene;
 import com.compilers.edu.build_ast.AstBuilder;
 
 public class AstMain {
@@ -29,8 +31,22 @@ public class AstMain {
             System.out.println(play.cast());
             System.out.println();
             for (var act : play.script()) {
-                System.out.println(act.item());
+                printAct(act.item());
             }
         }
+
     }
+
+    private static void printAct(Act act) {
+        System.out.println("Act:"+act.numeral());
+
+        for (var tag : act.scenes()) {
+            Scene s = tag.item();
+            for (var ltag : s.lines()) {
+                System.out.println(ltag.item());
+            }
+        }
+
+    }
+    
 }
