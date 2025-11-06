@@ -6,7 +6,7 @@ import com.compilers.edu.util.Player;
 import com.compilers.edu.util.Tagged;
 
 /** A command given by an actor. */
-public sealed interface Sentence {
+public sealed interface Sentence extends Element {
     void execute();
 
     record IntInStatement(Player target) implements Sentence {
