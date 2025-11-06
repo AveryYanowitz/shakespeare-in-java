@@ -44,14 +44,14 @@ public sealed interface Sentence {
             IO.println((char) pk);
         }
     }
-
+/* TODO: Decide how to use questions in the AST
     record EqQuestion(Tagged<Expression> left, Tagged<Expression> right, Tagged<Sentence> ifTrue) implements Sentence {
         @Override
         public void execute() {
-            int leftVal = left.getItem().evaluate();
-            int rightVal = right.getItem().evaluate();
+            int leftVal = left.item().evaluate();
+            int rightVal = right.item().evaluate();
             if (leftVal == rightVal) {
-                ifTrue.getItem().execute();
+                ifTrue.item().execute();
             }
         }
     }
@@ -59,10 +59,10 @@ public sealed interface Sentence {
     record GreaterQuestion(Tagged<Expression> left, Tagged<Expression> right, Tagged<Sentence> ifTrue) implements Sentence {
         @Override
         public void execute() {
-            int leftVal = left.getItem().evaluate();
-            int rightVal = right.getItem().evaluate();
+            int leftVal = left.item().evaluate();
+            int rightVal = right.item().evaluate();
             if (leftVal > rightVal) {
-                ifTrue.getItem().execute();
+                ifTrue.item().execute();
             }
         }
     }
@@ -70,10 +70,10 @@ public sealed interface Sentence {
     record NotEqQuestion(Tagged<Expression> left, Tagged<Expression> right, Tagged<Sentence> ifTrue) implements Sentence {
         @Override
         public void execute() {
-            int leftVal = left.getItem().evaluate();
-            int rightVal = right.getItem().evaluate();
+            int leftVal = left.item().evaluate();
+            int rightVal = right.item().evaluate();
             if (leftVal != rightVal) {
-                ifTrue.getItem().execute();
+                ifTrue.item().execute();
             }
         }
     }
@@ -81,14 +81,14 @@ public sealed interface Sentence {
     record LessThanQuestion(Tagged<Expression> left, Tagged<Expression> right, Tagged<Sentence> ifTrue) implements Sentence {
         @Override
         public void execute() {
-            int leftVal = left.getItem().evaluate();
-            int rightVal = right.getItem().evaluate();
+            int leftVal = left.item().evaluate();
+            int rightVal = right.item().evaluate();
             if (leftVal < rightVal) {
-                ifTrue.getItem().execute();
+                ifTrue.item().execute();
             }
         }
     }
-
+ */
     record Enter(List<Player> players) implements Sentence {
         @Override
         public void execute() {
@@ -107,4 +107,28 @@ public sealed interface Sentence {
         }
     }
 
+    record PushStatement(Player target, Tagged<Expression> value) implements Sentence {
+        @Override
+        public void execute() {
+            target.push(value.item().evaluate());
+        }
+    }
+
+    record PopStatement(Player target) implements Sentence {
+        @Override
+        public void execute() {
+            target.pop();
+        }
+    }
+
+    record AssignStatement(Player target, Tagged<Expression> value) implements Sentence {
+        @Override
+        public void execute() {
+            int i = value.item().evaluate();
+            target.pop();
+            target.push(i);
+        }
+    }
+
+    
 }
