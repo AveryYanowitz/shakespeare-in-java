@@ -15,6 +15,7 @@ import com.compilers.edu.ShakespeareParser.ExitLineContext;
 import com.compilers.edu.ShakespeareParser.LineContext;
 import com.compilers.edu.ShakespeareParser.PhraseContext;
 import com.compilers.edu.ShakespeareParser.SceneContext;
+import com.compilers.edu.ShakespeareParser.SentenceContext;
 import com.compilers.edu.ast.dramatic_structure.Act;
 import com.compilers.edu.ast.dramatic_structure.Line;
 import com.compilers.edu.ast.dramatic_structure.Play;
@@ -93,35 +94,26 @@ public class AstBuilder {
 
         switch (lineCtx) {
             case DialogueLineContext lns -> {
-                
+                speaker = buildPlayer(lns.phrase(), loc, true);
+
+                sentenceNum = 1;
+                for (SentenceContext sentence : lns.sentence()) {
+                    stmts.add(buildSentence(sentence));
+                    sentenceNum++;
+                }
             }
             case EnterLineContext ens -> {
                 List<Player> entering = new ArrayList<>();
-                for (PhraseContext nameCtx : ens.phrase()) {                    
-                    String name = nameCtx.getText();
-                    Player player = cast.get(name);
-                    if (player == null) {
-                        throw new AstException("Undeclared player "+name, loc);
-                    }
-                    if (!player.isOnstage()) {
-                        throw new AstException("Player "+name+" is not onstage");
-                    }
-                    entering.add(player);
+                for (PhraseContext nameCtx : ens.phrase()) {
+                    Player plyr = buildPlayer(nameCtx, loc, false);
+                    entering.add(plyr);
                 }
                 // speaker stays null
                 stmts.add(_tag(new Sentence.Enter(entering)));
             }
             case ExitLineContext exs -> {
-                String name = exs.phrase().getText();
-                Player player = cast.get(name);
-                if (player == null) {
-                    throw new AstException("Undeclared player "+name, loc);
-                }
-                if (!player.isOnstage()) {
-                    throw new AstException("Player "+name+" is not onstage");
-                }
-
-                Sentence.Exit exit = new Sentence.Exit(List.of(player));
+                Player exiting = buildPlayer(exs.phrase(), loc, true);
+                Sentence.Exit exit = new Sentence.Exit(List.of(exiting));
 
                 // speaker stays null
                 stmts.add(_tag(exit));
@@ -139,6 +131,23 @@ public class AstBuilder {
 
         
         return _tag(new Line(stmts, speaker), loc);
+    }
+
+    private static Tagged<Sentence> buildSentence(SentenceContext sentence) {
+        // TODO Not implemented
+        return null;
+    }
+
+    private static Player buildPlayer(PhraseContext ctx, Location loc, boolean onstage) {
+        String name = ctx.getText();
+        Player player = cast.get(name);
+        if (player == null) {
+            throw new AstException("Undeclared player "+name, loc);
+        }
+        if (player.isOnstage() != onstage) {
+            throw new AstException("Player "+name+" is not onstage");
+        }
+        return player;
     }
 
     // ---- Helper funcs ----
