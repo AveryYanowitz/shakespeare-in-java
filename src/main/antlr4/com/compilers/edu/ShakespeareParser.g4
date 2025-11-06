@@ -13,36 +13,34 @@ dramatis_personae : character_decl+     		;
 character_decl	  : phrase COMMA phrase eos 	;
 
 // Acts and Scenes
-act 	   : act_decl scene+ 						 ;
-scene 	   : scene_decl (stage_direction | line)+    ;
+act 	   : act_decl   scene+  ;
+scene 	   : scene_decl line+   ;
 
 act_decl   : ACT ROMAN_NUMERAL (COLON phrase)? eos   ;
 scene_decl : SCENE ROMAN_NUMERAL (COLON phrase)? eos ;
 
-// Stage Directions
-stage_direction : LBRACK ENTER phrase (AND phrase)? RBRACK # EnterStatement 
-				| LBRACK EXIT phrase RBRACK 			   # ExitStatement
-				| LBRACK EXEUNT RBRACK	   	    		   # ExeuntStatement
-				;
 
 // Lines
-line : phrase COLON (statement eos)+ ;
+line : phrase COLON (sentence eos)+ 			# DialogueLine
+	 | LBRACK ENTER phrase (AND phrase)? RBRACK # EnterLine
+	 | LBRACK EXIT phrase RBRACK 			    # ExitLine
+	 | LBRACK EXEUNT RBRACK	   	    		    # ExeuntLine
+	;
 
 // Statements
-statement  : INT_IN  								 # IntegerInputStatement
-		   | CHAR_IN 								 # CharInputStatement
-		   | INT_OUT  								 # IntegerOutputStatement
-		   | CHAR_OUT 								 # CharOutputStatement
-
-		   | REMEMBER phrase 						 # PushStatement
-		   | RECALL phrase   						 # PopStatement
-		   | GOTO ACT ROMAN_NUMERAL   				 # GotoActStatement
-	       | GOTO SCENE ROMAN_NUMERAL 			 	 # GotoSceneStatement
-		   | COPULA integer AS WORD AS integer QMARK # EqualityTestStatement
-		   | COPULA integer MORE_? WORD THAN 		 # AtLeastTestStatement
-		   | IFSO COMMA statement 			 		 # IfSoStatement
-		   | IFNOT COMMA statement 			 		 # IfNotStatement
-		   | person (COPULA (AS WORD AS)?)? integer  # VarAssignmentStatement
+sentence  : INT_IN  								 # IntegerInputSentence
+		   | CHAR_IN 								 # CharInputSentence
+		   | INT_OUT  								 # IntegerOutputSentence
+		   | CHAR_OUT 								 # CharOutputSentence
+		   | REMEMBER phrase 						 # PushSentence
+		   | RECALL phrase   						 # PopSentence
+		   | GOTO ACT ROMAN_NUMERAL   				 # GotoActSentence
+	       | GOTO SCENE ROMAN_NUMERAL 			 	 # GotoSceneSentence
+		   | COPULA integer AS WORD AS integer       # EqualityTestSentence
+		   | COPULA integer MORE_? WORD THAN integer # AtLeastTestSentence
+		   | IFSO COMMA sentence 			 		 # IfSoSentence
+		   | IFNOT COMMA sentence 			 		 # IfNotSentence
+		   | person (COPULA (AS WORD AS)?)? integer  # VarAssignmentSentence
 		   ;
 
 // Arithmetic Expressions
@@ -59,8 +57,7 @@ arithmetic : op=(SQUARE | CUBE | ROOT) # ExponentialExpression
 // Tiny pieces
 person : FIRST_P  # FirstPerson
 	   | SECOND_P # SecondPerson
-	   | phrase	  # ThirdPerson
        ; 
 
-phrase : ~(DOT | EXCLAIM)+? ;
-eos    : DOT | EXCLAIM ;
+phrase : ~(DOT | EXCLAIM | QMARK)+? ;
+eos    : DOT | EXCLAIM | QMARK;

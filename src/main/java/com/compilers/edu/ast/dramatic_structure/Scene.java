@@ -4,4 +4,4 @@ import java.util.List;
 
 import com.compilers.edu.util.Tagged;
 
-public record Scene(int number, List<Tagged<Line>> lines) {}
+public record Scene(String numeral, List<Tagged<Line>> lines) {}

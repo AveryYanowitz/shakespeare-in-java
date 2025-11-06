@@ -14,7 +14,7 @@ import org.antlr.v4.runtime.tree.Tree;
 import com.compilers.edu.ShakespeareLexer;
 import com.compilers.edu.ShakespeareParser;
 
-public class Main {
+public class LexParseMain {
 
     private static final String DIRBASE = "src/main/resources/";
 

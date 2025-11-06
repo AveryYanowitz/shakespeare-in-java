@@ -5,7 +5,7 @@ import java.util.Stack;
 
 import com.compilers.edu.file_reading.FileToString;
 
-public class Player extends Stack<Integer> {
+public class Player extends Stack<Integer> implements Comparable<Player> {
     private static Set<String> validPlyrs = FileToString.getLineSetOrNone("allchars.txt");
     private boolean _onstage;
     private String _name;
@@ -51,6 +51,11 @@ public class Player extends Stack<Integer> {
     @Override
     public int hashCode() {
         return _name.hashCode();
+    }
+
+    @Override
+    public int compareTo(Player o) {
+        return _name.compareTo(o._name);
     }
 
 }
