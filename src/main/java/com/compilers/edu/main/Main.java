@@ -32,7 +32,7 @@ public class Main {
             // prettyPrint(stream, lexer.getVocabulary());
 
             ShakespeareParser parser = new ShakespeareParser(stream);
-            printTreeString(parser.program(), vocab);
+            printTreeString(parser.play(), vocab);
         }
     }
 

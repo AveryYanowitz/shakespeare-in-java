@@ -7,7 +7,7 @@ import com.compilers.edu.util.Tagged;
 
 /** A command given by an actor. */
 public sealed interface Sentence extends Element {
-    void execute();
+    void execute(); // TODO: decide how I feel about this
 
     record IntInStatement(Player target) implements Sentence {
         @Override
@@ -44,7 +44,7 @@ public sealed interface Sentence extends Element {
             IO.println((char) pk);
         }
     }
-/* TODO: Decide how to use questions in the AST
+/* TODO: figure out how to implement questions (and GOTOs)
     record EqQuestion(Tagged<Expression> left, Tagged<Expression> right, Tagged<Sentence> ifTrue) implements Sentence {
         @Override
         public void execute() {
@@ -129,6 +129,5 @@ public sealed interface Sentence extends Element {
             target.push(i);
         }
     }
-
     
 }

@@ -4,13 +4,13 @@ options {
 	tokenVocab=ShakespeareLexer;
 }
 
-program: title dramatis_personae act+ EOF;
+play: title dramatis_personae act+ EOF;
 
 title: phrase eos ;
 
 // Dramatis Personae
-dramatis_personae : character_decl+     		# DramatisPersonae      ;
-character_decl	  : phrase COMMA phrase eos 	# CharacterDeclaration  ;
+dramatis_personae : character_decl+     		;
+character_decl	  : phrase COMMA phrase eos 	;
 
 // Acts and Scenes
 act 	   : act_decl scene+ 						 ;
