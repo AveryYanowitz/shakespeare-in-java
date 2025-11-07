@@ -5,10 +5,12 @@ import java.util.Stack;
 
 import com.compilers.edu.file_reading.FileToString;
 
-public class Player extends Stack<Integer> implements Comparable<Player> {
+public class Player implements Comparable<Player> {
     private static Set<String> validPlyrs = FileToString.getLineSetOrNone("allchars.txt");
     private boolean _onstage;
     private String _name;
+    private Stack<Integer> _stack;
+    private int _current;
 
     public Player(String name) {
         if (!validPlyrs.remove(name)) {
@@ -24,6 +26,22 @@ public class Player extends Stack<Integer> implements Comparable<Player> {
 
     public void exit() {
         _onstage = false;
+    }
+
+    public int getVal() {
+        return _current;
+    }
+
+    public void setVal(int newVal) {
+        _current = newVal;
+    }
+
+    public void remember() {
+        _stack.push(_current);
+    }
+
+    public void recall() {
+        _stack.pop();
     }
 
     public String getName() {

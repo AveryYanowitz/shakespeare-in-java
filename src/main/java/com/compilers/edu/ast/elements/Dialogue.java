@@ -1,47 +1,51 @@
 package com.compilers.edu.ast.elements;
 
-import java.util.List;
-
 import com.compilers.edu.util.Player;
 import com.compilers.edu.util.Tagged;
 
 /** A command given by an actor. */
-public sealed interface Sentence extends Element {
-    void execute(); // TODO: decide how I feel about this
+public sealed interface Dialogue extends Statement {
+    void execute(Player... targets);
 
-    record IntInStatement(Player target) implements Sentence {
+    record IntInStatement() implements Dialogue {
         @Override
-        public void execute() {
+        public void execute(Player... targets) {
+            if (targets.length != 1) {
+                throw new RuntimeException("Cannot input on multiple players");
+            }
             int i = Integer.parseInt(IO.readln("Input an integer: "));
-
-            target.pop();
-            target.push(i);
+            targets[0].setVal(i);
         }
     }
 
-    record IntOutStatement(Player target) implements Sentence {
+    record IntOutStatement() implements Dialogue {
         @Override
-        public void execute() {
-            IO.println(target.peek());
+        public void execute(Player... targets) {
+            if (targets.length != 1) {
+                throw new RuntimeException("Cannot output on multiple players");
+            }
+            IO.println(targets[0].getVal());
         }
     }
 
-    record CharInStatement(Player target) implements Sentence {
+    record CharInStatement() implements Dialogue {
         @Override
-        public void execute() {
+        public void execute(Player... targets) {
+            if (targets.length != 1) {
+                throw new RuntimeException("Cannot input on multiple players");
+            }
             char ch = IO.readln("Input a char: ").charAt(0);
-
-            target.pop();
-            target.push((int) ch);
+            targets[0].setVal((int) ch);
         }
     }
     
-    record CharOutStatement(Player target) implements Sentence {
-
+    record CharOutStatement() implements Dialogue {
         @Override
-        public void execute() {
-            int pk = target.peek();
-            IO.println((char) pk);
+        public void execute(Player... targets) {
+            if (targets.length != 1) {
+                throw new RuntimeException("Cannot output on multiple players");
+            }
+            IO.println((char) targets[0].getVal());
         }
     }
 /* TODO: figure out how to implement questions (and GOTOs)
@@ -89,44 +93,35 @@ public sealed interface Sentence extends Element {
         }
     }
  */
-    record Enter(List<Player> players) implements Sentence {
+
+    record PushStatement() implements Dialogue {
         @Override
-        public void execute() {
-            for (Player player : players) {
-                player.enter();
-            }
+        public void execute(Player... targets) {
+            if (targets.length != 1) {
+                throw new RuntimeException("Cannot push on multiple players");
+            }            
+            targets[0].remember();
         }
     }
 
-    record Exit(List<Player> players) implements Sentence {
+    record PopStatement() implements Dialogue {
         @Override
-        public void execute() {
-            for (Player player : players) {
-                player.exit();
-            }
+        public void execute(Player... targets) {
+            if (targets.length != 1) {
+                throw new RuntimeException("Cannot pop on multiple players");
+            }            
+            targets[0].recall();
         }
     }
 
-    record PushStatement(Player target, Tagged<Expression> value) implements Sentence {
+    record AssignStatement(Tagged<Expression> value) implements Dialogue {
         @Override
-        public void execute() {
-            target.push(value.item().evaluate());
-        }
-    }
-
-    record PopStatement(Player target) implements Sentence {
-        @Override
-        public void execute() {
-            target.pop();
-        }
-    }
-
-    record AssignStatement(Player target, Tagged<Expression> value) implements Sentence {
-        @Override
-        public void execute() {
+        public void execute(Player... targets) {
+            if (targets.length != 1) {
+                throw new RuntimeException("Cannot assign to multiple players");
+            }            
             int i = value.item().evaluate();
-            target.pop();
-            target.push(i);
+            targets[0].setVal(i);
         }
     }
     

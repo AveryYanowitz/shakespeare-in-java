@@ -38,7 +38,7 @@ public class AstMain {
     }
 
     private static void printAct(Act act) {
-        System.out.println("Act:"+act.numeral());
+        System.out.println("Act "+act.numeral()+":");
 
         for (var tag : act.scenes()) {
             Scene s = tag.item();

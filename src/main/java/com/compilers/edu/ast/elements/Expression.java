@@ -1,6 +1,6 @@
 package com.compilers.edu.ast.elements;
 
-public sealed interface Expression extends Element {
+public sealed interface Expression {
     int evaluate();
 
     record LiteralExpression(int value) implements Expression {

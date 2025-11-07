@@ -24,7 +24,9 @@ import com.compilers.edu.ast.dramatic_structure.Act;
 import com.compilers.edu.ast.dramatic_structure.Line;
 import com.compilers.edu.ast.dramatic_structure.Play;
 import com.compilers.edu.ast.dramatic_structure.Scene;
-import com.compilers.edu.ast.elements.Sentence;
+import com.compilers.edu.ast.elements.Dialogue;
+import com.compilers.edu.ast.elements.StageDirection;
+import com.compilers.edu.ast.elements.Statement;
 import com.compilers.edu.util.Location;
 import com.compilers.edu.util.Player;
 import com.compilers.edu.util.Tagged;
@@ -92,7 +94,7 @@ public class AstBuilder {
     }
 
     private static Tagged<Line> buildLine(LineContext lineCtx) {
-        List<Tagged<Sentence>> stmts = new ArrayList<>();
+        List<Tagged<? extends Statement>> stmts = new ArrayList<>();
         Player speaker = null;
         Location loc = getCurrentLoc();
 
@@ -102,7 +104,7 @@ public class AstBuilder {
 
                 sentenceNum = 1;
                 for (SentenceContext sentence : lns.sentence()) {
-                    stmts.add(buildSentence(sentence, speaker));
+                    stmts.add(buildDialogue(sentence, speaker));
                     sentenceNum++;
                 }
             }
@@ -113,37 +115,39 @@ public class AstBuilder {
                     entering.add(plyr);
                 }
                 // speaker stays null
-                stmts.add(_tag(new Sentence.Enter(entering)));
+                stmts.add(_tag(new StageDirection.Enter(entering)));
             }
             case ExitLineContext exs -> {
                 Player exiting = buildPlayer(exs.phrase(), loc, true);
-                Sentence.Exit exit = new Sentence.Exit(List.of(exiting));
+                StageDirection.Exit exit = new StageDirection.Exit(List.of(exiting));
 
                 // speaker stays null
-                stmts.add(_tag(exit));
+                stmts.add(_tag(exit));            
             }
             case ExeuntLineContext _ -> {
                 List<Player> leaving = new ArrayList<>(cast.values());
-                Sentence.Exit exeunt = new Sentence.Exit(leaving);
+                StageDirection.Exit exeunt = new StageDirection.Exit(leaving);
 
                 // speaker stays null
                 stmts.add(_tag(exeunt));
             }
-            default -> throw new UnsupportedOperationException("Unexpected line type");
+            default -> throw new UnsupportedOperationException("Unexpected line type "+lineCtx.getClass().getSimpleName());
         };
 
-        
         return _tag(new Line(stmts, speaker), loc);
     }
 
-    private static Tagged<Sentence> buildSentence(SentenceContext sentence, Player speaker) {
+    private static Tagged<Dialogue> buildDialogue(SentenceContext sentence, Player speaker) {
         Location loc = getCurrentLoc();
         return _tag(switch(sentence) {
-            case IntegerInputSentenceContext _ -> new Sentence.IntInStatement(speaker);
-            case CharInputSentenceContext _ -> new Sentence.CharInStatement(speaker);
-            case IntegerOutputSentenceContext _ -> new Sentence.IntOutStatement(speaker);
-            case CharOutputSentenceContext _ -> new Sentence.CharOutStatement(speaker);
-            default -> throw new UnsupportedOperationException("Unexpected statement type");
+            case IntegerInputSentenceContext _ -> new Dialogue.IntInStatement();
+            case CharInputSentenceContext _ -> new Dialogue.CharInStatement();
+            case IntegerOutputSentenceContext _ -> new Dialogue.IntOutStatement();
+            case CharOutputSentenceContext _ -> new Dialogue.CharOutStatement();
+            default -> { // TODO: make this throw an exception
+                IO.println("WARNING: Unexpected statement type "+sentence.getClass().getSimpleName());
+                yield null;
+            }
         }, loc);
     }
 
