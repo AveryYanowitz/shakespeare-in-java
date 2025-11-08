@@ -22,13 +22,13 @@ import com.compilers.edu.ShakespeareParser.IntegerInputSentenceContext;
 import com.compilers.edu.ShakespeareParser.IntegerOutputSentenceContext;
 import com.compilers.edu.ShakespeareParser.LineContext;
 import com.compilers.edu.ShakespeareParser.PersonExpressionContext;
-import com.compilers.edu.ShakespeareParser.PhraseContext;
 import com.compilers.edu.ShakespeareParser.PopSentenceContext;
 import com.compilers.edu.ShakespeareParser.PushSentenceContext;
 import com.compilers.edu.ShakespeareParser.SceneContext;
 import com.compilers.edu.ShakespeareParser.SentenceContext;
 import com.compilers.edu.ShakespeareParser.UnaryOpExpressionContext;
 import com.compilers.edu.ShakespeareParser.VarAssignmentSentenceContext;
+import com.compilers.edu.ShakespeareParser.WordsContext;
 import com.compilers.edu.ast.dramatic_structure.Act;
 import com.compilers.edu.ast.dramatic_structure.Line;
 import com.compilers.edu.ast.dramatic_structure.Play;
@@ -57,7 +57,7 @@ public class AstBuilder {
 
         cast = new HashMap<>();
         for (var playerDecl : pc.dramatis_personae().character_decl()) {
-            String name = playerDecl.phrase(0).getText();
+            String name = playerDecl.words().getText();
             try {
                 cast.put(name, new Player(name));
             } catch (IllegalArgumentException e) {
@@ -112,7 +112,7 @@ public class AstBuilder {
 
         switch (lineCtx) {
             case DialogueLineContext dlc -> {
-                speaker = buildPlayer(dlc.phrase(), loc, true);
+                speaker = buildPlayer(dlc.words(), loc, true);
 
                 sentenceNum = 1;
                 for (SentenceContext sentence : dlc.sentence()) {
@@ -122,7 +122,7 @@ public class AstBuilder {
             }
             case EnterLineContext elc -> {
                 List<Player> entering = new ArrayList<>();
-                for (PhraseContext nameCtx : elc.phrase()) {
+                for (WordsContext nameCtx : elc.words()) {
                     Player plyr = buildPlayer(nameCtx, loc, false);
                     entering.add(plyr);
                 }
@@ -130,7 +130,7 @@ public class AstBuilder {
                 stmts.add(_tag(new StageDirection.Enter(entering)));
             }
             case ExitLineContext elc -> {
-                Player exiting = buildPlayer(elc.phrase(), loc, true);
+                Player exiting = buildPlayer(elc.words(), loc, true);
                 // speaker stays null
                 stmts.add(_tag(new StageDirection.Exit(exiting)));
             }
@@ -188,7 +188,7 @@ public class AstBuilder {
         });
     }
 
-    private static Player buildPlayer(PhraseContext ctx, Location loc, boolean onstage) {
+    private static Player buildPlayer(WordsContext ctx, Location loc, boolean onstage) {
         String name = ctx.getText();
         Player player = cast.get(name);
         if (player == null) {

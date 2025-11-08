@@ -28,17 +28,20 @@ fragment HEART  : ('your' | 'thy') ' ' 'heart' ;
 fragment MIND   : ('your' | 'thy') ' ' 'mind'  ;
 
 // Mathematics
-SUM    : T'he sum of'          ;
-DIFF   : T'he difference ' 
-            ('of' | 'between') ;
+THE   : T H E;
+OF : O F;
+BETWEEN: B E T W E E N ;
 
-PROD   : T'he product of'      ;
-DIV    : T'he quotient of'     ;
-MOD    : T'he remainder of'    ;
+SUM    : S U M ;
+DIFF   : D I F F E R E N C E;
 
-SQUARE : T'he square of'       ;
-CUBE   : T'he cube of'         ;
-ROOT   : T'he square root of'  ;
+PROD   : P R O D U C T;
+DIV    : Q U O T I E N T;
+MOD    : R E M A I N D E R;
+
+SQUARE : S Q U A R E;
+CUBE   : C U B E;
+ROOT   : S Q U A R E R O O T;
 
 // Comparison
 IFSO  : 'If so'  ;
@@ -52,7 +55,7 @@ MORE_ : 'more'   ;
 // Grammatical particles
 COPULA : A'm' | A're' | A'rt' | I's' | W'as' | W'ere' ;
 
-FIRST_P   : I | M'yself' ;
+FIRST_P   : I | M'yself' | M'e' ;
 SECOND_P  : Y'ou' | Y'ourself'
           | T'hou' | T'hee' | T'hyself'
           ;
@@ -96,12 +99,9 @@ fragment X : [xX] ;
 fragment Y : [yY] ;
 fragment Z : [zZ] ;
 
-// Ignore
+// Skippables
 WS   :	[ \n\r\t\f]+  -> skip ;
-OTHER_PUNC : [;/\-—()] -> skip ;
-
-
-
+OTHER_PUNC : [;/\-—–()] -> skip ; // yes, those are 3 different dashes
 
 // Roman Numerals
 mode NUMERAL;

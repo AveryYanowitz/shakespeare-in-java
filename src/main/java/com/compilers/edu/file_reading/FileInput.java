@@ -3,6 +3,7 @@ package com.compilers.edu.file_reading;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -132,19 +133,24 @@ public class FileInput {
     // -----------
 
     public static CommonTokenStream tokensFromInput() {
-        String s = IO.readln("Input program or filename:\n");
-        configure(s);
-        CharStream charStream;
         try {
-            charStream = CharStreams.fromFileName(_dir + _filename);
-        } catch (IOException e) {
-            charStream = CharStreams.fromString(s);
-        }
+            CharStream charStream = CharStreams.fromStream(System.in);
+            configure(charStream.toString().strip());
 
-        ShakespeareLexer lexer = new ShakespeareLexer(charStream);
-        CommonTokenStream tokStream = new CommonTokenStream(lexer);
-        tokStream.fill();
-        return tokStream;
+            InputStream in = FileInput.class.getResourceAsStream("/" + _filename);
+            if (in != null) {
+                charStream = CharStreams.fromStream(in);
+            }
+    
+            ShakespeareLexer lexer = new ShakespeareLexer(charStream);
+            CommonTokenStream tokStream = new CommonTokenStream(lexer);
+            tokStream.fill();
+            return tokStream;
+        } catch (IOException e) {
+            System.err.println(e);
+            System.exit(1);
+            return null; // never executed
+        }
     }
 
 }

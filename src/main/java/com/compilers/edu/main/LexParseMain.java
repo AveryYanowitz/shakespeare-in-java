@@ -15,7 +15,7 @@ import com.compilers.edu.file_reading.FileInput;
 public class LexParseMain {
     public static void main(String[] args) {
         CommonTokenStream tokStream = FileInput.tokensFromInput();
-        prettyPrint(tokStream);
+        // prettyPrint(tokStream);
         ShakespeareParser parser = new ShakespeareParser(tokStream);
         printTreeString(parser.play());
     }
@@ -33,30 +33,26 @@ public class LexParseMain {
         if (tree != null) {
             Vocabulary vocab = ShakespeareLexer.VOCABULARY;
             StringBuilder sb = new StringBuilder();
-            _buildTreeString(sb, "", 0, tree, vocab);
+            _buildTreeString(sb, 0, 0, tree, vocab);
             IO.println(sb.toString());
         } else {
             IO.println("<>");
         }
     }
 
-    private static void _buildTreeString(StringBuilder sb, String parentPrefix,
-                                    int childNum, Tree treeNode, Vocabulary vocab) {
+    private static void _buildTreeString(StringBuilder sb, int depth, int childNum, Tree treeNode, Vocabulary vocab) {
         final int TAB = 4;
         Object payload = treeNode.getPayload();
 
-        String nextPrefix = _nextPrefix(parentPrefix, childNum);
-        sb.append("[");
-        sb.append(nextPrefix);
-        sb.append("] ");
+        sb.append("[ ] ");
 
         _addNodeToSb(sb, payload, vocab);
         sb.append('\n');
 
         for (int i = 0; i < treeNode.getChildCount(); i++) {           
-            sb.repeat(' ', 1 + TAB*nextPrefix.length());
+            sb.repeat(' ', 1 + TAB*depth);
             Tree child = treeNode.getChild(i);
-            _buildTreeString(sb, nextPrefix, i, child, vocab);
+            _buildTreeString(sb, depth + 1, i, child, vocab);
         }
     }
 
@@ -85,11 +81,4 @@ public class LexParseMain {
         }
     }
 
-    private static String _nextPrefix(String parentPrefix, int childNum) {
-        String nextNum = Integer.toString(childNum);
-        if (parentPrefix.isEmpty()) {
-            return nextNum;
-        }
-        return parentPrefix + "." + nextNum;
-    }
 }

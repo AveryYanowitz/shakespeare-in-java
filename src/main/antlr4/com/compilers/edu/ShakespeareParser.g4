@@ -4,27 +4,29 @@ options {
 	tokenVocab=ShakespeareLexer;
 }
 
-play: title dramatis_personae act+ EOF;
+play: title dramatis_personae act+ EOF
+	| line+ EOF
+	;
 
-title: phrase SENTENCE_END ;
+title: comment SENTENCE_END ;
 
 // Dramatis Personae
 dramatis_personae : character_decl+     		;
-character_decl	  : phrase COMMA phrase SENTENCE_END 	;
+character_decl	  : words COMMA comment SENTENCE_END 	;
 
 // Acts and Scenes
 act 	   : act_decl   scene+  ;
 scene 	   : scene_decl line+   ;
 
-act_decl   : ACT ROMAN_NUMERAL (COLON phrase)? SENTENCE_END   ;
-scene_decl : SCENE ROMAN_NUMERAL (COLON phrase)? SENTENCE_END ;
+act_decl   : ACT ROMAN_NUMERAL (COLON comment)? SENTENCE_END   ;
+scene_decl : SCENE ROMAN_NUMERAL (COLON comment)? SENTENCE_END ;
 
 
 // Lines
-line : LBRACK ENTER phrase (AND phrase)? RBRACK # EnterLine
-	 | LBRACK EXIT phrase RBRACK 			    # ExitLine
+line : LBRACK ENTER words (AND words)? RBRACK   # EnterLine
+	 | LBRACK EXIT words RBRACK 			    # ExitLine
 	 | LBRACK EXEUNT RBRACK	   	    		    # ExeuntLine
-	 | phrase COLON (sentence SENTENCE_END)+ 			# DialogueLine
+	 | words COLON (sentence SENTENCE_END)+	    # DialogueLine
 	;
 
 // Sentences
@@ -33,8 +35,8 @@ sentence  : INT_IN  								 # IntegerInputSentence
 		   | INT_OUT  								 # IntegerOutputSentence
 		   | CHAR_OUT 								 # CharOutputSentence
 
-		   | REMEMBER phrase 						 		# PushSentence
-		   | RECALL phrase   								# PopSentence
+		   | REMEMBER comment 						 		# PushSentence
+		   | RECALL comment   								# PopSentence
 		   | GOTO ACT ROMAN_NUMERAL   						# GotoActSentence
 	       | GOTO SCENE ROMAN_NUMERAL 					 	# GotoSceneSentence
 		//    | COPULA integer AS WORD AS integer       		# EqualityTestSentence
@@ -48,24 +50,26 @@ sentence  : INT_IN  								 # IntegerInputSentence
 integer    : binary_op integer AND integer # BinaryOpExpression
 		   | unary_op integer			   # UnaryOpExpression
 		   | person					 	   # PersonExpression
-		   | phrase						   # ConstantExpression
+		   | words						   # ConstantExpression
 		   ;
 
-unary_op : SQUARE # SquareExpression
-		 | CUBE   # CubeExpression
-		 | ROOT   # RootExpression
+unary_op : THE SQUARE OF  # SquareExpression
+		 | THE CUBE OF    # CubeExpression
+		 | THE ROOT OF    # RootExpression
 		 ;
 
-binary_op : PROD   # ProductExpression
-		  | DIV    # DivisionExpression
-		  | MOD    # ModuloExpression
-		  | SUM    # SumExpression
-		  | DIFF   # MinusExpression
+binary_op : THE PROD OF   # ProductExpression
+		  | THE DIV OF    # DivisionExpression
+		  | THE MOD OF    # ModuloExpression
+		  | THE SUM OF    # SumExpression
+		  | THE DIFF (OF | BETWEEN)   # MinusExpression
 		  ;
 
 // Tiny pieces
-person : FIRST_P  # FirstPerson
-	   | SECOND_P # SecondPerson
-       ; 
+person  : FIRST_P  # FirstPerson
+	    | SECOND_P # SecondPerson
+        ;
+words   : WORD+?			  ;
+comment : (~(SENTENCE_END))+? ;
 
-phrase : (~(SENTENCE_END))+? ;
+
