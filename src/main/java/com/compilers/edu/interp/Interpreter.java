@@ -57,17 +57,27 @@ public class Interpreter {
             case StageDirection.Enter enter -> {
                 for (Player player : enter.entering()) {
                     addToStage(player);
+                    player.enter();
+                    // System.out.println("Entering "+player.getName());
                 }
-                enter.follow();
             }
             case StageDirection.Exit exit -> {
-                for (Player player : exit.exiting()) {
-                    removeFromStage(player, !exit.isExeunt());
+                Player player = exit.exiting();
+                removeFromStage(player);
+                player.exit();
+                // System.out.println("Exiting "+player.getName());
+            }
+            case StageDirection.Exeunt _ -> {
+                for (int i = 0; i < onstage.length; i++) {
+                    Player p = onstage[i];
+                    if (p != null) {
+                        p.exit();
+                        // System.out.println("Exiting "+p.getName());
+                    }
+                    onstage[i] = null;
                 }
-                exit.follow();
             }
         }
-        direction.follow();
     }
 
     private static Player getOtherPlayer(Player speaker) {
@@ -82,11 +92,11 @@ public class Interpreter {
         throw new RuntimeException("Player "+speaker.getName()+" is not on stage");
     }
 
-    private static void removeFromStage(Player player, boolean crashIfNotFound) {
+    private static void removeFromStage(Player player) {
         int i = findIndex(player);
         if (i != -1) {
             onstage[i] = null;
-        } else if (crashIfNotFound) {
+        } else {
             throw new RuntimeException("Player "+player.getName()+" is not onstage!");
         }
     }

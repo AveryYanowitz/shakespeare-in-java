@@ -113,37 +113,32 @@ public class AstBuilder {
         Location loc = getCurrentLoc();
 
         switch (lineCtx) {
-            case DialogueLineContext lns -> {
-                speaker = buildPlayer(lns.phrase(), loc, true);
+            case DialogueLineContext dlc -> {
+                speaker = buildPlayer(dlc.phrase(), loc, true);
 
                 sentenceNum = 1;
-                for (SentenceContext sentence : lns.sentence()) {
+                for (SentenceContext sentence : dlc.sentence()) {
                     stmts.add(buildDialogue(sentence, speaker));
                     sentenceNum++;
                 }
             }
-            case EnterLineContext ens -> {
+            case EnterLineContext elc -> {
                 List<Player> entering = new ArrayList<>();
-                for (PhraseContext nameCtx : ens.phrase()) {
+                for (PhraseContext nameCtx : elc.phrase()) {
                     Player plyr = buildPlayer(nameCtx, loc, false);
                     entering.add(plyr);
                 }
                 // speaker stays null
                 stmts.add(_tag(new StageDirection.Enter(entering)));
             }
-            case ExitLineContext exs -> {
-                Player exiting = buildPlayer(exs.phrase(), loc, true);
-                StageDirection.Exit exit = new StageDirection.Exit(List.of(exiting), false);
-
+            case ExitLineContext elc -> {
+                Player exiting = buildPlayer(elc.phrase(), loc, true);
                 // speaker stays null
-                stmts.add(_tag(exit));            
+                stmts.add(_tag(new StageDirection.Exit(exiting)));
             }
             case ExeuntLineContext _ -> {
-                List<Player> leaving = new ArrayList<>(cast.values());
-                StageDirection.Exit exeunt = new StageDirection.Exit(leaving, true);
-
                 // speaker stays null
-                stmts.add(_tag(exeunt));
+                stmts.add(_tag(new StageDirection.Exeunt()));
             }
             default -> throw new UnsupportedOperationException("Unexpected line type "+lineCtx.getClass().getSimpleName());
         };
