@@ -27,21 +27,21 @@ line : LBRACK ENTER phrase (AND phrase)? RBRACK # EnterLine
 	 | phrase COLON (sentence eos)+ 			# DialogueLine
 	;
 
-// Statements
+// Sentences
 sentence  : INT_IN  								 # IntegerInputSentence
 		   | CHAR_IN 								 # CharInputSentence
 		   | INT_OUT  								 # IntegerOutputSentence
 		   | CHAR_OUT 								 # CharOutputSentence
 
-		   | REMEMBER phrase 						 # PushSentence
-		   | RECALL phrase   						 # PopSentence
-		   | GOTO ACT ROMAN_NUMERAL   				 # GotoActSentence
-	       | GOTO SCENE ROMAN_NUMERAL 			 	 # GotoSceneSentence
-		   | COPULA integer AS WORD AS integer       # EqualityTestSentence
-		   | COPULA integer MORE_? WORD THAN integer # AtLeastTestSentence
-		   | IFSO COMMA sentence 			 		 # IfSoSentence
-		   | IFNOT COMMA sentence 			 		 # IfNotSentence
-		   | person (COPULA (AS WORD AS)?)? integer  # VarAssignmentSentence
+		   | REMEMBER phrase 						 		# PushSentence
+		   | RECALL phrase   								# PopSentence
+		   | GOTO ACT ROMAN_NUMERAL   						# GotoActSentence
+	       | GOTO SCENE ROMAN_NUMERAL 					 	# GotoSceneSentence
+		//    | COPULA integer AS WORD AS integer       		# EqualityTestSentence
+		//    | COPULA integer MORE_? WORD THAN integer 		# AtLeastTestSentence
+		//    | IFSO COMMA sentence 			 		 		# IfSoSentence
+		//    | IFNOT COMMA sentence 			 		 		# IfNotSentence
+		   | person (COPULA (AS WORD AS)?)? integer  		# VarAssignmentSentence
 		   ;
 
 // Arithmetic Expressions
@@ -68,5 +68,5 @@ person : FIRST_P  # FirstPerson
 	   | SECOND_P # SecondPerson
        ; 
 
-phrase : ~(DOT | EXCLAIM | QMARK)+? ;
+phrase : (~(DOT | EXCLAIM | QMARK))+? ;
 eos    : DOT | EXCLAIM | QMARK;

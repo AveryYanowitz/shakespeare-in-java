@@ -6,9 +6,9 @@ public sealed interface Expression {
 
     record LiteralExpression(int value) implements Expression {}
 
-    record ExponentExpression(double exp) implements Expression {}
+    record UnaryExpression(Tagged<Expression> operand, UnaryOp op) implements Expression {}
 
-    record BinaryExpression(Tagged<Expression> left, Operator op, Tagged<Expression> right) implements Expression {}
+    record BinaryExpression(Tagged<Expression> left, BinOp op, Tagged<Expression> right) implements Expression {}
 
     record PronounExpression(boolean firstPerson) implements Expression {}
 

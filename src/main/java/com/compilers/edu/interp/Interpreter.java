@@ -6,8 +6,11 @@ import com.compilers.edu.ast.dramatic_structure.Play;
 import com.compilers.edu.ast.dramatic_structure.Scene;
 import com.compilers.edu.ast.elements.Dialogue;
 import com.compilers.edu.ast.elements.Expression;
+import com.compilers.edu.ast.elements.Expression.BinaryExpression;
+import com.compilers.edu.ast.elements.Expression.LiteralExpression;
+import com.compilers.edu.ast.elements.Expression.PronounExpression;
+import com.compilers.edu.ast.elements.Expression.UnaryExpression;
 import com.compilers.edu.ast.elements.StageDirection;
-import com.compilers.edu.util.Location;
 import com.compilers.edu.util.Player;
 import com.compilers.edu.util.Tagged;
 
@@ -27,7 +30,7 @@ public class Interpreter {
     }
 
     private static void interpretScene(Tagged<Scene> tag) {
-        Location loc = tag.loc();
+        // Location loc = tag.loc(); // TODO: improve error handling so that loc is useful
         Scene scene = tag.item();
 
         for (Tagged<Line> lineTag : scene.lines()) {
@@ -52,38 +55,65 @@ public class Interpreter {
     private static void interpretDialogue(Dialogue dialogue, Player speaker) {
         Player partner = stage.getOther(speaker);
         switch (dialogue) {
-            case Dialogue.IntInStatement iis -> {
+            case Dialogue.IntInStatement _ -> {
                 int newVal = Integer.parseInt(IO.readln("Enter integer: "));
                 partner.setVal(newVal);
             }
-            case Dialogue.IntOutStatement ios -> {
+            case Dialogue.IntOutStatement _ -> {
                 int val = partner.getVal();
                 IO.println(val);
             }
-            case Dialogue.CharInStatement cis -> {
+            case Dialogue.CharInStatement _ -> {
                 String s = IO.readln("Enter character: ");
                 partner.setVal(s.charAt(0));
             }
-            case Dialogue.CharOutStatement cos -> {
+            case Dialogue.CharOutStatement _ -> {
                 char charVal = (char) partner.getVal();
                 IO.println(charVal);
             }
-            case Dialogue.RememberStatement pus -> {
+            case Dialogue.RememberStatement _ -> {
                 partner.remember();
             }
-            case Dialogue.RecallStatement pos -> {
+            case Dialogue.RecallStatement _ -> {
                 partner.recall();
             }
             case Dialogue.AssignStatement as -> {
                 Player target = as.toSelf() ? speaker : partner;
-                int value = interpretExpression(as.value());
+                int value = interpExp(as.value(), speaker);
                 target.setVal(value);
             }
         }
     }
 
-    private static int interpretExpression(Tagged<Expression> value) {
-        return 'c';
+    private static int interpExp(Tagged<Expression> value, Player speaker) {
+        return switch (value.item()) {
+            case LiteralExpression lit -> lit.value();
+            case UnaryExpression une -> {
+                int operand = interpExp(une.operand(), speaker);
+                yield switch (une.op()) {
+                    case SQUARE -> operand * operand; // this is what Math.pow does anyway, may as well skip the calls
+                    case ROOT -> (int) Math.sqrt(operand);
+                    case CUBE -> (int) Math.pow(operand, 3);
+                };
+            }
+            case BinaryExpression bin -> {
+                int left = interpExp(bin.left(), speaker);
+                int right = interpExp(bin.right(), speaker);
+                yield switch (bin.op()) {
+                    case DIVIDE -> left / right;
+                    case MINUS -> left - right;
+                    case MOD -> left % right;
+                    case PLUS -> left + right;
+                    case TIMES -> left * right;
+                };
+            }
+            case PronounExpression prn -> {
+                if (prn.firstPerson()) {
+                    yield speaker.getVal();
+                }
+                yield stage.getOther(speaker).getVal();
+            }
+        };
     }
 
     private static void interpretDirection(StageDirection direction) {

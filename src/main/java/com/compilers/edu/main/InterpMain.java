@@ -15,7 +15,7 @@ public class InterpMain {
     public static void main(String[] args) throws IOException {
         String[] files = (args.length > 0) ?
                             args
-                            : new String[]{"toy.spl"};
+                            : new String[]{"hello.spl"};
 
         for (String file : files) {
             CommonTokenStream stream = FileInput.tokensFromFile(DIRBASE, file);
