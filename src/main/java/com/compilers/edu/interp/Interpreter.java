@@ -49,7 +49,32 @@ public class Interpreter {
     }
 
     private static void interpretDialogue(Dialogue dialogue, Player speaker) {
-        
+        switch (dialogue) {
+            case Dialogue.IntInStatement iis -> {
+                // Player target = getOtherPlayer(speaker);
+                // if (target == null) {
+                //     throw new RuntimeException(speaker.getName()+" is the only player onstage!");
+                // }
+            }
+            case Dialogue.IntOutStatement ios -> {
+
+            }
+            case Dialogue.CharInStatement cis -> {
+
+            }
+            case Dialogue.CharOutStatement cos -> {
+
+            }
+            case Dialogue.PushStatement pus -> {
+
+            }
+            case Dialogue.PopStatement pos -> {
+
+            }
+            case Dialogue.AssignStatement as -> {
+
+            }
+        }
     }
 
     private static void interpretDirection(StageDirection direction) {
