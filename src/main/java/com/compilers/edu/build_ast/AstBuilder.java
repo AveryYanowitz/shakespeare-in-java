@@ -8,10 +8,11 @@ import java.util.Map;
 
 import com.compilers.edu.ShakespeareParser;
 import com.compilers.edu.ShakespeareParser.ActContext;
-import com.compilers.edu.ShakespeareParser.ArithmeticExpressionContext;
+import com.compilers.edu.ShakespeareParser.BinaryOpExpressionContext;
 import com.compilers.edu.ShakespeareParser.CharInputSentenceContext;
 import com.compilers.edu.ShakespeareParser.CharOutputSentenceContext;
 import com.compilers.edu.ShakespeareParser.ConstantExpressionContext;
+import com.compilers.edu.ShakespeareParser.CubeExpressionContext;
 import com.compilers.edu.ShakespeareParser.DialogueLineContext;
 import com.compilers.edu.ShakespeareParser.EnterLineContext;
 import com.compilers.edu.ShakespeareParser.ExeuntLineContext;
@@ -25,8 +26,11 @@ import com.compilers.edu.ShakespeareParser.PersonExpressionContext;
 import com.compilers.edu.ShakespeareParser.PhraseContext;
 import com.compilers.edu.ShakespeareParser.PopSentenceContext;
 import com.compilers.edu.ShakespeareParser.PushSentenceContext;
+import com.compilers.edu.ShakespeareParser.RootExpressionContext;
 import com.compilers.edu.ShakespeareParser.SceneContext;
 import com.compilers.edu.ShakespeareParser.SentenceContext;
+import com.compilers.edu.ShakespeareParser.SquareExpressionContext;
+import com.compilers.edu.ShakespeareParser.UnaryOpExpressionContext;
 import com.compilers.edu.ShakespeareParser.VarAssignmentSentenceContext;
 import com.compilers.edu.ast.dramatic_structure.Act;
 import com.compilers.edu.ast.dramatic_structure.Line;
@@ -34,6 +38,7 @@ import com.compilers.edu.ast.dramatic_structure.Play;
 import com.compilers.edu.ast.dramatic_structure.Scene;
 import com.compilers.edu.ast.elements.Dialogue;
 import com.compilers.edu.ast.elements.Expression;
+import com.compilers.edu.ast.elements.Operator;
 import com.compilers.edu.ast.elements.StageDirection;
 import com.compilers.edu.ast.elements.Statement;
 import com.compilers.edu.util.Location;
@@ -157,7 +162,7 @@ public class AstBuilder {
             case PopSentenceContext _ -> new Dialogue.PopStatement();
             case VarAssignmentSentenceContext vas -> {
                 boolean toSelf = vas.person() instanceof FirstPersonContext;
-                Tagged<Expression> value = buildInt(vas.integer());
+                Tagged<Expression> value = buildExp(vas.integer());
                 yield new Dialogue.AssignStatement(toSelf, value);
             }
             default -> { // TODO: make this throw an exception
@@ -167,25 +172,33 @@ public class AstBuilder {
         }, loc);
     }
 
-    private static Tagged<Expression> buildInt(IntegerContext integer) {
-        int value = switch (integer) {
-            case ArithmeticExpressionContext _ -> 0;
-            case PersonExpressionContext pec -> {
-                if (pec.person() instanceof FirstPersonContext) {
-                    yield 0;
-                }
-                yield 1;
+    private static Tagged<Expression> buildExp(IntegerContext integer) {
+        return _tag(switch (integer) {
+            case BinaryOpExpressionContext aec -> {
+                Operator op = Operator.convertOp(aec.binary_op());
+                Tagged<Expression> left = buildExp(aec.integer(0));
+                Tagged<Expression> right = buildExp(aec.integer(0));
+                yield new Expression.BinaryExpression(left, op, right);
             }
+            case UnaryOpExpressionContext aec -> {
+                Tagged<Expression> left = buildExp(aec.integer());
+                double power = switch(aec.unary_op()) {
+                    case SquareExpressionContext _ -> 2;
+                    case CubeExpressionContext _ -> 3;
+                    case RootExpressionContext _ -> 0.5;
+                    default -> throw new UnsupportedOperationException();
+                };
+                Tagged<Expression> powerExp = _tag(new Expression.ExponentExpression(power));
+                yield new Expression.BinaryExpression(left, Operator.EXPONENT, powerExp);
+            }
+            case PersonExpressionContext pec -> new Expression.PronounExpression(pec.person() instanceof FirstPersonContext);
             case ConstantExpressionContext cec -> {
                 String text = cec.getText();
-                yield text.split(" ").length; // TODO: Add valence
+                int length = text.split(" ").length; // TODO: Add valence
+                yield new Expression.LiteralExpression(length);
             }
-            default -> 0;
-        };
-
-
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'buildInt'");
+            default -> null;
+        });
     }
 
     private static Player buildPlayer(PhraseContext ctx, Location loc, boolean onstage) {

@@ -20,7 +20,7 @@ public class LexParseMain {
     public static void main(String[] args) throws IOException {
         String[] files = (args.length > 0) ?
                             args
-                            : new String[]{"full.spl"};
+                            : new String[]{"test.spl"};
 
         for (String file : files){
             CommonTokenStream stream = FileInput.tokensFromFile(DIRBASE, file);

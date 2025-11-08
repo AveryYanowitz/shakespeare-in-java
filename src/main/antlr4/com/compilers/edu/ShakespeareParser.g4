@@ -45,20 +45,23 @@ sentence  : INT_IN  								 # IntegerInputSentence
 		   ;
 
 // Arithmetic Expressions
-integer    : arithmetic integer AND integer # ArithmeticExpression
-		   | person					 	    # PersonExpression
-		   | phrase						 	# ConstantExpression
+integer    : binary_op integer AND integer # BinaryOpExpression
+		   | unary_op integer			   # UnaryOpExpression
+		   | person					 	   # PersonExpression
+		   | phrase						   # ConstantExpression
 		   ;
 
-arithmetic : SQUARE # SquareExpression
-		   | CUBE   # CubeExpression
-		   | ROOT   # RootExpression
-		   | PROD   # ProductExpression
-		   | DIV    # DivisionExpression
-		   | MOD    # ModuloExpression
-		   | SUM    # SumExpression
-		   | DIFF   # MinusExpression
-		   ;
+unary_op : SQUARE # SquareExpression
+		 | CUBE   # CubeExpression
+		 | ROOT   # RootExpression
+		 ;
+
+binary_op : PROD   # ProductExpression
+		  | DIV    # DivisionExpression
+		  | MOD    # ModuloExpression
+		  | SUM    # SumExpression
+		  | DIFF   # MinusExpression
+		  ;
 
 // Tiny pieces
 person : FIRST_P  # FirstPerson

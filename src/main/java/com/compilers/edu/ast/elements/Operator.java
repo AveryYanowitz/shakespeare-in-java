@@ -1,6 +1,7 @@
 package com.compilers.edu.ast.elements;
 
-import com.compilers.edu.ShakespeareParser.ArithmeticContext;
+import org.antlr.v4.runtime.ParserRuleContext;
+
 import com.compilers.edu.ShakespeareParser.CubeExpressionContext;
 import com.compilers.edu.ShakespeareParser.DivisionExpressionContext;
 import com.compilers.edu.ShakespeareParser.MinusExpressionContext;
@@ -18,8 +19,7 @@ public enum Operator {
     PLUS,
     MINUS;
 
-
-    public static Operator convertOp(ArithmeticContext arithm) {
+    public static Operator convertOp(ParserRuleContext arithm) {
         return switch(arithm) {
             case SquareExpressionContext _ -> EXPONENT;
             case CubeExpressionContext _ -> EXPONENT;
@@ -29,7 +29,10 @@ public enum Operator {
             case ModuloExpressionContext _ -> MOD;
             case SumExpressionContext _ -> PLUS;
             case MinusExpressionContext _ -> MINUS;
-            default -> throw new IllegalArgumentException("Cannot process context "+arithm);
+            default -> {
+                String name = arithm.getClass().getSimpleName();
+                throw new IllegalArgumentException("Context "+name+" is not an operator");
+            }
         };
     }
 

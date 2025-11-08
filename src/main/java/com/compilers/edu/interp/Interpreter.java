@@ -33,13 +33,14 @@ public class Interpreter {
             Line line = lineTag.item();
             for (var statement : line.stmts()) {
                 switch (statement.item()) {
-                    case null -> System.out.println(statement);
+                    case null -> { // TODO: remove this
+                        System.out.println(statement);
+                    }
                     case Dialogue dialogue -> {
-                        Player target = getTarget(line.speaker());
-                        dialogue.execute(target);
+                        Player target = getOtherPlayer(line.speaker());
                     }
                     case StageDirection direction -> {
-                        processDirection(direction);
+                        interpretDirection(direction);
                     }
                 }
             }
@@ -47,7 +48,11 @@ public class Interpreter {
 
     }
 
-    private static void processDirection(StageDirection direction) {
+    private static void interpretDialogue(Dialogue dialogue, Player speaker) {
+        
+    }
+
+    private static void interpretDirection(StageDirection direction) {
         switch (direction) {
             case StageDirection.Enter enter -> {
                 for (Player player : enter.entering()) {
@@ -65,7 +70,7 @@ public class Interpreter {
         direction.follow();
     }
 
-    private static Player getTarget(Player speaker) {
+    private static Player getOtherPlayer(Player speaker) {
         Player p1 = onstage[0];
         Player p2 = onstage[1];
         if (p1 == speaker) {
