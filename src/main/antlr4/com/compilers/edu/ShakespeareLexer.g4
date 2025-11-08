@@ -16,16 +16,17 @@ REMEMBER : R'emember';
 RECALL : R'ecall';
 
 // Input-Output
-INT_IN   : LISTEN ' ' HEART ;
-CHAR_IN  : OPEN ' ' MIND    ;
-INT_OUT  : OPEN ' ' HEART   ;
-CHAR_OUT : SPEAK ' ' MIND   ;
+INT_IN   : LISTEN_TO WS YOUR WS MIND ;
+CHAR_IN  : OPEN WS YOUR WS MIND    ;
+INT_OUT  : OPEN WS YOUR WS HEART   ;
+CHAR_OUT : SPEAK WS YOUR WS MIND   ;
 
-fragment LISTEN : 'Listen to'                  ;
-fragment OPEN   : 'Open'                       ;
-fragment SPEAK  : 'Speak'                      ;
-fragment HEART  : ('your' | 'thy') ' ' 'heart' ;
-fragment MIND   : ('your' | 'thy') ' ' 'mind'  ;
+fragment LISTEN_TO : L I S T E N   WS   T O              ;
+fragment OPEN   : O P E N                    ;
+fragment SPEAK  : S P E A K                   ;
+fragment YOUR : (Y O U R) | (T H Y) ;
+fragment HEART  : H E A R T ;
+fragment MIND   : M I N D  ;
 
 // Mathematics
 THE   : T H E;
