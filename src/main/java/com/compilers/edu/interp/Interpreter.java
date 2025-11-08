@@ -5,6 +5,7 @@ import com.compilers.edu.ast.dramatic_structure.Line;
 import com.compilers.edu.ast.dramatic_structure.Play;
 import com.compilers.edu.ast.dramatic_structure.Scene;
 import com.compilers.edu.ast.elements.Dialogue;
+import com.compilers.edu.ast.elements.Expression;
 import com.compilers.edu.ast.elements.StageDirection;
 import com.compilers.edu.util.Location;
 import com.compilers.edu.util.Player;
@@ -74,9 +75,15 @@ public class Interpreter {
                 partner.recall();
             }
             case Dialogue.AssignStatement as -> {
-
+                Player target = as.toSelf() ? speaker : partner;
+                int value = interpretExpression(as.value());
+                target.setVal(value);
             }
         }
+    }
+
+    private static int interpretExpression(Tagged<Expression> value) {
+        return 'c';
     }
 
     private static void interpretDirection(StageDirection direction) {
