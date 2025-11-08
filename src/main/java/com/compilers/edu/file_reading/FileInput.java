@@ -129,21 +129,22 @@ public class FileInput {
         return getLineSetOrNone();
     }
 
-    public static CommonTokenStream tokensFromFile() throws IOException {
-        CharStream in = CharStreams.fromFileName(_dir + _filename);
-        ShakespeareLexer lexer = new ShakespeareLexer(in);
-        CommonTokenStream stream = new CommonTokenStream(lexer);
-        stream.fill();
-        return stream;        
+    // -----------
+
+    public static CommonTokenStream tokensFromInput() {
+        String s = IO.readln("Input program or filename:\n");
+        configure(s);
+        CharStream charStream;
+        try {
+            charStream = CharStreams.fromFileName(_dir + _filename);
+        } catch (IOException e) {
+            charStream = CharStreams.fromString(s);
+        }
+
+        ShakespeareLexer lexer = new ShakespeareLexer(charStream);
+        CommonTokenStream tokStream = new CommonTokenStream(lexer);
+        tokStream.fill();
+        return tokStream;
     }
 
-    public static CommonTokenStream tokensFromFile(String filename) throws IOException {
-        configure(filename);
-        return tokensFromFile();
-    }
-
-    public static CommonTokenStream tokensFromFile(String dir, String filename) throws IOException {
-        configure(dir, filename);
-        return tokensFromFile();
-    }
 }

@@ -6,25 +6,25 @@ options {
 
 play: title dramatis_personae act+ EOF;
 
-title: phrase eos ;
+title: phrase SENTENCE_END ;
 
 // Dramatis Personae
 dramatis_personae : character_decl+     		;
-character_decl	  : phrase COMMA phrase eos 	;
+character_decl	  : phrase COMMA phrase SENTENCE_END 	;
 
 // Acts and Scenes
 act 	   : act_decl   scene+  ;
 scene 	   : scene_decl line+   ;
 
-act_decl   : ACT ROMAN_NUMERAL (COLON phrase)? eos   ;
-scene_decl : SCENE ROMAN_NUMERAL (COLON phrase)? eos ;
+act_decl   : ACT ROMAN_NUMERAL (COLON phrase)? SENTENCE_END   ;
+scene_decl : SCENE ROMAN_NUMERAL (COLON phrase)? SENTENCE_END ;
 
 
 // Lines
 line : LBRACK ENTER phrase (AND phrase)? RBRACK # EnterLine
 	 | LBRACK EXIT phrase RBRACK 			    # ExitLine
 	 | LBRACK EXEUNT RBRACK	   	    		    # ExeuntLine
-	 | phrase COLON (sentence eos)+ 			# DialogueLine
+	 | phrase COLON (sentence SENTENCE_END)+ 			# DialogueLine
 	;
 
 // Sentences
@@ -68,5 +68,4 @@ person : FIRST_P  # FirstPerson
 	   | SECOND_P # SecondPerson
        ; 
 
-phrase : (~(DOT | EXCLAIM | QMARK))+? ;
-eos    : DOT | EXCLAIM | QMARK;
+phrase : (~(SENTENCE_END))+? ;

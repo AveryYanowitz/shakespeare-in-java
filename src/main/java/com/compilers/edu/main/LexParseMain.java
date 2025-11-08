@@ -1,6 +1,5 @@
 package com.compilers.edu.main;
 
-import java.io.IOException;
 import java.util.List;
 
 import org.antlr.v4.runtime.CommonTokenStream;
@@ -14,21 +13,11 @@ import com.compilers.edu.ShakespeareParser;
 import com.compilers.edu.file_reading.FileInput;
 
 public class LexParseMain {
-
-    private static final String DIRBASE = "src/main/resources/";
-
-    public static void main(String[] args) throws IOException {
-        String[] files = (args.length > 0) ?
-                            args
-                            : new String[]{"test.spl"};
-
-        for (String file : files){
-            CommonTokenStream stream = FileInput.tokensFromFile(DIRBASE, file);
-            // prettyPrint(stream, lexer.getVocabulary());
-
-            ShakespeareParser parser = new ShakespeareParser(stream);
-            printTreeString(parser.play());
-        }
+    public static void main(String[] args) {
+        CommonTokenStream tokStream = FileInput.tokensFromInput();
+        prettyPrint(tokStream);
+        ShakespeareParser parser = new ShakespeareParser(tokStream);
+        printTreeString(parser.play());
     }
 
     public static void prettyPrint(CommonTokenStream stream) {

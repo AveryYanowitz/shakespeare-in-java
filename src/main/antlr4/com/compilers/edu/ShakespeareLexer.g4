@@ -52,23 +52,21 @@ MORE_ : 'more'   ;
 // Grammatical particles
 COPULA : A'm' | A're' | A'rt' | I's' | W'as' | W'ere' ;
 
-FIRST_P   : I | M'y' | M'e' ;
-SECOND_P  : Y'ou' | Y'our' | Y'ourself'
-          | T'hou' | T'hee' | T'hy' | T'hine' | T'hyself'
+FIRST_P   : I | M'yself' ;
+SECOND_P  : Y'ou' | Y'ourself'
+          | T'hou' | T'hee' | T'hyself'
           ;
 
 // General text
-ZERO      : N O T H I N G ;
+ZERO      : N O T H I N G      ;
 
-WORD      : [a-zA-Z']+;
+WORD      : [a-zA-Z']+         ;
 
-LBRACK  : '['             ;
-RBRACK  : ']'             ;
-DOT     : '.'             ;
-EXCLAIM : '!'             ;
-COMMA   : ','             ;
-COLON   : ':'             ;
-QMARK   : '?'             ;
+LBRACK  : '['                  ;
+RBRACK  : ']'                  ;
+SENTENCE_END : '.' | '!' | '?' ;
+COMMA   : ','                  ;
+COLON   : ':'                  ;
 
 // Case-Insensitive Letters
 fragment A : [aA] ;
@@ -108,28 +106,28 @@ OTHER_PUNC : [;/\-—()] -> skip ;
 // Roman Numerals
 mode NUMERAL;
 
-ROMAN_NUMERAL      : THOUS -> popMode     ;
-NUMERAL_WS   :	[ \n\r\t\f]+  -> skip     ;
+ROMAN_NUMERAL      : THOUS -> popMode         ;
+NUMERAL_WS         :	[ \n\r\t\f]+  -> skip ;
 
-fragment THOUS     : MS | (MS? FIVEHUNDS) ;
-fragment FIVEHUNDS : DS | (DS? HUNDS)     ;
-fragment HUNDS     : CS | (CS? FIFTIES)   ;
-fragment FIFTIES   : LS | (LS? TENS)      ;
-fragment TENS      : XS | (XS? FIVES)     ;
-fragment FIVES     : VS | (VS? ONES)      ;
-fragment ONES      : IS                   ;
+fragment THOUS     : MS | (MS? FIVEHUNDS)     ;
+fragment FIVEHUNDS : DS | (DS? HUNDS)         ;
+fragment HUNDS     : CS | (CS? FIFTIES)       ;
+fragment FIFTIES   : LS | (LS? TENS)          ;
+fragment TENS      : XS | (XS? FIVES)         ;
+fragment FIVES     : VS | (VS? ONES)          ;
+fragment ONES      : IS                       ;
 
-fragment MS        : 'M'+ | 'M'* NINEHUND ;
-fragment DS        : 'D'+ | 'D'* FOURHUND ;
-fragment CS        : 'C'+ | 'C'* NINETY   ;
-fragment LS        : 'L'+ | 'L'* FORTY    ;
-fragment XS        : 'X'+ | 'X'* NINE     ;
-fragment VS        : 'V'+ | 'V'* FOUR     ;
-fragment IS        : 'I'+                 ;
+fragment MS        : 'M'+ | 'M'* NINEHUND     ;
+fragment DS        : 'D'+ | 'D'* FOURHUND     ;
+fragment CS        : 'C'+ | 'C'* NINETY       ;
+fragment LS        : 'L'+ | 'L'* FORTY        ;
+fragment XS        : 'X'+ | 'X'* NINE         ;
+fragment VS        : 'V'+ | 'V'* FOUR         ;
+fragment IS        : 'I'+                     ;
 
-fragment NINEHUND  : 'CM'                 ;
-fragment FOURHUND  : 'CD'                 ;
-fragment NINETY    : 'XC'                 ;
-fragment FORTY     : 'XL'                 ;
-fragment NINE      : 'IX'                 ;
-fragment FOUR      : 'IV'                 ;
+fragment NINEHUND  : 'CM'                     ;
+fragment FOURHUND  : 'CD'                     ;
+fragment NINETY    : 'XC'                     ;
+fragment FORTY     : 'XL'                     ;
+fragment NINE      : 'IX'                     ;
+fragment FOUR      : 'IV'                     ;
