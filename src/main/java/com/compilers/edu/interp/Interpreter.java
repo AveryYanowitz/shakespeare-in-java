@@ -33,7 +33,7 @@ public class Interpreter {
             Line line = lineTag.item();
             for (var statement : line.stmts()) {
                 switch (statement.item()) {
-                    case null -> {}
+                    case null -> System.out.println(statement);
                     case Dialogue dialogue -> {
                         Player target = getTarget(line.speaker());
                         dialogue.execute(target);

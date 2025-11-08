@@ -32,6 +32,7 @@ sentence  : INT_IN  								 # IntegerInputSentence
 		   | CHAR_IN 								 # CharInputSentence
 		   | INT_OUT  								 # IntegerOutputSentence
 		   | CHAR_OUT 								 # CharOutputSentence
+
 		   | REMEMBER phrase 						 # PushSentence
 		   | RECALL phrase   						 # PopSentence
 		   | GOTO ACT ROMAN_NUMERAL   				 # GotoActSentence
@@ -49,9 +50,14 @@ integer    : arithmetic integer AND integer # ArithmeticExpression
 		   | phrase						 	# ConstantExpression
 		   ;
 
-arithmetic : op=(SQUARE | CUBE | ROOT) # ExponentialExpression	
-		   | op=(PROD | DIV | MOD)     # MultiplicativeExpression 
-		   | op=(SUM | DIFF) 		   # AdditiveExpression
+arithmetic : SQUARE # SquareExpression
+		   | CUBE   # CubeExpression
+		   | ROOT   # RootExpression
+		   | PROD   # ProductExpression
+		   | DIV    # DivisionExpression
+		   | MOD    # ModuloExpression
+		   | SUM    # SumExpression
+		   | DIFF   # MinusExpression
 		   ;
 
 // Tiny pieces

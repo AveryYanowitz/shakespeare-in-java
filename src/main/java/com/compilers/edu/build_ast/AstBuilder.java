@@ -8,23 +8,32 @@ import java.util.Map;
 
 import com.compilers.edu.ShakespeareParser;
 import com.compilers.edu.ShakespeareParser.ActContext;
+import com.compilers.edu.ShakespeareParser.ArithmeticExpressionContext;
 import com.compilers.edu.ShakespeareParser.CharInputSentenceContext;
 import com.compilers.edu.ShakespeareParser.CharOutputSentenceContext;
+import com.compilers.edu.ShakespeareParser.ConstantExpressionContext;
 import com.compilers.edu.ShakespeareParser.DialogueLineContext;
 import com.compilers.edu.ShakespeareParser.EnterLineContext;
 import com.compilers.edu.ShakespeareParser.ExeuntLineContext;
 import com.compilers.edu.ShakespeareParser.ExitLineContext;
+import com.compilers.edu.ShakespeareParser.FirstPersonContext;
+import com.compilers.edu.ShakespeareParser.IntegerContext;
 import com.compilers.edu.ShakespeareParser.IntegerInputSentenceContext;
 import com.compilers.edu.ShakespeareParser.IntegerOutputSentenceContext;
 import com.compilers.edu.ShakespeareParser.LineContext;
+import com.compilers.edu.ShakespeareParser.PersonExpressionContext;
 import com.compilers.edu.ShakespeareParser.PhraseContext;
+import com.compilers.edu.ShakespeareParser.PopSentenceContext;
+import com.compilers.edu.ShakespeareParser.PushSentenceContext;
 import com.compilers.edu.ShakespeareParser.SceneContext;
 import com.compilers.edu.ShakespeareParser.SentenceContext;
+import com.compilers.edu.ShakespeareParser.VarAssignmentSentenceContext;
 import com.compilers.edu.ast.dramatic_structure.Act;
 import com.compilers.edu.ast.dramatic_structure.Line;
 import com.compilers.edu.ast.dramatic_structure.Play;
 import com.compilers.edu.ast.dramatic_structure.Scene;
 import com.compilers.edu.ast.elements.Dialogue;
+import com.compilers.edu.ast.elements.Expression;
 import com.compilers.edu.ast.elements.StageDirection;
 import com.compilers.edu.ast.elements.Statement;
 import com.compilers.edu.util.Location;
@@ -144,11 +153,39 @@ public class AstBuilder {
             case CharInputSentenceContext _ -> new Dialogue.CharInStatement();
             case IntegerOutputSentenceContext _ -> new Dialogue.IntOutStatement();
             case CharOutputSentenceContext _ -> new Dialogue.CharOutStatement();
+            case PushSentenceContext _ -> new Dialogue.PushStatement();
+            case PopSentenceContext _ -> new Dialogue.PopStatement();
+            case VarAssignmentSentenceContext vas -> {
+                boolean toSelf = vas.person() instanceof FirstPersonContext;
+                Tagged<Expression> value = buildInt(vas.integer());
+                yield new Dialogue.AssignStatement(toSelf, value);
+            }
             default -> { // TODO: make this throw an exception
                 IO.println("WARNING: Unexpected statement type "+sentence.getClass().getSimpleName());
                 yield null;
             }
         }, loc);
+    }
+
+    private static Tagged<Expression> buildInt(IntegerContext integer) {
+        int value = switch (integer) {
+            case ArithmeticExpressionContext _ -> 0;
+            case PersonExpressionContext pec -> {
+                if (pec.person() instanceof FirstPersonContext) {
+                    yield 0;
+                }
+                yield 1;
+            }
+            case ConstantExpressionContext cec -> {
+                String text = cec.getText();
+                yield text.split(" ").length; // TODO: Add valence
+            }
+            default -> 0;
+        };
+
+
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'buildInt'");
     }
 
     private static Player buildPlayer(PhraseContext ctx, Location loc, boolean onstage) {

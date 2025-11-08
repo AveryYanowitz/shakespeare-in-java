@@ -96,7 +96,7 @@ public sealed interface Dialogue extends Statement {
         }
     }
 
-    record AssignStatement(Tagged<Expression> value) implements Dialogue {
+    record AssignStatement(boolean toSelf, Tagged<Expression> value) implements Dialogue {
         @Override
         public void execute(Player target) {
             int i = value.item().evaluate();
