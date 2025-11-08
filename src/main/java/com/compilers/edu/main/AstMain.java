@@ -23,8 +23,8 @@ public class AstMain {
             ShakespeareParser parser = new ShakespeareParser(stream);
             
             Play play = AstBuilder.buildPlay(parser.play());
-            System.out.println(play.cast());
-            System.out.println();
+            IO.println(play.cast());
+            IO.println();
             for (var act : play.script()) {
                 printAct(act.item());
             }
@@ -33,12 +33,12 @@ public class AstMain {
     }
 
     private static void printAct(Act act) {
-        System.out.println("Act "+act.numeral()+":");
+        IO.println("Act "+act.numeral()+":");
 
         for (var tag : act.scenes()) {
             Scene s = tag.item();
             for (var ltag : s.lines()) {
-                System.out.println(ltag.item());
+                IO.println(ltag.item());
             }
         }
 

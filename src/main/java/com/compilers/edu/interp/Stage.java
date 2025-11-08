@@ -48,7 +48,7 @@ public class Stage {
             Player p = onstage[i];
             if (p != null) {
                 p.exit();
-                System.out.println("Exiting "+p.getName());
+                IO.println("Exiting "+p.getName());
             }
             onstage[i] = null;
         }

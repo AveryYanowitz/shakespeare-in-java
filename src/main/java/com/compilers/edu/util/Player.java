@@ -18,6 +18,7 @@ public class Player implements Comparable<Player> {
         }
         _name = name;
         _onstage = false;
+        _stack = new Stack<>();
     }
 
     public void enter() {
@@ -41,7 +42,7 @@ public class Player implements Comparable<Player> {
     }
 
     public void recall() {
-        _stack.pop();
+        _current = _stack.pop();
     }
 
     public String getName() {

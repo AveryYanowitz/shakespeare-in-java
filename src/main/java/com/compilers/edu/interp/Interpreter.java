@@ -34,7 +34,7 @@ public class Interpreter {
             for (var statement : line.stmts()) {
                 switch (statement.item()) {
                     case null -> { // TODO: remove this
-                        System.out.println(statement);
+                        IO.println(statement);
                     }
                     case Dialogue dialogue -> {
                         interpretDialogue(dialogue, line.speaker());
@@ -49,27 +49,29 @@ public class Interpreter {
     }
 
     private static void interpretDialogue(Dialogue dialogue, Player speaker) {
+        Player partner = stage.getOther(speaker);
         switch (dialogue) {
             case Dialogue.IntInStatement iis -> {
-                Player target = stage.getOther(speaker);
-                if (target == null) {
-                    throw new RuntimeException(speaker.getName()+" is the only player onstage!");
-                }
+                int newVal = Integer.parseInt(IO.readln("Enter integer: "));
+                partner.setVal(newVal);
             }
             case Dialogue.IntOutStatement ios -> {
-
+                int val = partner.getVal();
+                IO.println(val);
             }
             case Dialogue.CharInStatement cis -> {
-
+                String s = IO.readln("Enter character: ");
+                partner.setVal(s.charAt(0));
             }
             case Dialogue.CharOutStatement cos -> {
-
+                char charVal = (char) partner.getVal();
+                IO.println(charVal);
             }
-            case Dialogue.PushStatement pus -> {
-
+            case Dialogue.RememberStatement pus -> {
+                partner.remember();
             }
-            case Dialogue.PopStatement pos -> {
-
+            case Dialogue.RecallStatement pos -> {
+                partner.recall();
             }
             case Dialogue.AssignStatement as -> {
 
@@ -82,13 +84,13 @@ public class Interpreter {
             case StageDirection.Enter enter -> {
                 for (Player player : enter.entering()) {
                     stage.add(player);
-                    System.out.println("Entering "+player.getName());
+                    IO.println("Entering "+player.getName());
                 }
             }
             case StageDirection.Exit exit -> {
                 Player player = exit.exiting();
                 stage.remove(player);
-                System.out.println("Exiting "+player.getName());
+                IO.println("Exiting "+player.getName());
             }
             case StageDirection.Exeunt _ -> {
                 stage.removeAll();

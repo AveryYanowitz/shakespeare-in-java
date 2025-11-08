@@ -58,9 +58,9 @@ public sealed interface Dialogue extends Statement {
         }
     */
 
-    record PushStatement() implements Dialogue {}
+    record RememberStatement() implements Dialogue {}
 
-    record PopStatement() implements Dialogue {}
+    record RecallStatement() implements Dialogue {}
 
     record AssignStatement(boolean toSelf, Tagged<Expression> value) implements Dialogue {}
 

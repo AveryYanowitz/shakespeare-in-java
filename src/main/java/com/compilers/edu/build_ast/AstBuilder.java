@@ -153,8 +153,8 @@ public class AstBuilder {
             case CharInputSentenceContext _ -> new Dialogue.CharInStatement();
             case IntegerOutputSentenceContext _ -> new Dialogue.IntOutStatement();
             case CharOutputSentenceContext _ -> new Dialogue.CharOutStatement();
-            case PushSentenceContext _ -> new Dialogue.PushStatement();
-            case PopSentenceContext _ -> new Dialogue.PopStatement();
+            case PushSentenceContext _ -> new Dialogue.RememberStatement();
+            case PopSentenceContext _ -> new Dialogue.RecallStatement();
             case VarAssignmentSentenceContext vas -> {
                 boolean toSelf = vas.person() instanceof FirstPersonContext;
                 Tagged<Expression> value = buildExp(vas.integer());

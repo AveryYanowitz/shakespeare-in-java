@@ -45,9 +45,9 @@ public class LexParseMain {
             Vocabulary vocab = ShakespeareLexer.VOCABULARY;
             StringBuilder sb = new StringBuilder();
             _buildTreeString(sb, "", 0, tree, vocab);
-            System.out.println(sb.toString());
+            IO.println(sb.toString());
         } else {
-            System.out.println("<>");
+            IO.println("<>");
         }
     }
 

@@ -91,7 +91,7 @@ public class GetPlyrNames {
             int nameEndsAt = nameLine.indexOf("</p>");
             return nameLine.substring(nameStartsAt, nameEndsAt);
         } catch (IndexOutOfBoundsException e) {
-            System.out.println(e.getMessage());
+            IO.println(e.getMessage());
             return null;
         }
     }
