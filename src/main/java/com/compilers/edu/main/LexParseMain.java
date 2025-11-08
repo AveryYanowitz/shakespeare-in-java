@@ -3,8 +3,6 @@ package com.compilers.edu.main;
 import java.io.IOException;
 import java.util.List;
 
-import org.antlr.v4.runtime.CharStream;
-import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.RuleContext;
 import org.antlr.v4.runtime.Token;
@@ -13,6 +11,7 @@ import org.antlr.v4.runtime.tree.Tree;
 
 import com.compilers.edu.ShakespeareLexer;
 import com.compilers.edu.ShakespeareParser;
+import com.compilers.edu.file_reading.FileInput;
 
 public class LexParseMain {
 
@@ -24,28 +23,26 @@ public class LexParseMain {
                             : new String[]{"full.spl"};
 
         for (String file : files){
-            CharStream in = CharStreams.fromFileName(DIRBASE + file);
-            ShakespeareLexer lexer = new ShakespeareLexer(in);
-            Vocabulary vocab = lexer.getVocabulary();
-            CommonTokenStream stream = new CommonTokenStream(lexer);
-            stream.fill();
+            CommonTokenStream stream = FileInput.tokensFromFile(DIRBASE, file);
             // prettyPrint(stream, lexer.getVocabulary());
 
             ShakespeareParser parser = new ShakespeareParser(stream);
-            printTreeString(parser.play(), vocab);
+            printTreeString(parser.play());
         }
     }
 
-    public static void prettyPrint(CommonTokenStream stream, Vocabulary vocab) {
+    public static void prettyPrint(CommonTokenStream stream) {
         List<Token> tokens = stream.getTokens();
+        Vocabulary vocab = ShakespeareLexer.VOCABULARY;
         for (Token tk : tokens) {
             String type = vocab.getSymbolicName(tk.getType());
             IO.println(type+" "+tk.getText());
         }
     }
 
-    public static void printTreeString(Tree tree, Vocabulary vocab) {
+    public static void printTreeString(Tree tree) {
         if (tree != null) {
+            Vocabulary vocab = ShakespeareLexer.VOCABULARY;
             StringBuilder sb = new StringBuilder();
             _buildTreeString(sb, "", 0, tree, vocab);
             System.out.println(sb.toString());

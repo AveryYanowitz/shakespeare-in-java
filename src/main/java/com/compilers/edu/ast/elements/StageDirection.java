@@ -16,7 +16,7 @@ public sealed interface StageDirection extends Statement {
         }
     }
 
-    record Exit(List<Player> exiting) implements StageDirection {
+    record Exit(List<Player> exiting, boolean isExeunt) implements StageDirection {
         @Override
         public void follow() {
             for (Player player : exiting) {
@@ -24,5 +24,4 @@ public sealed interface StageDirection extends Statement {
             }
         }
     }
-
 }

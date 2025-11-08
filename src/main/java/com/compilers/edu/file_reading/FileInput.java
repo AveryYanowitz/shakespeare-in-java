@@ -8,7 +8,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class FileToString {
+import org.antlr.v4.runtime.CharStream;
+import org.antlr.v4.runtime.CharStreams;
+import org.antlr.v4.runtime.CommonTokenStream;
+
+import com.compilers.edu.ShakespeareLexer;
+
+public class FileInput {
     private static final String _DEFAULT_DIR = "src/main/resources/";
     private static String _dir, _filename;
     
@@ -121,5 +127,23 @@ public class FileToString {
     public static Set<String> getLineSetOrNone(String dir, String filename) {
         configure(dir, filename);
         return getLineSetOrNone();
+    }
+
+    public static CommonTokenStream tokensFromFile() throws IOException {
+        CharStream in = CharStreams.fromFileName(_dir + _filename);
+        ShakespeareLexer lexer = new ShakespeareLexer(in);
+        CommonTokenStream stream = new CommonTokenStream(lexer);
+        stream.fill();
+        return stream;        
+    }
+
+    public static CommonTokenStream tokensFromFile(String filename) throws IOException {
+        configure(filename);
+        return tokensFromFile();
+    }
+
+    public static CommonTokenStream tokensFromFile(String dir, String filename) throws IOException {
+        configure(dir, filename);
+        return tokensFromFile();
     }
 }

@@ -119,14 +119,14 @@ public class AstBuilder {
             }
             case ExitLineContext exs -> {
                 Player exiting = buildPlayer(exs.phrase(), loc, true);
-                StageDirection.Exit exit = new StageDirection.Exit(List.of(exiting));
+                StageDirection.Exit exit = new StageDirection.Exit(List.of(exiting), false);
 
                 // speaker stays null
                 stmts.add(_tag(exit));            
             }
             case ExeuntLineContext _ -> {
                 List<Player> leaving = new ArrayList<>(cast.values());
-                StageDirection.Exit exeunt = new StageDirection.Exit(leaving);
+                StageDirection.Exit exeunt = new StageDirection.Exit(leaving, true);
 
                 // speaker stays null
                 stmts.add(_tag(exeunt));
