@@ -5,7 +5,7 @@ import com.compilers.edu.util.Tagged;
 
 public sealed interface Expression {
 
-    record LiteralExpression(byte value) implements Expression {}
+    record LiteralExpression(int value) implements Expression {}
 
     record UnaryExpression(Tagged<Expression> operand, UnaryOp op) implements Expression {}
 

@@ -59,19 +59,19 @@ public class Interpreter {
         Player partner = stage.getOther(speaker);
         switch (dialogue) {
             case Dialogue.IntInStatement _ -> {
-                byte newVal = Byte.parseByte(IO.readln("Enter integer: "));
+                int newVal = Integer.parseInt(IO.readln("Enter integer: "));
                 partner.setVal(newVal);
             }
             case Dialogue.IntOutStatement _ -> {
-                byte val = partner.getVal();
+                int val = partner.getVal();
                 IO.print(val);
             }
             case Dialogue.CharInStatement _ -> {
                 String s = IO.readln("Enter character: ");
-                partner.setVal((byte) s.charAt(0));
+                partner.setVal(s.charAt(0));
             }
             case Dialogue.CharOutStatement _ -> {
-                byte intVal = partner.getVal();
+                int intVal = partner.getVal();
                 IO.print((char) intVal);
             }
             case Dialogue.RememberStatement _ -> {
@@ -82,28 +82,28 @@ public class Interpreter {
             }
             case Dialogue.AssignStatement as -> {
                 Player target = as.toSelf() ? speaker : partner;
-                byte value = interpExp(as.value(), speaker);
+                int value = interpExp(as.value(), speaker);
                 target.setVal(value);
             }
         }
     }
 
-    private static byte interpExp(Tagged<Expression> value, Player speaker) {
-        return (byte) switch (value.item()) {
+    private static int interpExp(Tagged<Expression> value, Player speaker) {
+        return switch (value.item()) {
             case LiteralExpression lit -> lit.value();
             case UnaryExpression une -> {
-                byte operand = interpExp(une.operand(), speaker);
+                int operand = interpExp(une.operand(), speaker);
                 yield switch (une.op()) {
                     case SQUARE -> operand * operand; // this is what Math.pow does anyway, may as well skip the call
-                    case ROOT -> Math.sqrt(operand);
-                    case CUBE -> Math.pow(operand, 3);
+                    case ROOT -> (int) Math.sqrt(operand);
+                    case CUBE -> (int) Math.pow(operand, 3);
                     case TWICE -> operand * 2;
                     case THRICE -> operand * 3;
                 };
             }
             case BinaryExpression bin -> {
-                byte left = interpExp(bin.left(), speaker);
-                byte right = interpExp(bin.right(), speaker);
+                int left = interpExp(bin.left(), speaker);
+                int right = interpExp(bin.right(), speaker);
                 yield switch (bin.op()) {
                     case DIVIDE -> left / right;
                     case MINUS -> left - right;

@@ -136,8 +136,8 @@ public class FileUtil {
         return getLineSetOrNone();
     }
 
-    public static Map<String, Byte> readAfinnCsv() throws IOException {
-        Map<String, Byte> afinnMap = new HashMap<>();
+    public static Map<String, Integer> readAfinnCsv() throws IOException {
+        Map<String, Integer> afinnMap = new HashMap<>();
         try (FileReader fr = new FileReader("src/main/resources/afinn.csv")) {            
             CSVParser parser = CSVParser.builder()
                                         .setReader(fr)
@@ -150,7 +150,7 @@ public class FileUtil {
                 if (word.contains(" ")) {
                     continue;  // we only want single words
                 }
-                byte valence = Byte.parseByte(csvRecord.get(1));
+                int valence = Integer.parseInt(csvRecord.get(1));
                 if (valence < 0) { // I only care about positive/negative,
                     valence = -1;  // not the degree
                 } else {

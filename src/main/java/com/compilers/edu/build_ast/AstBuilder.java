@@ -53,7 +53,7 @@ public class AstBuilder {
     private static String actNum, sceneNum;
     private static int lineNum, sentenceNum;
     private static Map<String, Player> cast;
-    private static Map<String, Byte> valenceMap;
+    private static Map<String, Integer> valenceMap;
 
     public static Play buildPlay(ShakespeareParser.PlayContext pc) throws IOException {
         _formatter = new RomanNumeralFormat();
@@ -115,11 +115,11 @@ public class AstBuilder {
         List<Tagged<? extends Statement>> stmts = new ArrayList<>();
         Player speaker = null;
         Location loc = getCurrentLoc();
-        
-        sentenceNum = 1;
+
         switch (lineCtx) {
             case DialogueLineContext dlc -> {
                 speaker = buildPlayer(dlc.words(), loc, true);
+                sentenceNum = 1;
 
                 for (SentenceContext sentence : dlc.sentence()) {
                     stmts.add(buildDialogue(sentence, speaker));
@@ -147,7 +147,6 @@ public class AstBuilder {
             default -> throw new UnsupportedOperationException("Unexpected line type "+lineCtx.getClass().getSimpleName());
         };
 
-        sentenceNum = 1;
         return _tag(new Line(stmts, speaker), loc);
     }
 
@@ -195,7 +194,7 @@ public class AstBuilder {
                     yield new Expression.PlayerExpression(cast.get(lastWord));
                 }
 
-                byte valence = valenceMap.getOrDefault(lastWord, (byte)1);
+                int valence = valenceMap.getOrDefault(lastWord, 1);
                 yield new Expression.LiteralExpression(evalLiteral(words, valence));
             }
             default -> null;
@@ -211,9 +210,9 @@ public class AstBuilder {
         return player;
     }
 
-    private static byte evalLiteral(List<TerminalNode> allWords, int valence) {
+    private static int evalLiteral(List<TerminalNode> allWords, int valence) {
         int numAdjectives = allWords.size() - 2; // exclude middle word & determiner
-        return (byte) (valence * Math.pow(2, numAdjectives));
+        return (int) (valence * Math.pow(2, numAdjectives));
     }
 
     // ---- Helper funcs ----
