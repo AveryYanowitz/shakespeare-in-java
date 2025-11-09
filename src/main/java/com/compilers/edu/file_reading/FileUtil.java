@@ -4,6 +4,8 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -155,16 +157,13 @@ public class FileUtil {
         }        
     }
 
-    public static void main(String[] args) throws IOException {
-        var map = readAfinnCsv();
-        System.out.println(map);
-    }
-
     // -----------
 
     public static CommonTokenStream tokensFromInput() {
         try {
-            CharStream charStream = CharStreams.fromStream(System.in);
+            Reader inReader = new InputStreamReader(System.in, System.getProperty("stdin.encoding"));
+            String readerText = inReader.readAllAsString();
+            CharStream charStream = CharStreams.fromString(readerText);
             configure(charStream.toString().strip());
 
             InputStream in = FileUtil.class.getResourceAsStream("/" + _filename);

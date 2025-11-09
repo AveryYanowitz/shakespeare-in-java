@@ -1,10 +1,13 @@
 package com.compilers.edu.build_ast;
 
+import java.io.IOException;
 import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import org.antlr.v4.runtime.tree.TerminalNode;
 
 import com.compilers.edu.ShakespeareParser;
 import com.compilers.edu.ShakespeareParser.ActContext;
@@ -39,6 +42,7 @@ import com.compilers.edu.ast.elements.Expression;
 import com.compilers.edu.ast.elements.StageDirection;
 import com.compilers.edu.ast.elements.Statement;
 import com.compilers.edu.ast.elements.UnaryOp;
+import com.compilers.edu.file_reading.FileUtil;
 import com.compilers.edu.util.Location;
 import com.compilers.edu.util.Player;
 import com.compilers.edu.util.Tagged;
@@ -49,9 +53,11 @@ public class AstBuilder {
     private static String actNum, sceneNum;
     private static int lineNum, sentenceNum;
     private static Map<String, Player> cast;
+    private static Map<String, Integer> valenceMap;
 
-    public static Play buildPlay(ShakespeareParser.PlayContext pc) {
+    public static Play buildPlay(ShakespeareParser.PlayContext pc) throws IOException {
         _formatter = new RomanNumeralFormat();
+        valenceMap = FileUtil.readAfinnCsv();
         actNum = sceneNum = "";
         lineNum = sentenceNum = 1;
 
@@ -170,7 +176,7 @@ public class AstBuilder {
             case BinaryOpExpressionContext aec -> {
                 BinOp op = BinOp.convertBinary(aec.binary_op());
                 Tagged<Expression> left = buildExp(aec.integer(0));
-                Tagged<Expression> right = buildExp(aec.integer(0));
+                Tagged<Expression> right = buildExp(aec.integer(1));
                 yield new Expression.BinaryExpression(left, op, right);
             }
             case UnaryOpExpressionContext aec -> {
@@ -180,9 +186,8 @@ public class AstBuilder {
             }
             case PersonExpressionContext pec -> new Expression.PronounExpression(pec.person() instanceof FirstPersonContext);
             case ConstantExpressionContext cec -> {
-                String text = cec.getText();
-                int length = text.split(" ").length; // TODO: Add valence
-                yield new Expression.LiteralExpression(length);
+                int value = evalLiteral(cec.words());
+                yield new Expression.LiteralExpression(value);
             }
             default -> null;
         });
@@ -195,6 +200,29 @@ public class AstBuilder {
             throw new AstException("Undeclared player "+name, loc);
         }
         return player;
+    }
+
+    private static int evalLiteral(WordsContext words) {
+        List<TerminalNode> allWords = words.WORD();
+        int total = 0;
+        int placeValue = 1; // technically derivable from i, but that seems silly
+        for (int i = allWords.size() - 1; i >= 0; i--) {
+            String word = allWords.get(i).getText();
+            if (word.equals("the") 
+                || word.equals("a")
+                || word.equals("an")) {
+                continue;
+            }
+
+            int valence = valenceMap.getOrDefault(word, 0);
+            if (valence < 0) {
+                total -= placeValue;
+            } else {
+                total += placeValue;
+            }
+            placeValue *= 2;
+        }
+        return total;
     }
 
     // ---- Helper funcs ----

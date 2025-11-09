@@ -9,7 +9,7 @@ title : comment STMT_END				 ;
 
 // Dramatis Personae
 dramatis_personae : character_decl+     		;
-character_decl	  : words COMMA comment STMT_END 	;
+character_decl	  : words (COMMA comment)? STMT_END 	;
 
 // Acts and Scenes
 act 	   : act_decl   scene+  ;

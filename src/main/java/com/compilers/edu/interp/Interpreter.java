@@ -1,5 +1,7 @@
 package com.compilers.edu.interp;
 
+import java.io.IOException;
+
 import com.compilers.edu.ast.dramatic_structure.Act;
 import com.compilers.edu.ast.dramatic_structure.Line;
 import com.compilers.edu.ast.dramatic_structure.Play;
@@ -17,7 +19,7 @@ import com.compilers.edu.util.Tagged;
 public class Interpreter {
     private static Stage stage;
 
-    public static void interpretPlay(Play play) {
+    public static void interpretPlay(Play play) throws IOException {
         stage = new Stage();
         
         for (Tagged<Act> taggedAct : play.script()) {
