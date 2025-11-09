@@ -10,6 +10,7 @@ import com.compilers.edu.ast.elements.Dialogue;
 import com.compilers.edu.ast.elements.Expression;
 import com.compilers.edu.ast.elements.Expression.BinaryExpression;
 import com.compilers.edu.ast.elements.Expression.LiteralExpression;
+import com.compilers.edu.ast.elements.Expression.PlayerExpression;
 import com.compilers.edu.ast.elements.Expression.PronounExpression;
 import com.compilers.edu.ast.elements.Expression.UnaryExpression;
 import com.compilers.edu.ast.elements.StageDirection;
@@ -63,15 +64,16 @@ public class Interpreter {
             }
             case Dialogue.IntOutStatement _ -> {
                 int val = partner.getVal();
-                IO.println(val);
+                IO.print(val);
             }
             case Dialogue.CharInStatement _ -> {
                 String s = IO.readln("Enter character: ");
                 partner.setVal(s.charAt(0));
             }
             case Dialogue.CharOutStatement _ -> {
-                char charVal = (char) partner.getVal();
-                IO.println(charVal);
+                int intVal = partner.getVal();
+                char charVal = unsignedCharCast(intVal);
+                IO.print(charVal);
             }
             case Dialogue.RememberStatement _ -> {
                 partner.remember();
@@ -117,6 +119,7 @@ public class Interpreter {
                 }
                 yield stage.getOther(speaker).getVal();
             }
+            case PlayerExpression plr -> plr.player().getVal();
         };
     }
 
@@ -125,17 +128,24 @@ public class Interpreter {
             case StageDirection.Enter enter -> {
                 for (Player player : enter.entering()) {
                     stage.add(player);
-                    IO.println("Entering "+player.getName());
+                    // IO.println("Entering "+player.getName());
                 }
             }
             case StageDirection.Exit exit -> {
                 Player player = exit.exiting();
                 stage.remove(player);
-                IO.println("Exiting "+player.getName());
+                // IO.println("Exiting "+player.getName());
             }
             case StageDirection.Exeunt _ -> {
                 stage.removeAll();
             }
         }
+    }
+
+    private static char unsignedCharCast(int i) {
+        if (i < 0) {
+            i = -i;
+        }
+        return (char) i;
     }
 }

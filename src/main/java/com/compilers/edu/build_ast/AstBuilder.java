@@ -186,8 +186,16 @@ public class AstBuilder {
             }
             case PersonExpressionContext pec -> new Expression.PronounExpression(pec.person() instanceof FirstPersonContext);
             case ConstantExpressionContext cec -> {
-                int value = evalLiteral(cec.words());
-                yield new Expression.LiteralExpression(value);
+                List<TerminalNode> words = cec.words().WORD();
+                words.addAll(0, cec.words().THE());
+
+                String lastWord = words.getLast().getText();
+                if (cast.containsKey(lastWord)) {
+                    yield new Expression.PlayerExpression(cast.get(lastWord));
+                }
+
+                int valence = valenceMap.getOrDefault(lastWord, 1);
+                yield new Expression.LiteralExpression(evalLiteral(words, valence));
             }
             default -> null;
         });
@@ -202,15 +210,9 @@ public class AstBuilder {
         return player;
     }
 
-    private static int evalLiteral(WordsContext words) {
-        List<TerminalNode> allWords = words.THE();
-        allWords.addAll(words.WORD());
-        String word = allWords.getLast().getText();
-        int valence = valenceMap.getOrDefault(word, 1);
-
-        // size-2 bc we want to exclude both the initial determiner 
-        // and the last word (as the latter has already been counted)
-        return (int) (valence * Math.pow(2, (allWords.size() - 2)));
+    private static int evalLiteral(List<TerminalNode> allWords, int valence) {
+        int numAdjectives = allWords.size() - 2; // exclude middle word & determiner
+        return (int) (valence * Math.pow(2, numAdjectives));
     }
 
     // ---- Helper funcs ----

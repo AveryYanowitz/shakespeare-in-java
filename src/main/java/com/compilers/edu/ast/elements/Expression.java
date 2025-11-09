@@ -1,5 +1,6 @@
 package com.compilers.edu.ast.elements;
 
+import com.compilers.edu.util.Player;
 import com.compilers.edu.util.Tagged;
 
 public sealed interface Expression {
@@ -11,5 +12,7 @@ public sealed interface Expression {
     record BinaryExpression(Tagged<Expression> left, BinOp op, Tagged<Expression> right) implements Expression {}
 
     record PronounExpression(boolean firstPerson) implements Expression {}
+
+    record PlayerExpression(Player player) implements Expression {}
 
 }
