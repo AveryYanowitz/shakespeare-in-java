@@ -42,7 +42,7 @@ MOD    : R E M A I N D E R;
 
 SQUARE : S Q U A R E;
 CUBE   : C U B E;
-ROOT   : S Q U A R E R O O T;
+ROOT   : S Q U A R E    WS    R O O T;
 
 // Comparison
 IFSO  : 'If so'  ;
@@ -54,7 +54,7 @@ AND   : 'and'    ;
 MORE_ : 'more'   ;
 
 // Grammatical particles
-COPULA : A'm' | A're' | A'rt' | I's' | W'as' | W'ere' ;
+COPULA : (A M) | (A R E) | (A R T) | (I S) | (W A S) | (W E R E) ;
 
 FIRST_P   : I | M'yself' | M'e' ;
 SECOND_P  : Y'ou' | Y'ourself'
@@ -68,7 +68,7 @@ WORD      : [a-zA-Z']+         ;
 
 LBRACK  : '['                  ;
 RBRACK  : ']'                  ;
-SENTENCE_END : '.' | '!' | '?' ;
+STMT_END : '.' | '!' | '?'     ;
 COMMA   : ','                  ;
 COLON   : ':'                  ;
 

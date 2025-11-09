@@ -4,29 +4,28 @@ options {
 	tokenVocab=ShakespeareLexer;
 }
 
-play: title dramatis_personae act+ EOF
-	| line+ EOF
-	;
+play: title dramatis_personae act+ EOF 
+	| integer EOF ;
 
-title: comment SENTENCE_END ;
+title: comment STMT_END ;
 
 // Dramatis Personae
 dramatis_personae : character_decl+     		;
-character_decl	  : words COMMA comment SENTENCE_END 	;
+character_decl	  : words COMMA comment STMT_END 	;
 
 // Acts and Scenes
 act 	   : act_decl   scene+  ;
 scene 	   : scene_decl line+   ;
 
-act_decl   : ACT ROMAN_NUMERAL (COLON comment)? SENTENCE_END   ;
-scene_decl : SCENE ROMAN_NUMERAL (COLON comment)? SENTENCE_END ;
+act_decl   : ACT ROMAN_NUMERAL (COLON comment)? STMT_END   ;
+scene_decl : SCENE ROMAN_NUMERAL (COLON comment)? STMT_END ;
 
 
 // Lines
 line : LBRACK ENTER words (AND words)? RBRACK   # EnterLine
 	 | LBRACK EXIT words RBRACK 			    # ExitLine
 	 | LBRACK EXEUNT RBRACK	   	    		    # ExeuntLine
-	 | words COLON (sentence SENTENCE_END)+	    # DialogueLine
+	 | words COLON (sentence STMT_END)+	    	# DialogueLine
 	;
 
 // Sentences
@@ -39,27 +38,28 @@ sentence  : INT_IN  								 # IntegerInputSentence
 		   | RECALL comment   								# PopSentence
 		   | GOTO ACT ROMAN_NUMERAL   						# GotoActSentence
 	       | GOTO SCENE ROMAN_NUMERAL 					 	# GotoSceneSentence
-		//    | COPULA integer AS WORD AS integer       		# EqualityTestSentence
-		//    | COPULA integer MORE_? WORD THAN integer 		# AtLeastTestSentence
-		//    | IFSO COMMA sentence 			 		 		# IfSoSentence
-		//    | IFNOT COMMA sentence 			 		 		# IfNotSentence
+		   | COPULA integer AS WORD AS integer       		# EqualityTestSentence
+		   | COPULA integer MORE_? WORD THAN integer 		# AtLeastTestSentence
+		   | IFSO COMMA sentence 			 		 		# IfSoSentence
+		   | IFNOT COMMA sentence 			 		 		# IfNotSentence
 		   | person (COPULA (AS WORD AS)?)? integer  		# VarAssignmentSentence
 		   ;
 
 // Arithmetic Expressions
-integer    : binary_op integer AND integer # BinaryOpExpression
-		   | unary_op integer			   # UnaryOpExpression
-		   | person					 	   # PersonExpression
-		   | words						   # ConstantExpression
-		   ;
+integer   : ZERO      					   # ZeroExpression
+		  | binary_op integer AND integer  # BinaryOpExpression
+		  | unary_op integer			   # UnaryOpExpression
+		  | person					 	   # PersonExpression
+		  | words						   # ConstantExpression
+		  ;
 
-unary_op : THE SQUARE OF  # SquareExpression
-		 | THE CUBE OF    # CubeExpression
-		 | THE ROOT OF    # RootExpression
-		 ;
+unary_op  : THE SQUARE OF  # SquareExpression
+		  | THE CUBE OF    # CubeExpression
+		  | THE ROOT OF    # RootExpression
+		  ;
 
 binary_op : THE PROD OF   # ProductExpression
-		  | THE DIV OF    # DivisionExpression
+		  | THE DIV (OF | BETWEEN)    # DivisionExpression
 		  | THE MOD OF    # ModuloExpression
 		  | THE SUM OF    # SumExpression
 		  | THE DIFF (OF | BETWEEN)   # MinusExpression
@@ -70,6 +70,6 @@ person  : FIRST_P  # FirstPerson
 	    | SECOND_P # SecondPerson
         ;
 words   : WORD+?			  ;
-comment : (~(SENTENCE_END))+? ;
+comment : (~(STMT_END))+? ;
 
 

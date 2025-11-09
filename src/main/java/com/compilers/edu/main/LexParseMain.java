@@ -15,7 +15,7 @@ import com.compilers.edu.file_reading.FileInput;
 public class LexParseMain {
     public static void main(String[] args) {
         CommonTokenStream tokStream = FileInput.tokensFromInput();
-        // prettyPrint(tokStream);
+        prettyPrint(tokStream);
         ShakespeareParser parser = new ShakespeareParser(tokStream);
         printTreeString(parser.play());
     }
