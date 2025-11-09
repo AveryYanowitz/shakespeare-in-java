@@ -7,11 +7,11 @@ import com.compilers.edu.ast.dramatic_structure.Act;
 import com.compilers.edu.ast.dramatic_structure.Play;
 import com.compilers.edu.ast.dramatic_structure.Scene;
 import com.compilers.edu.build_ast.AstBuilder;
-import com.compilers.edu.file_reading.FileInput;
+import com.compilers.edu.file_reading.FileUtil;
 
 public class AstMain {
     public static void main(String[] args) {
-        CommonTokenStream tokStream = FileInput.tokensFromInput();
+        CommonTokenStream tokStream = FileUtil.tokensFromInput();
         ShakespeareParser parser = new ShakespeareParser(tokStream);
         Play play = AstBuilder.buildPlay(parser.play());
 

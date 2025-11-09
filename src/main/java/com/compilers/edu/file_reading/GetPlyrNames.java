@@ -25,7 +25,7 @@ public class GetPlyrNames {
     private static void init() throws IOException {
         reset();
         
-        List<String> lines = FileInput.getLines("allchars.html");
+        List<String> lines = FileUtil.getLines("allchars.html");
         for (String l : lines) {
             _html.append(l);
             _html.append("\n");

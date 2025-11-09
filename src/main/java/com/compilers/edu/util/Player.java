@@ -3,10 +3,10 @@ package com.compilers.edu.util;
 import java.util.Set;
 import java.util.Stack;
 
-import com.compilers.edu.file_reading.FileInput;
+import com.compilers.edu.file_reading.FileUtil;
 
 public class Player implements Comparable<Player> {
-    private static Set<String> validPlyrs = FileInput.getLineSetOrNone("allchars.txt");
+    private static Set<String> validPlyrs = FileUtil.getLineSetOrNone("allchars.txt");
     private boolean _onstage;
     private String _name;
     private Stack<Integer> _stack;

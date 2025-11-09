@@ -10,11 +10,11 @@ import org.antlr.v4.runtime.tree.Tree;
 
 import com.compilers.edu.ShakespeareLexer;
 import com.compilers.edu.ShakespeareParser;
-import com.compilers.edu.file_reading.FileInput;
+import com.compilers.edu.file_reading.FileUtil;
 
 public class LexParseMain {
     public static void main(String[] args) {
-        CommonTokenStream tokStream = FileInput.tokensFromInput();
+        CommonTokenStream tokStream = FileUtil.tokensFromInput();
         prettyPrint(tokStream);
         ShakespeareParser parser = new ShakespeareParser(tokStream);
         printTreeString(parser.play());

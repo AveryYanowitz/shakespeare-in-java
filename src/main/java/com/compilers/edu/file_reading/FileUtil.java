@@ -15,7 +15,7 @@ import org.antlr.v4.runtime.CommonTokenStream;
 
 import com.compilers.edu.ShakespeareLexer;
 
-public class FileInput {
+public class FileUtil {
     private static final String _DEFAULT_DIR = "src/main/resources/";
     private static String _dir, _filename;
     
@@ -137,7 +137,7 @@ public class FileInput {
             CharStream charStream = CharStreams.fromStream(System.in);
             configure(charStream.toString().strip());
 
-            InputStream in = FileInput.class.getResourceAsStream("/" + _filename);
+            InputStream in = FileUtil.class.getResourceAsStream("/" + _filename);
             if (in != null) {
                 charStream = CharStreams.fromStream(in);
             }
