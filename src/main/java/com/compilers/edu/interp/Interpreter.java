@@ -37,7 +37,7 @@ public class Interpreter {
             Line line = lineTag.item();
             for (var statement : line.stmts()) {
                 switch (statement.item()) {
-                    case null -> { // TODO: remove this
+                    case null -> { // TODO: remove this once i figure out go-tos
                         IO.println(statement);
                     }
                     case Dialogue dialogue -> {

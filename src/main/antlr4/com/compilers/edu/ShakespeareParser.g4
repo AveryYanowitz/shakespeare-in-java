@@ -4,10 +4,8 @@ options {
 	tokenVocab=ShakespeareLexer;
 }
 
-play: title dramatis_personae act+ EOF 
-	| integer EOF ;
-
-title: comment STMT_END ;
+play  : title dramatis_personae act+ EOF ;
+title : comment STMT_END				 ;
 
 // Dramatis Personae
 dramatis_personae : character_decl+     		;
