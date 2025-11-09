@@ -203,26 +203,14 @@ public class AstBuilder {
     }
 
     private static int evalLiteral(WordsContext words) {
-        List<TerminalNode> allWords = words.WORD();
-        int total = 0;
-        int placeValue = 1; // technically derivable from i, but that seems silly
-        for (int i = allWords.size() - 1; i >= 0; i--) {
-            String word = allWords.get(i).getText();
-            if (word.equals("the") 
-                || word.equals("a")
-                || word.equals("an")) {
-                continue;
-            }
+        List<TerminalNode> allWords = words.THE();
+        allWords.addAll(words.WORD());
+        String word = allWords.getLast().getText();
+        int valence = valenceMap.getOrDefault(word, 1);
 
-            int valence = valenceMap.getOrDefault(word, 0);
-            if (valence < 0) {
-                total -= placeValue;
-            } else {
-                total += placeValue;
-            }
-            placeValue *= 2;
-        }
-        return total;
+        // size-2 bc we want to exclude both the initial determiner 
+        // and the last word (as the latter has already been counted)
+        return (int) (valence * Math.pow(2, (allWords.size() - 2)));
     }
 
     // ---- Helper funcs ----

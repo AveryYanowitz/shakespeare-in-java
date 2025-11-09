@@ -21,12 +21,12 @@ CHAR_IN  : OPEN WS YOUR WS MIND    ;
 INT_OUT  : OPEN WS YOUR WS HEART   ;
 CHAR_OUT : SPEAK WS YOUR WS MIND   ;
 
-fragment LISTEN_TO : L I S T E N   WS   T O              ;
-fragment OPEN   : O P E N                    ;
-fragment SPEAK  : S P E A K                   ;
-fragment YOUR : (Y O U R) | (T H Y) ;
-fragment HEART  : H E A R T ;
-fragment MIND   : M I N D  ;
+fragment LISTEN_TO : L I S T E N    WS    T O ;
+fragment OPEN      : O P E N                  ;
+fragment SPEAK     : S P E A K                ;
+fragment YOUR      : (Y O U R) | (T H Y)      ;
+fragment HEART     : H E A R T                ;
+fragment MIND      : M I N D                  ;
 
 // Mathematics
 THE   : T H E;
@@ -36,6 +36,8 @@ BETWEEN: B E T W E E N ;
 SUM    : S U M ;
 DIFF   : D I F F E R E N C E;
 
+TWICE  : T W I C E;
+THRICE : T H R I C E;
 PROD   : P R O D U C T;
 DIV    : Q U O T I E N T;
 MOD    : R E M A I N D E R;

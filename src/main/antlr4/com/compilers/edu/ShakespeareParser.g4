@@ -4,7 +4,8 @@ options {
 	tokenVocab=ShakespeareLexer;
 }
 
-play  : title dramatis_personae act+ EOF ;
+play  : title dramatis_personae act+ EOF;
+		//  integer EOF ;
 title : comment STMT_END				 ;
 
 // Dramatis Personae
@@ -54,6 +55,8 @@ integer   : ZERO      					   # ZeroExpression
 unary_op  : THE SQUARE OF  # SquareExpression
 		  | THE CUBE OF    # CubeExpression
 		  | THE ROOT OF    # RootExpression
+		  | TWICE          # TwiceExpression
+		  | THRICE         # ThriceExpression
 		  ;
 
 binary_op : THE PROD OF   # ProductExpression
@@ -67,7 +70,7 @@ binary_op : THE PROD OF   # ProductExpression
 person  : FIRST_P  # FirstPerson
 	    | SECOND_P # SecondPerson
         ;
-words   : WORD+?			  ;
+words   : (WORD | THE)+?		  ;
 comment : (~(STMT_END))+? ;
 
 

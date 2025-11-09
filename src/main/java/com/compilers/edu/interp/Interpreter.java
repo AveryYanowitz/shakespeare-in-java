@@ -93,9 +93,11 @@ public class Interpreter {
             case UnaryExpression une -> {
                 int operand = interpExp(une.operand(), speaker);
                 yield switch (une.op()) {
-                    case SQUARE -> operand * operand; // this is what Math.pow does anyway, may as well skip the calls
+                    case SQUARE -> operand * operand; // this is what Math.pow does anyway, may as well skip the call
                     case ROOT -> (int) Math.sqrt(operand);
                     case CUBE -> (int) Math.pow(operand, 3);
+                    case TWICE -> operand * 2;
+                    case THRICE -> operand * 3;
                 };
             }
             case BinaryExpression bin -> {
