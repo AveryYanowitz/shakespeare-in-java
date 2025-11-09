@@ -115,12 +115,12 @@ public class AstBuilder {
         List<Tagged<? extends Statement>> stmts = new ArrayList<>();
         Player speaker = null;
         Location loc = getCurrentLoc();
-
+        
+        sentenceNum = 1;
         switch (lineCtx) {
             case DialogueLineContext dlc -> {
                 speaker = buildPlayer(dlc.words(), loc, true);
 
-                sentenceNum = 1;
                 for (SentenceContext sentence : dlc.sentence()) {
                     stmts.add(buildDialogue(sentence, speaker));
                     sentenceNum++;
@@ -147,6 +147,7 @@ public class AstBuilder {
             default -> throw new UnsupportedOperationException("Unexpected line type "+lineCtx.getClass().getSimpleName());
         };
 
+        sentenceNum = 1;
         return _tag(new Line(stmts, speaker), loc);
     }
 

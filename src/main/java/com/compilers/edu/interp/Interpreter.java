@@ -143,9 +143,11 @@ public class Interpreter {
     }
 
     private static char unsignedCharCast(int i) {
-        if (i < 0) {
-            i = -i;
+        if (i > 0) {
+            return (char) i;
         }
-        return (char) i;
+        int first8Bits = i & 0b11111111;
+        char ch = (char) first8Bits;
+        return ch;
     }
 }
