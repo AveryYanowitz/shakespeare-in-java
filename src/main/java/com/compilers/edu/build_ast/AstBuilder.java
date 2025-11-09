@@ -53,7 +53,7 @@ public class AstBuilder {
     private static String actNum, sceneNum;
     private static int lineNum, sentenceNum;
     private static Map<String, Player> cast;
-    private static Map<String, Integer> valenceMap;
+    private static Map<String, Byte> valenceMap;
 
     public static Play buildPlay(ShakespeareParser.PlayContext pc) throws IOException {
         _formatter = new RomanNumeralFormat();
@@ -195,7 +195,7 @@ public class AstBuilder {
                     yield new Expression.PlayerExpression(cast.get(lastWord));
                 }
 
-                int valence = valenceMap.getOrDefault(lastWord, 1);
+                byte valence = valenceMap.getOrDefault(lastWord, (byte)1);
                 yield new Expression.LiteralExpression(evalLiteral(words, valence));
             }
             default -> null;
@@ -211,9 +211,9 @@ public class AstBuilder {
         return player;
     }
 
-    private static int evalLiteral(List<TerminalNode> allWords, int valence) {
+    private static byte evalLiteral(List<TerminalNode> allWords, int valence) {
         int numAdjectives = allWords.size() - 2; // exclude middle word & determiner
-        return (int) (valence * Math.pow(2, numAdjectives));
+        return (byte) (valence * Math.pow(2, numAdjectives));
     }
 
     // ---- Helper funcs ----

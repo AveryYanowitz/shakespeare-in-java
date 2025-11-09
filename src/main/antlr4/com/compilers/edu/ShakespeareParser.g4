@@ -28,20 +28,20 @@ line : LBRACK ENTER words (AND words)? RBRACK   # EnterLine
 	;
 
 // Sentences
-sentence  : INT_IN  								 # IntegerInputSentence
-		   | CHAR_IN 								 # CharInputSentence
-		   | INT_OUT  								 # IntegerOutputSentence
-		   | CHAR_OUT 								 # CharOutputSentence
+sentence  : INT_IN  								  # IntegerInputSentence
+		   | CHAR_IN 								  # CharInputSentence
+		   | INT_OUT  								  # IntegerOutputSentence
+		   | CHAR_OUT 								  # CharOutputSentence
 
-		   | REMEMBER comment 						 		# PushSentence
-		   | RECALL comment   								# PopSentence
-		   | GOTO ACT ROMAN_NUMERAL   						# GotoActSentence
-	       | GOTO SCENE ROMAN_NUMERAL 					 	# GotoSceneSentence
-		   | COPULA integer AS WORD AS integer       		# EqualityTestSentence
-		   | COPULA integer MORE_? WORD THAN integer 		# AtLeastTestSentence
-		   | IFSO COMMA sentence 			 		 		# IfSoSentence
-		   | IFNOT COMMA sentence 			 		 		# IfNotSentence
-		   | person (COPULA (AS WORD AS)?)? integer  		# VarAssignmentSentence
+		   | REMEMBER comment 						  # PushSentence
+		   | RECALL comment   						  # PopSentence
+		   | GOTO ACT ROMAN_NUMERAL   				  # GotoActSentence
+	       | GOTO SCENE ROMAN_NUMERAL 				  # GotoSceneSentence
+		   | COPULA integer AS WORD AS integer        # EqualityTestSentence
+		   | COPULA integer MORE_? WORD THAN integer  # AtLeastTestSentence
+		   | IFSO COMMA sentence 			 		  # IfSoSentence
+		   | IFNOT COMMA sentence 			 		  # IfNotSentence
+		   | person (COPULA (AS WORD AS)?)? integer   # VarAssignmentSentence
 		   ;
 
 // Arithmetic Expressions

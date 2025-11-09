@@ -9,8 +9,8 @@ public class Player implements Comparable<Player> {
     private static Set<String> validPlyrs = FileUtil.getLineSetOrNone("allchars.txt");
     private boolean _onstage;
     private String _name;
-    private Stack<Integer> _stack;
-    private int _current;
+    private Stack<Byte> _stack;
+    private byte _current;
 
     public Player(String name) {
         if (!validPlyrs.remove(name)) {
@@ -29,11 +29,11 @@ public class Player implements Comparable<Player> {
         _onstage = false;
     }
 
-    public int getVal() {
+    public byte getVal() {
         return _current;
     }
 
-    public void setVal(int newVal) {
+    public void setVal(byte newVal) {
         _current = newVal;
     }
 
