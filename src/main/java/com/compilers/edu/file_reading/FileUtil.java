@@ -5,13 +5,17 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
+import org.apache.commons.csv.CSVParser;
+import org.apache.commons.csv.CSVRecord;
 
 import com.compilers.edu.ShakespeareLexer;
 
@@ -128,6 +132,32 @@ public class FileUtil {
     public static Set<String> getLineSetOrNone(String dir, String filename) {
         configure(dir, filename);
         return getLineSetOrNone();
+    }
+
+    public static Map<String, Integer> readAfinnCsv() throws IOException {
+        Map<String, Integer> afinnMap = new HashMap<>();
+        try (FileReader fr = new FileReader("src/main/resources/afinn.csv")) {            
+            CSVParser parser = CSVParser.builder()
+                                        .setReader(fr)
+                                        .get();
+            for (CSVRecord csvRecord : parser) {
+                if (csvRecord.getRecordNumber() == 1) {
+                    continue; // skip header
+                }
+                String word = csvRecord.get(0);
+                if (word.contains(" ")) {
+                    continue;  // we only want single words
+                }
+                int valence = Integer.parseInt(csvRecord.get(1));
+                afinnMap.put(word, valence);
+            }
+            return afinnMap;
+        }        
+    }
+
+    public static void main(String[] args) throws IOException {
+        var map = readAfinnCsv();
+        System.out.println(map);
     }
 
     // -----------
