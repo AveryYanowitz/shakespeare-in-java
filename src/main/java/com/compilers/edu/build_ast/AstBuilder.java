@@ -22,6 +22,8 @@ import com.compilers.edu.ShakespeareParser.EqualityTestSentenceContext;
 import com.compilers.edu.ShakespeareParser.ExeuntLineContext;
 import com.compilers.edu.ShakespeareParser.ExitLineContext;
 import com.compilers.edu.ShakespeareParser.FirstPersonContext;
+import com.compilers.edu.ShakespeareParser.GotoActSentenceContext;
+import com.compilers.edu.ShakespeareParser.GotoSceneSentenceContext;
 import com.compilers.edu.ShakespeareParser.IfSentenceContext;
 import com.compilers.edu.ShakespeareParser.IfSoExpressionContext;
 import com.compilers.edu.ShakespeareParser.IntegerContext;
@@ -42,6 +44,7 @@ import com.compilers.edu.ast.dramatic_structure.Line;
 import com.compilers.edu.ast.dramatic_structure.Play;
 import com.compilers.edu.ast.dramatic_structure.Scene;
 import com.compilers.edu.ast.elements.BinOp;
+import com.compilers.edu.ast.elements.BoolOp;
 import com.compilers.edu.ast.elements.Dialogue;
 import com.compilers.edu.ast.elements.Expression;
 import com.compilers.edu.ast.elements.StageDirection;
@@ -58,6 +61,7 @@ public class AstBuilder {
     private static RomanNumeral actNum, sceneNum, lineNum, statementNum;
     private static Map<String, Player> cast;
     private static Map<String, Integer> valenceMap;
+    private static final RomanNumeral ONE = new RomanNumeral(1);
 
     public static Play buildPlay(ShakespeareParser.PlayContext pc) throws IOException {
         valenceMap = new HashMap<>();
@@ -175,7 +179,12 @@ public class AstBuilder {
             case EqualityTestSentenceContext eqt -> {
                 Expression left = buildExp(eqt.integer(0), getCurrentLoc());
                 Expression right = buildExp(eqt.integer(1), getCurrentLoc());
-                yield new Dialogue.EqualQu(left, right);
+
+                BoolOp op = BoolOp.EQ;
+                if (eqt.NOT() != null) {
+                    op = BoolOp.NEQ;
+                }
+                yield new Dialogue.ComparisonStatement(left, op, right);
             }
             case ComparisonTestSentenceContext alt -> {
                 Expression left = buildExp(alt.integer(0), getCurrentLoc());
@@ -183,16 +192,39 @@ public class AstBuilder {
 
                 String adjective = alt.WORD().getText();
                 boolean lessThan = valenceOf(adjective) < 0;
-                yield new Dialogue.ComparisonQu(left, right, lessThan);
+                boolean isNegated = (alt.NOT() != null);
+
+                BoolOp op = BoolOp.getOp(lessThan, isNegated);
+                yield new Dialogue.ComparisonStatement(left, op, right);
             }
             case IfSentenceContext ifs -> {
                 boolean executeIfTrue = ifs.iff() instanceof IfSoExpressionContext;
                 Dialogue thenDo = buildDialogue(ifs.sentence(), speaker);
                 yield new Dialogue.ConditionalStatement(executeIfTrue, thenDo);
             }
-            default -> { // TODO: make this throw an exception once all statements are handled
-                IO.println("WARNING: Unexpected statement type "+sentence.getClass().getSimpleName());
-                yield null;
+            case GotoActSentenceContext gta -> {
+                String numString = gta.ROMAN_NUMERAL().getText();
+                try {
+                    RomanNumeral actNum = new RomanNumeral(numString);
+                    Location loc = new Location(actNum, ONE, ONE, ONE);
+                    yield new Dialogue.GoToStatement(loc);
+                } catch (ParseException e) {
+                    throw new InvalidElementException(numString, RomanNumeral.class);
+                }
+            }
+            case GotoSceneSentenceContext gts -> {
+                String numString = gts.ROMAN_NUMERAL().getText();
+                try {
+                    RomanNumeral sceneNum = new RomanNumeral(numString);
+                    Location loc = new Location(actNum, sceneNum, ONE, ONE);
+                    yield new Dialogue.GoToStatement(loc);
+                } catch (ParseException e) {
+                    throw new InvalidElementException(numString, RomanNumeral.class);
+                }
+            }
+            default -> {
+                String sentenceType = sentence.getClass().getSimpleName();
+                throw new InvalidElementException(sentenceType, Dialogue.class);
             }
         };
     }

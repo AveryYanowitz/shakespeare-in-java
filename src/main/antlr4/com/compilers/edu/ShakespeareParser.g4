@@ -37,8 +37,8 @@ sentence  : INT_IN  								  # IntegerInputSentence
 		  | RECALL comment   						  # PopSentence
 		  | GOTO ACT ROMAN_NUMERAL   				  # GotoActSentence
 	      | GOTO SCENE ROMAN_NUMERAL 				  # GotoSceneSentence
-		  | COPULA integer AS WORD AS integer         # EqualityTestSentence
-		  | COPULA integer MORE_? WORD THAN integer   # ComparisonTestSentence
+		  | COPULA integer NOT? AS WORD AS integer       # EqualityTestSentence
+		  | COPULA integer NOT? MORE_? WORD THAN integer # ComparisonTestSentence
 		  | iff COMMA sentence 		  			  	  # IfSentence
 		  | person (COPULA (AS WORD AS)?)? integer    # VarAssignmentSentence
 		  ;

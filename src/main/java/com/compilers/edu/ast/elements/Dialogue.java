@@ -1,5 +1,7 @@
 package com.compilers.edu.ast.elements;
 
+import com.compilers.edu.util.Location;
+
 /** A command given by an actor. */
 public sealed interface Dialogue extends Statement {
 
@@ -10,12 +12,12 @@ public sealed interface Dialogue extends Statement {
     record CharInStatement() implements Dialogue {}
     
     record CharOutStatement() implements Dialogue {}
-
-    record EqualQu(Expression left, Expression right) implements Dialogue {}
         
-    record ComparisonQu(Expression left, Expression right, boolean lessThan) implements Dialogue {}
+    record ComparisonStatement(Expression left, BoolOp op, Expression right) implements Dialogue {}
 
     record ConditionalStatement(boolean executeIfTrue, Dialogue thenDo) implements Dialogue {}
+
+    record GoToStatement(Location loc) implements Dialogue {}
     
     record RememberStatement() implements Dialogue {}
 
