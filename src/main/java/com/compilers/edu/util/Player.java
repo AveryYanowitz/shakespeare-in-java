@@ -3,6 +3,7 @@ package com.compilers.edu.util;
 import java.util.Set;
 import java.util.Stack;
 
+import com.compilers.edu.exceptions.InvalidElementException;
 import com.compilers.edu.file_reading.FileUtil;
 
 public class Player implements Comparable<Player> {
@@ -14,7 +15,7 @@ public class Player implements Comparable<Player> {
 
     public Player(String name) {
         if (!validPlyrs.remove(name)) {
-            throw new IllegalArgumentException("Name could not be found");
+            throw new InvalidElementException(name, Player.class);
         }
         _name = name;
         _onstage = false;

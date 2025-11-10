@@ -6,6 +6,8 @@ import com.compilers.edu.ShakespeareParser.SquareExpressionContext;
 import com.compilers.edu.ShakespeareParser.ThriceExpressionContext;
 import com.compilers.edu.ShakespeareParser.TwiceExpressionContext;
 import com.compilers.edu.ShakespeareParser.Unary_opContext;
+import com.compilers.edu.exceptions.InvalidElementException;
+import com.compilers.edu.util.Location;
 
 public enum UnaryOp {
     SQUARE,
@@ -14,7 +16,7 @@ public enum UnaryOp {
     THRICE,
     ROOT;
 
-    public static UnaryOp convertUnary(Unary_opContext arithm) {
+    public static UnaryOp convertUnary(Unary_opContext arithm, Location loc) {
         return switch(arithm) {
             case SquareExpressionContext _ -> SQUARE;
             case CubeExpressionContext _ -> CUBE;
@@ -22,8 +24,7 @@ public enum UnaryOp {
             case TwiceExpressionContext _ -> TWICE;
             case ThriceExpressionContext _ -> THRICE;
             default -> {
-                String name = arithm.getClass().getSimpleName();
-                throw new IllegalArgumentException("Context "+name+" is not a binary operator");
+                throw new InvalidElementException(arithm.getText(), UnaryOp.class, loc);
             }
         };
     }

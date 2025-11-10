@@ -6,6 +6,8 @@ import com.compilers.edu.ShakespeareParser.MinusExpressionContext;
 import com.compilers.edu.ShakespeareParser.ModuloExpressionContext;
 import com.compilers.edu.ShakespeareParser.ProductExpressionContext;
 import com.compilers.edu.ShakespeareParser.SumExpressionContext;
+import com.compilers.edu.exceptions.InvalidElementException;
+import com.compilers.edu.util.Location;
 
 public enum BinOp {
     TIMES,
@@ -14,7 +16,7 @@ public enum BinOp {
     PLUS,
     MINUS;
 
-    public static BinOp convertBinary(Binary_opContext arithm) {
+    public static BinOp convertBinary(Binary_opContext arithm, Location loc) {
         return switch(arithm) {
             case ProductExpressionContext _ -> TIMES;
             case DivisionExpressionContext _ -> DIVIDE;
@@ -22,8 +24,7 @@ public enum BinOp {
             case SumExpressionContext _ -> PLUS;
             case MinusExpressionContext _ -> MINUS;
             default -> {
-                String name = arithm.getClass().getSimpleName();
-                throw new IllegalArgumentException("Context "+name+" is not a binary operator");
+                throw new InvalidElementException(arithm.getText(), BinOp.class, loc);
             }
         };
     }

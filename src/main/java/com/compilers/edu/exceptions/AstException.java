@@ -1,4 +1,4 @@
-package com.compilers.edu.build_ast;
+package com.compilers.edu.exceptions;
 
 import com.compilers.edu.util.Location;
 

@@ -43,6 +43,8 @@ import com.compilers.edu.ast.elements.Expression;
 import com.compilers.edu.ast.elements.StageDirection;
 import com.compilers.edu.ast.elements.Statement;
 import com.compilers.edu.ast.elements.UnaryOp;
+import com.compilers.edu.exceptions.AstException;
+import com.compilers.edu.exceptions.InvalidElementException;
 import com.compilers.edu.file_reading.FileUtil;
 import com.compilers.edu.util.Location;
 import com.compilers.edu.util.Player;
@@ -148,7 +150,7 @@ public class AstBuilder {
                 // speaker stays null
                 stmts.add(_tag(new StageDirection.Exeunt()));
             }
-            default -> throw new UnsupportedOperationException("Unexpected line type "+lineCtx.getClass().getSimpleName());
+            default -> throw new InvalidElementException(lineCtx.getText(), LineContext.class);
         };
 
         return _tag(new Line(stmts, speaker), loc);
@@ -178,14 +180,14 @@ public class AstBuilder {
     private static Tagged<Expression> buildExp(IntegerContext integer) {
         return _tag(switch (integer) {
             case BinaryOpExpressionContext aec -> {
-                BinOp op = BinOp.convertBinary(aec.binary_op());
+                BinOp op = BinOp.convertBinary(aec.binary_op(), getCurrentLoc());
                 Tagged<Expression> left = buildExp(aec.integer(0));
                 Tagged<Expression> right = buildExp(aec.integer(1));
                 yield new Expression.BinaryExpression(left, op, right);
             }
             case UnaryOpExpressionContext aec -> {
                 Tagged<Expression> left = buildExp(aec.integer());
-                UnaryOp expType = UnaryOp.convertUnary(aec.unary_op());
+                UnaryOp expType = UnaryOp.convertUnary(aec.unary_op(), getCurrentLoc());
                 yield new Expression.UnaryExpression(left, expType);
             }
             case PersonExpressionContext pec -> new Expression.PronounExpression(pec.person() instanceof FirstPersonContext);

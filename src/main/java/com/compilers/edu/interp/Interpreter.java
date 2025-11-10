@@ -14,6 +14,7 @@ import com.compilers.edu.ast.elements.Expression.PlayerExpression;
 import com.compilers.edu.ast.elements.Expression.PronounExpression;
 import com.compilers.edu.ast.elements.Expression.UnaryExpression;
 import com.compilers.edu.ast.elements.StageDirection;
+import com.compilers.edu.util.Location;
 import com.compilers.edu.util.Player;
 import com.compilers.edu.util.Tagged;
 
@@ -33,21 +34,19 @@ public class Interpreter {
     }
 
     private static void interpretScene(Tagged<Scene> tag) {
-        // Location loc = tag.loc(); // TODO: improve error handling so that loc is useful (in Stage too)
         Scene scene = tag.item();
-
         for (Tagged<Line> lineTag : scene.lines()) {
             Line line = lineTag.item();
             for (var statement : line.stmts()) {
                 switch (statement.item()) {
-                    case null -> { // TODO: remove this once i figure out go-tos
+                    case null -> { // TODO: remove this once I figure out go-tos
                         IO.println(statement);
                     }
                     case Dialogue dialogue -> {
-                        interpretDialogue(dialogue, line.speaker());
+                        interpretDialogue(dialogue, statement.loc(), line.speaker());
                     }
                     case StageDirection direction -> {
-                        interpretDirection(direction);
+                        interpretDirection(direction, statement.loc());
                     }
                 }
             }
@@ -55,8 +54,8 @@ public class Interpreter {
 
     }
 
-    private static void interpretDialogue(Dialogue dialogue, Player speaker) {
-        Player partner = stage.getOther(speaker);
+    private static void interpretDialogue(Dialogue dialogue, Location loc, Player speaker) {
+        Player partner = stage.getOther(speaker, loc);
         switch (dialogue) {
             case Dialogue.IntInStatement _ -> {
                 int newVal = Integer.parseInt(IO.readln("Enter integer: "));
@@ -116,22 +115,22 @@ public class Interpreter {
                 if (prn.firstPerson()) {
                     yield speaker.getVal();
                 }
-                yield stage.getOther(speaker).getVal();
+                yield stage.getOther(speaker, value.loc()).getVal();
             }
             case PlayerExpression plr -> plr.player().getVal();
         };
     }
 
-    private static void interpretDirection(StageDirection direction) {
+    private static void interpretDirection(StageDirection direction, Location loc) {
         switch (direction) {
             case StageDirection.Enter enter -> {
                 for (Player player : enter.entering()) {
-                    stage.add(player);
+                    stage.add(player, loc);
                 }
             }
             case StageDirection.Exit exit -> {
                 Player player = exit.exiting();
-                stage.remove(player);
+                stage.remove(player, loc);
             }
             case StageDirection.Exeunt _ -> {
                 stage.removeAll();

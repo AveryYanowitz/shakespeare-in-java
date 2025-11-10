@@ -1,5 +1,7 @@
 package com.compilers.edu.interp;
 
+import com.compilers.edu.exceptions.StagingException;
+import com.compilers.edu.util.Location;
 import com.compilers.edu.util.Player;
 
 public class Stage {
@@ -9,13 +11,13 @@ public class Stage {
         onstage = new Player[2];
     }
 
-    public Player getOther(Player speaker) {
-        return getOther(speaker, true);
+    public Player getOther(Player speaker, Location loc) {
+        return getOther(speaker, true, loc);
     }
 
-    public Player getOther(Player speaker, boolean throwIfNone) {
+    public Player getOther(Player speaker, boolean throwIfNone, Location loc) {
         if (!speaker.isOnstage()) {
-            throw new RuntimeException("Player "+speaker.getName()+" is not on stage");
+            throw new StagingException(speaker, "not onstage", loc);
         }
         Player p1 = onstage[0];
         Player p2 = onstage[1];
@@ -28,18 +30,18 @@ public class Stage {
             target = p1;
         }
         if (target == null && throwIfNone) {
-            throw new RuntimeException("Player "+speaker.getName()+" is the only player onstage!");
+            throw new StagingException(speaker, "alone onstage", loc);
         }
         return target;
     }
 
-    public void remove(Player player) {
+    public void remove(Player player, Location loc) {
         int i = findIndex(player);
         if (i != -1) {
             onstage[i] = null;
             player.exit();
         } else {
-            throw new RuntimeException("Player "+player.getName()+" is not onstage!");
+            throw new StagingException(player, "not onstage", loc);
         }
     }
 
@@ -54,10 +56,10 @@ public class Stage {
         }
     }
 
-    public void add(Player player) {
+    public void add(Player player, Location loc) {
         int i = findIndex(player);
         if (i != -1) {
-            throw new RuntimeException("Player "+player.getName()+" is already onstage!");
+            throw new StagingException(player, "is already onstage", loc);
         }
 
         if (onstage[0] == null) {
@@ -67,7 +69,7 @@ public class Stage {
             onstage[1] = player;
             player.enter();
         } else {
-            throw new RuntimeException("Only 2 players can be onstage at once!");
+            throw new StagingException("Stage already full", loc);
         }
     }
 
