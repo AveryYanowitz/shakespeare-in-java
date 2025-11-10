@@ -4,80 +4,73 @@ options {
 	tokenVocab=ShakespeareLexer;
 }
 
-program: title dramatis_personae act+ EOF;
-
-title: phrase eos ;
+play  : title dramatis_personae act+ EOF;
+		//  integer EOF ;
+title : comment STMT_END				 ;
 
 // Dramatis Personae
-dramatis_personae : character_decl+     # DramatisPersonae      ;
-character_decl	  : NAME COMMA phrase eos 	# CharacterDeclaration  ;
+dramatis_personae : character_decl+     		;
+character_decl	  : words (COMMA comment)? STMT_END 	;
 
 // Acts and Scenes
-act 	   : act_decl scene+ 						 ;
-scene 	   : scene_decl (stage_direction | line)+    ;
+act 	   : act_decl   scene+  ;
+scene 	   : scene_decl line+   ;
 
-act_decl   : ACT ROMAN_NUMERAL (COLON phrase)? eos   ;
-scene_decl : SCENE ROMAN_NUMERAL (COLON phrase)? eos ;
+act_decl   : ACT ROMAN_NUMERAL (COLON comment)? STMT_END   ;
+scene_decl : SCENE ROMAN_NUMERAL (COLON comment)? STMT_END ;
 
-// Stage Directions
-stage_direction : LBRACK ENTER names RBRACK # EnterStatement 
-				| LBRACK EXIT NAME RBRACK 		# ExitStatement
-				| LBRACK EXEUNT RBRACK	   	    # ExeuntStatement
-				;
-
-/* I thought about making this recursive, 
-but I think AST-building will be easier 
-if I can use .name() to get a flat list of the names */
-names : NAME
-		  | NAME AND NAME
-		  | (NAME COMMA)+ NAME COMMA AND NAME // oxford comma ftw
-		  ;
 
 // Lines
-line : NAME COLON ((statement eos) | question)+ ;
+line : LBRACK ENTER words (AND words)? RBRACK   # EnterLine
+	 | LBRACK EXIT words RBRACK 			    # ExitLine
+	 | LBRACK EXEUNT RBRACK	   	    		    # ExeuntLine
+	 | words COLON (sentence STMT_END)+	    	# DialogueLine
+	;
 
-// Statements
-statement : INT_IN  # IntegerInputStatement
-		  | CHAR_IN # CharInputStatement
-		  | INT_OUT  # IntegerOutputStatement
-		  | CHAR_OUT # CharOutputStatement
-		  | REMEMBER phrase # PushStatement
-		  | RECALL phrase   # PopStatement
-		  | GOTO ACT ROMAN_NUMERAL   # GotoActStatement
-	      |	GOTO SCENE ROMAN_NUMERAL # GotoSceneStatement
-		  | IFSO COMMA statement #IfSoStatement
-		  | IFNOT COMMA statement #IfNotStatement
-		  | SECOND_P (COPULA (equality_exp)?)? integer # VarAssignmentStatement
-		  ;
+// Sentences
+sentence  : INT_IN  								  # IntegerInputSentence
+		   | CHAR_IN 								  # CharInputSentence
+		   | INT_OUT  								  # IntegerOutputSentence
+		   | CHAR_OUT 								  # CharOutputSentence
 
-question  : COPULA person comparison person QMARK   # PersonToPersonComparison
-	      | COPULA person comparison integer QMARK  # PersonToIntComparison
-		  | COPULA integer comparison person QMARK  # IntToPersonComparison
-		  | COPULA integer comparison integer QMARK # IntToIntComparison
-		  ;
-
-comparison : equality_exp 	  # EqualityExpression	
-		   | MORE_? WORD THAN # AtLeastExpression 
+		   | REMEMBER comment 						  # PushSentence
+		   | RECALL comment   						  # PopSentence
+		   | GOTO ACT ROMAN_NUMERAL   				  # GotoActSentence
+	       | GOTO SCENE ROMAN_NUMERAL 				  # GotoSceneSentence
+		   | COPULA integer AS WORD AS integer        # EqualityTestSentence
+		   | COPULA integer MORE_? WORD THAN integer  # AtLeastTestSentence
+		   | IFSO COMMA sentence 			 		  # IfSoSentence
+		   | IFNOT COMMA sentence 			 		  # IfNotSentence
+		   | person (COPULA (AS WORD AS)?)? integer   # VarAssignmentSentence
 		   ;
-
-equality_exp : AS WORD AS ;
 
 // Arithmetic Expressions
-integer : arithmetic integer AND integer # ArithmeticExpression
-		| person					 	 # PersonExpression
-		| phrase						 # ConstantExpression
-		;
+integer   : ZERO      					   # ZeroExpression
+		  | binary_op integer AND integer  # BinaryOpExpression
+		  | unary_op integer			   # UnaryOpExpression
+		  | person					 	   # PersonExpression
+		  | words						   # ConstantExpression
+		  ;
 
-arithmetic : op=(SQUARE | CUBE | ROOT) # ExponentialExpression	
-		   | op=(PROD | DIV | MOD)     # MultiplicativeExpression 
-		   | op=(SUM | DIFF) 		   # AdditiveExpression 		
-		   ;
+unary_op  : THE SQUARE OF  # SquareExpression
+		  | THE CUBE OF    # CubeExpression
+		  | THE ROOT OF    # RootExpression
+		  | TWICE          # TwiceExpression
+		  | THRICE         # ThriceExpression
+		  ;
+
+binary_op : THE PROD OF   # ProductExpression
+		  | THE DIV (OF | BETWEEN)    # DivisionExpression
+		  | THE MOD OF    # ModuloExpression
+		  | THE SUM OF    # SumExpression
+		  | THE DIFF (OF | BETWEEN)   # MinusExpression
+		  ;
 
 // Tiny pieces
-phrase	: ~(DOT | EXCLAIM)+? ;
+person  : FIRST_P  # FirstPerson
+	    | SECOND_P # SecondPerson
+        ;
+words   : (WORD | THE)+?		  ;
+comment : (~(STMT_END))+? ;
 
-person : FIRST_P  # FirstPerson
-	   | SECOND_P # SecondPerson
-	   | NAME	  # ThirdPerson
-       ; 
-eos : DOT | EXCLAIM # EndOfSentence ;
+

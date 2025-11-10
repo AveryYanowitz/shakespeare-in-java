@@ -1,4 +1,4 @@
-package com.compilers.edu.util;
+package com.compilers.edu.file_reading;
 
 import java.io.FileWriter;
 import java.io.IOException;
@@ -6,7 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class GetCharNames {
+public class GetPlyrNames {
     private static StringBuilder _html;
     private static int _index;
     
@@ -25,8 +25,7 @@ public class GetCharNames {
     private static void init() throws IOException {
         reset();
         
-        FileToString fts = new FileToString("allchars.html");
-        List<String> lines = fts.getLines();
+        List<String> lines = FileUtil.getLines("allchars.html");
         for (String l : lines) {
             _html.append(l);
             _html.append("\n");
@@ -92,7 +91,7 @@ public class GetCharNames {
             int nameEndsAt = nameLine.indexOf("</p>");
             return nameLine.substring(nameStartsAt, nameEndsAt);
         } catch (IndexOutOfBoundsException e) {
-            System.out.println(e.getMessage());
+            IO.println(e.getMessage());
             return null;
         }
     }

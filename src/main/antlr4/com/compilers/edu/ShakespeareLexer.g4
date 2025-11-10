@@ -1,16 +1,5 @@
 lexer grammar ShakespeareLexer;
 
-@header {
-    import java.util.Set;
-    import com.compilers.edu.util.FileToString;
-}
-@members { 
-    FileToString fts = new FileToString("allchars.txt");
-    Set<String> validNames = fts.getLineSetOrNone();
-}
-
-tokens {NAME}
-
 // Control Flow
 ACT              : A'ct'    -> pushMode(NUMERAL)  ;
 SCENE            : S'cene'  -> pushMode(NUMERAL)  ;
@@ -27,29 +16,35 @@ REMEMBER : R'emember';
 RECALL : R'ecall';
 
 // Input-Output
-INT_IN   : LISTEN ' ' HEART ;
-CHAR_IN  : OPEN ' ' MIND    ;
-INT_OUT  : OPEN ' ' HEART   ;
-CHAR_OUT : SPEAK ' ' MIND   ;
+INT_IN   : LISTEN_TO WS YOUR WS HEART ;
+CHAR_IN  : OPEN WS YOUR WS MIND    ;
+INT_OUT  : OPEN WS YOUR WS HEART   ;
+CHAR_OUT : SPEAK WS YOUR WS MIND   ;
 
-fragment LISTEN : 'Listen to'                  ;
-fragment OPEN   : 'Open'                       ;
-fragment SPEAK  : 'Speak'                      ;
-fragment HEART  : ('your' | 'thy') ' ' 'heart' ;
-fragment MIND   : ('your' | 'thy') ' ' 'mind'  ;
+fragment LISTEN_TO : L I S T E N    WS    T O ;
+fragment OPEN      : O P E N                  ;
+fragment SPEAK     : S P E A K                ;
+fragment YOUR      : (Y O U R) | (T H Y)      ;
+fragment HEART     : H E A R T                ;
+fragment MIND      : M I N D                  ;
 
 // Mathematics
-SUM    : T'he sum of'          ;
-DIFF   : T'he difference ' 
-            ('of' | 'between') ;
+THE   : T H E;
+OF : O F;
+BETWEEN: B E T W E E N ;
 
-PROD   : T'he product of'      ;
-DIV    : T'he quotient of'     ;
-MOD    : T'he remainder of'    ;
+SUM    : S U M ;
+DIFF   : D I F F E R E N C E;
 
-SQUARE : T'he square of'       ;
-CUBE   : T'he cube of'         ;
-ROOT   : T'he square root of'  ;
+TWICE  : T W I C E;
+THRICE : T H R I C E;
+PROD   : P R O D U C T;
+DIV    : Q U O T I E N T;
+MOD    : R E M A I N D E R;
+
+SQUARE : S Q U A R E;
+CUBE   : C U B E;
+ROOT   : S Q U A R E    WS    R O O T;
 
 // Comparison
 IFSO  : 'If so'  ;
@@ -58,32 +53,26 @@ AS    : 'as'     ;
 THAN  : 'than'   ;
 NOT   : 'not'    ;
 AND   : 'and'    ;
-MORE_  : 'more'   ;
+MORE_ : 'more'   ;
 
 // Grammatical particles
-COPULA : A'm' | A're' | A'rt' | I's' | W'as' | W'ere' ;
+COPULA : (A M) | (A R E) | (A R T) | (I S) | (W A S) | (W E R E) ;
 
-FIRST_P   : I | M'y' | M'e' ;
-SECOND_P  : Y'ou' | Y'our' | Y'ourself'
-          | T'hou' | T'hee' | T'hy' | T'hine' | T'hyself'
+FIRST_P   : I | M'yself' | M'e' ;
+SECOND_P  : Y'ou' | Y'ourself'
+          | T'hou' | T'hee' | T'hyself'
           ;
 
 // General text
-ZERO      : N O T H I N G ;
+ZERO      : N O T H I N G      ;
 
-WORD      : [a-zA-Z']+ {
-    if (validNames.contains(getText())) {
-        setType(NAME);
-    }
-};
+WORD      : [a-zA-Z']+         ;
 
-LBRACK  : '['             ;
-RBRACK  : ']'             ;
-DOT     : '.'             ;
-EXCLAIM : '!'             ;
-COMMA   : ','             ;
-COLON   : ':'             ;
-QMARK   : '?'             ;
+LBRACK  : '['                  ;
+RBRACK  : ']'                  ;
+STMT_END : '.' | '!' | '?'     ;
+COMMA   : ','                  ;
+COLON   : ':'                  ;
 
 // Case-Insensitive Letters
 fragment A : [aA] ;
@@ -113,38 +102,35 @@ fragment X : [xX] ;
 fragment Y : [yY] ;
 fragment Z : [zZ] ;
 
-// Ignore
+// Skippables
 WS   :	[ \n\r\t\f]+  -> skip ;
-OTHER_PUNC : [;/\-—()] -> skip ;
-
-
-
+OTHER_PUNC : [;/\-—–()] -> skip ; // yes, those are 3 different dashes
 
 // Roman Numerals
 mode NUMERAL;
 
-ROMAN_NUMERAL      : THOUS -> popMode     ;
-NUMERAL_WS   :	[ \n\r\t\f]+  -> skip     ;
+ROMAN_NUMERAL      : THOUS -> popMode         ;
+NUMERAL_WS         :	[ \n\r\t\f]+  -> skip ;
 
-fragment THOUS     : MS | (MS? FIVEHUNDS) ;
-fragment FIVEHUNDS : DS | (DS? HUNDS)     ;
-fragment HUNDS     : CS | (CS? FIFTIES)   ;
-fragment FIFTIES   : LS | (LS? TENS)      ;
-fragment TENS      : XS | (XS? FIVES)     ;
-fragment FIVES     : VS | (VS? ONES)      ;
-fragment ONES      : IS                   ;
+fragment THOUS     : MS | (MS? FIVEHUNDS)     ;
+fragment FIVEHUNDS : DS | (DS? HUNDS)         ;
+fragment HUNDS     : CS | (CS? FIFTIES)       ;
+fragment FIFTIES   : LS | (LS? TENS)          ;
+fragment TENS      : XS | (XS? FIVES)         ;
+fragment FIVES     : VS | (VS? ONES)          ;
+fragment ONES      : IS                       ;
 
-fragment MS        : 'M'+ | 'M'* NINEHUND ;
-fragment DS        : 'D'+ | 'D'* FOURHUND ;
-fragment CS        : 'C'+ | 'C'* NINETY   ;
-fragment LS        : 'L'+ | 'L'* FORTY    ;
-fragment XS        : 'X'+ | 'X'* NINE     ;
-fragment VS        : 'V'+ | 'V'* FOUR     ;
-fragment IS        : 'I'+                 ;
+fragment MS        : 'M'+ | 'M'* NINEHUND     ;
+fragment DS        : 'D'+ | 'D'* FOURHUND     ;
+fragment CS        : 'C'+ | 'C'* NINETY       ;
+fragment LS        : 'L'+ | 'L'* FORTY        ;
+fragment XS        : 'X'+ | 'X'* NINE         ;
+fragment VS        : 'V'+ | 'V'* FOUR         ;
+fragment IS        : 'I'+                     ;
 
-fragment NINEHUND  : 'CM'                 ;
-fragment FOURHUND  : 'CD'                 ;
-fragment NINETY    : 'XC'                 ;
-fragment FORTY     : 'XL'                 ;
-fragment NINE      : 'IX'                 ;
-fragment FOUR      : 'IV'                 ;
+fragment NINEHUND  : 'CM'                     ;
+fragment FOURHUND  : 'CD'                     ;
+fragment NINETY    : 'XC'                     ;
+fragment FORTY     : 'XL'                     ;
+fragment NINE      : 'IX'                     ;
+fragment FOUR      : 'IV'                     ;

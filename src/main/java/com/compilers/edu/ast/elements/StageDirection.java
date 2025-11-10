@@ -1,0 +1,13 @@
+package com.compilers.edu.ast.elements;
+
+import java.util.List;
+
+import com.compilers.edu.util.Player;
+
+public sealed interface StageDirection extends Statement {    
+    record Enter(List<Player> entering) implements StageDirection {}
+
+    record Exit(Player exiting) implements StageDirection {}
+
+    record Exeunt() implements StageDirection {}
+}
