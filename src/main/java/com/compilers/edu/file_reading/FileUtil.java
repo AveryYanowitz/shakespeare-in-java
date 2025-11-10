@@ -7,7 +7,6 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -136,9 +135,8 @@ public class FileUtil {
         return getLineSetOrNone();
     }
 
-    public static Map<String, Integer> readAfinnCsv() throws IOException {
-        Map<String, Integer> afinnMap = new HashMap<>();
-        try (FileReader fr = new FileReader("src/main/resources/afinn.csv")) {            
+    public static void addFromCsv(String filePath, Map<String, Integer> map) throws IOException {
+        try (FileReader fr = new FileReader(filePath)) {            
             CSVParser parser = CSVParser.builder()
                                         .setReader(fr)
                                         .get();
@@ -151,14 +149,13 @@ public class FileUtil {
                     continue;  // we only want single words
                 }
                 int valence = Integer.parseInt(csvRecord.get(1));
-                if (valence < 0) { // I only care about positive/negative,
+                if (valence < -1) { // I only care about positive/negative,
                     valence = -1;  // not the degree
                 } else {
                     valence = 1;
                 }
-                afinnMap.put(word, valence);
+                map.put(word, valence);
             }
-            return afinnMap;
         }        
     }
 

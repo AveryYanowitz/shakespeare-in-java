@@ -15,7 +15,6 @@ public class Stage {
 
     public Player getOther(Player speaker, boolean throwIfNone) {
         if (!speaker.isOnstage()) {
-            // TODO: replace these exceptions with better ones
             throw new RuntimeException("Player "+speaker.getName()+" is not on stage");
         }
         Player p1 = onstage[0];

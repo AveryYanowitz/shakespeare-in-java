@@ -33,7 +33,7 @@ public class Interpreter {
     }
 
     private static void interpretScene(Tagged<Scene> tag) {
-        // Location loc = tag.loc(); // TODO: improve error handling so that loc is useful
+        // Location loc = tag.loc(); // TODO: improve error handling so that loc is useful (in Stage too)
         Scene scene = tag.item();
 
         for (Tagged<Line> lineTag : scene.lines()) {
@@ -127,13 +127,11 @@ public class Interpreter {
             case StageDirection.Enter enter -> {
                 for (Player player : enter.entering()) {
                     stage.add(player);
-                    // IO.println("Entering "+player.getName());
                 }
             }
             case StageDirection.Exit exit -> {
                 Player player = exit.exiting();
                 stage.remove(player);
-                // IO.println("Exiting "+player.getName());
             }
             case StageDirection.Exeunt _ -> {
                 stage.removeAll();

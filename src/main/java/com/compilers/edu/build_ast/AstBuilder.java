@@ -57,7 +57,10 @@ public class AstBuilder {
 
     public static Play buildPlay(ShakespeareParser.PlayContext pc) throws IOException {
         _formatter = new RomanNumeralFormat();
-        valenceMap = FileUtil.readAfinnCsv();
+        valenceMap = new HashMap<>();
+        FileUtil.addFromCsv("src/lib/bonus.csv", valenceMap);
+        FileUtil.addFromCsv("src/lib/afinn.csv", valenceMap);
+
         actNum = sceneNum = "";
         lineNum = sentenceNum = 1;
 
@@ -194,8 +197,15 @@ public class AstBuilder {
                     yield new Expression.PlayerExpression(cast.get(lastWord));
                 }
 
-                int valence = valenceMap.getOrDefault(lastWord, 1);
-                yield new Expression.LiteralExpression(evalLiteral(words, valence));
+                Integer valenceObj = valenceMap.get(lastWord);
+                int valenceInt;
+                if (valenceObj == null) {
+                    warn(lastWord);
+                    valenceInt = 1;
+                } else {
+                    valenceInt = valenceObj;
+                }
+                yield new Expression.LiteralExpression(evalLiteral(words, valenceInt));
             }
             default -> null;
         });
@@ -208,6 +218,11 @@ public class AstBuilder {
             throw new AstException("Undeclared player "+name, loc);
         }
         return player;
+    }
+
+    private static int warn(String word) {
+        System.out.println("WARNING: '"+word+"' not found; treating as positive");
+        return 1;
     }
 
     private static int evalLiteral(List<TerminalNode> allWords, int valence) {
