@@ -53,10 +53,9 @@ import com.compilers.edu.file_reading.FileUtil;
 import com.compilers.edu.util.Location;
 import com.compilers.edu.util.Player;
 import com.compilers.edu.util.RomanNumeral;
-import com.compilers.edu.util.Tagged;
 
 public class AstBuilder {
-    private static RomanNumeral actNum, sceneNum, lineNum, sentenceNum;
+    private static RomanNumeral actNum, sceneNum, lineNum, statementNum;
     private static Map<String, Player> cast;
     private static Map<String, Integer> valenceMap;
 
@@ -65,7 +64,7 @@ public class AstBuilder {
         FileUtil.addFromCsv("src/lib/bonus.csv", valenceMap);
         FileUtil.addFromCsv("src/lib/afinn.csv", valenceMap);
 
-        actNum = sceneNum = lineNum = sentenceNum = RomanNumeral.blank();
+        actNum = sceneNum = lineNum = statementNum = RomanNumeral.blank();
 
         cast = new HashMap<>();
         for (var playerDecl : pc.dramatis_personae().character_decl()) {
@@ -77,10 +76,13 @@ public class AstBuilder {
             }
         }
 
-        List<Tagged<Act>> acts = new ArrayList<>();
+        Map<RomanNumeral, Act> acts = new HashMap<>();
+
         for (ActContext actCtx : pc.act()) {
             try {
-                acts.add(buildAct(actCtx));
+                Act act = buildAct(actCtx);
+                acts.put(actNum, act);
+                // actNum = actNum.plusOne();
             } catch (ParseException e) {
                 throw new AstException(e.getMessage());
             }
@@ -89,47 +91,47 @@ public class AstBuilder {
         return new Play(cast, acts);
     }
 
-    private static Tagged<Act> buildAct(ActContext actCtx) throws ParseException {
+    private static Act buildAct(ActContext actCtx) throws ParseException {
+         // TODO: Add errors for repeated or out-of-order act & scene numerals
         actNum = new RomanNumeral(actCtx.act_decl().ROMAN_NUMERAL().getText());
 
-        List<Tagged<Scene>> scenes = new ArrayList<>();
+        Map<RomanNumeral, Scene> scenes = new HashMap<>();
         for (SceneContext sceneCtx : actCtx.scene()) {
-            scenes.add(buildScene(sceneCtx));
+            Scene scene = buildScene(sceneCtx);
+            scenes.put(sceneNum,scene );
         }
 
-        Act act = new Act(scenes);
-
-        return _tag(act);
+        return new Act(scenes);
     }
 
-    private static Tagged<Scene> buildScene(SceneContext sceneCtx) throws ParseException {
+    private static Scene buildScene(SceneContext sceneCtx) throws ParseException {
         sceneNum = new RomanNumeral(sceneCtx.scene_decl().ROMAN_NUMERAL().getText());
 
-        List<Tagged<Line>> lines = new ArrayList<>();
+        Map<RomanNumeral, Line> lines = new HashMap<>();
         
         lineNum = new RomanNumeral(1);
         for (LineContext lineCtx : sceneCtx.line()) {
-            lines.add(buildLine(lineCtx));
+            lines.put(lineNum, buildLine(lineCtx));
             lineNum = lineNum.plusOne();
         }
+        lineNum = RomanNumeral.blank();
 
-        Scene scene = new Scene(lines);
-        return _tag(scene);
+        return new Scene(lines);
     }
 
-    private static Tagged<Line> buildLine(LineContext lineCtx) {
-        List<Tagged<? extends Statement>> stmts = new ArrayList<>();
+    private static Line buildLine(LineContext lineCtx) {
+        Map<RomanNumeral, Statement> stmts = new HashMap<>();
         Player speaker = null;
         Location loc = getCurrentLoc();
 
-        sentenceNum = new RomanNumeral(1);
+        statementNum = new RomanNumeral(1);
         switch (lineCtx) {
             case DialogueLineContext dlc -> {
                 speaker = buildPlayer(dlc.words(), loc, true);
 
                 for (SentenceContext sentence : dlc.sentence()) {
-                    stmts.add(buildDialogue(sentence, speaker));
-                    sentenceNum = sentenceNum.plusOne();
+                    stmts.put(statementNum, buildDialogue(sentence, speaker));
+                    statementNum = statementNum.plusOne();
                 }
             }
             case EnterLineContext elc -> {
@@ -139,27 +141,26 @@ public class AstBuilder {
                     entering.add(plyr);
                 }
                 // speaker stays null
-                stmts.add(_tag(new StageDirection.Enter(entering)));
+                stmts.put(statementNum, new StageDirection.Enter(entering));
             }
             case ExitLineContext elc -> {
                 Player exiting = buildPlayer(elc.words(), loc, true);
                 // speaker stays null
-                stmts.add(_tag(new StageDirection.Exit(exiting)));
+                stmts.put(statementNum, new StageDirection.Exit(exiting));
             }
             case ExeuntLineContext _ -> {
                 // speaker stays null
-                stmts.add(_tag(new StageDirection.Exeunt()));
+                stmts.put(statementNum, new StageDirection.Exeunt());
             }
             default -> throw new InvalidElementException(lineCtx.getText(), LineContext.class);
         };
-        sentenceNum = new RomanNumeral(1);
 
-        return _tag(new Line(stmts, speaker), loc);
+        statementNum = RomanNumeral.blank();
+        return new Line(stmts, speaker);
     }
 
-    private static Tagged<Dialogue> buildDialogue(SentenceContext sentence, Player speaker) {
-        Location loc = getCurrentLoc();
-        return _tag(switch(sentence) {
+    private static Dialogue buildDialogue(SentenceContext sentence, Player speaker) {
+        return switch(sentence) {
             case IntegerInputSentenceContext _ -> new Dialogue.IntInStatement();
             case CharInputSentenceContext _ -> new Dialogue.CharInStatement();
             case IntegerOutputSentenceContext _ -> new Dialogue.IntOutStatement();
@@ -168,17 +169,17 @@ public class AstBuilder {
             case PopSentenceContext _ -> new Dialogue.RecallStatement();
             case VarAssignmentSentenceContext vas -> {
                 boolean toSelf = vas.person() instanceof FirstPersonContext;
-                Tagged<Expression> value = buildExp(vas.integer());
+                Expression value = buildExp(vas.integer(), getCurrentLoc());
                 yield new Dialogue.AssignStatement(toSelf, value);
             }
             case EqualityTestSentenceContext eqt -> {
-                Tagged<Expression> left = buildExp(eqt.integer(0));
-                Tagged<Expression> right = buildExp(eqt.integer(1));
+                Expression left = buildExp(eqt.integer(0), getCurrentLoc());
+                Expression right = buildExp(eqt.integer(1), getCurrentLoc());
                 yield new Dialogue.EqualQu(left, right);
             }
             case ComparisonTestSentenceContext alt -> {
-                Tagged<Expression> left = buildExp(alt.integer(0));
-                Tagged<Expression> right = buildExp(alt.integer(1));
+                Expression left = buildExp(alt.integer(0), getCurrentLoc());
+                Expression right = buildExp(alt.integer(1), getCurrentLoc());
 
                 String adjective = alt.WORD().getText();
                 boolean lessThan = valenceOf(adjective) < 0;
@@ -186,27 +187,27 @@ public class AstBuilder {
             }
             case IfSentenceContext ifs -> {
                 boolean executeIfTrue = ifs.iff() instanceof IfSoExpressionContext;
-                Tagged<Dialogue> thenDo = buildDialogue(ifs.sentence(), speaker);
+                Dialogue thenDo = buildDialogue(ifs.sentence(), speaker);
                 yield new Dialogue.ConditionalStatement(executeIfTrue, thenDo);
             }
             default -> { // TODO: make this throw an exception once all statements are handled
                 IO.println("WARNING: Unexpected statement type "+sentence.getClass().getSimpleName());
                 yield null;
             }
-        }, loc);
+        };
     }
 
-    private static Tagged<Expression> buildExp(IntegerContext integer) {
-        return _tag(switch (integer) {
+    private static Expression buildExp(IntegerContext integer, Location loc) {
+        return switch (integer) {
             case BinaryOpExpressionContext aec -> {
-                BinOp op = BinOp.convertBinary(aec.binary_op(), getCurrentLoc());
-                Tagged<Expression> left = buildExp(aec.integer(0));
-                Tagged<Expression> right = buildExp(aec.integer(1));
+                BinOp op = BinOp.convertBinary(aec.binary_op(), loc);
+                Expression left = buildExp(aec.integer(0), loc);
+                Expression right = buildExp(aec.integer(1), loc);
                 yield new Expression.BinaryExpression(left, op, right);
             }
             case UnaryOpExpressionContext aec -> {
-                Tagged<Expression> left = buildExp(aec.integer());
-                UnaryOp expType = UnaryOp.convertUnary(aec.unary_op(), getCurrentLoc());
+                Expression left = buildExp(aec.integer(), loc);
+                UnaryOp expType = UnaryOp.convertUnary(aec.unary_op(), loc);
                 yield new Expression.UnaryExpression(left, expType);
             }
             case PersonExpressionContext pec -> new Expression.PronounExpression(pec.person() instanceof FirstPersonContext);
@@ -225,7 +226,7 @@ public class AstBuilder {
                 yield new Expression.LiteralExpression(val);
             }
             default -> null;
-        });
+        };
     }
 
     private static Player buildPlayer(WordsContext ctx, Location loc, boolean onstage) {
@@ -241,7 +242,7 @@ public class AstBuilder {
         Integer valenceObj = valenceMap.get(word);
         int valenceInt;
         if (valenceObj == null) {
-            System.out.println("WARNING: '"+word+"' not found; treating as positive");
+            IO.println("WARNING: '"+word+"' not found; treating as positive");
             valenceInt = 1;
         } else {
             valenceInt = valenceObj;
@@ -255,17 +256,8 @@ public class AstBuilder {
         return (int) (valence * Math.pow(2, numAdjectives));
     }
 
-    // ---- Helper funcs ----
-    private static <T> Tagged<T> _tag(T item) {
-        return new Tagged<T>(item, getCurrentLoc());
-    }
-
-    private static <T> Tagged<T> _tag(T item, Location loc) {
-        return new Tagged<T>(item, loc);
-    }
-
     private static Location getCurrentLoc() {
-        return new Location(actNum, sceneNum, lineNum, sentenceNum);
+        return new Location(actNum, sceneNum, lineNum, statementNum);
     }
 
 }

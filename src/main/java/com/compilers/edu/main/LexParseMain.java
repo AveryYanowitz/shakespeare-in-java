@@ -19,7 +19,7 @@ public class LexParseMain {
     
     public static void main(String[] args) {
         CommonTokenStream tokStream = FileUtil.tokensFromInput();
-        prettyPrint(tokStream);
+        // prettyPrint(tokStream);
         ShakespeareParser parser = new ShakespeareParser(tokStream);
         printTreeString(parser.play());
     }

@@ -1,15 +1,36 @@
 package com.compilers.edu.util;
 
-public record Location(RomanNumeral act, RomanNumeral scene, RomanNumeral line, RomanNumeral sentence) 
+public record Location(RomanNumeral act, RomanNumeral scene, RomanNumeral line, RomanNumeral statement) 
     implements Comparable<Location> {
+
+    public static Location blank() {
+        return new Location(RomanNumeral.blank(), RomanNumeral.blank(), RomanNumeral.blank(), RomanNumeral.blank());
+    }
+
+    public Location withAct(RomanNumeral newAct) {
+        return new Location(newAct, scene, line, statement);
+    }
+
+    public Location withScene(RomanNumeral newScene) {
+        return new Location(act, newScene, line, statement);
+    }
+
+    public Location withLine(RomanNumeral newLine) {
+        return new Location(act, scene, newLine, statement);
+    }
+
+    public Location withStatement(RomanNumeral newStatement) {
+        return new Location(act, scene, line, newStatement);
+    }
 
     @Override
     public final String toString() {
         StringBuilder sb = new StringBuilder();
+        // TODO: remove the final ';' if sentence.toString().isEmpty()
         sb.append(formatNum("Act ", act, "; "));
         sb.append(formatNum("Scene ", scene, "; "));
         sb.append(formatNum("Line ", line, "; "));
-        sb.append(formatNum("Sentence ", sentence, ""));
+        sb.append(formatNum("Statement ", statement, ""));
         return sb.toString();
     }
 
@@ -22,9 +43,9 @@ public record Location(RomanNumeral act, RomanNumeral scene, RomanNumeral line, 
 
     @Override
     public int compareTo(Location o) {
-        int sentenceCmp = sentence.compareTo(o.sentence);
-        if (sentenceCmp != 0) {
-            return sentenceCmp;
+        int statementCmp = statement.compareTo(o.statement);
+        if (statementCmp != 0) {
+            return statementCmp;
         }
 
         int lineCmp = line.compareTo(o.line);

@@ -1,6 +1,7 @@
 package com.compilers.edu.interp;
 
 import java.io.IOException;
+import java.util.Map;
 
 import com.compilers.edu.ast.dramatic_structure.Act;
 import com.compilers.edu.ast.dramatic_structure.Line;
@@ -14,44 +15,52 @@ import com.compilers.edu.ast.elements.Expression.PlayerExpression;
 import com.compilers.edu.ast.elements.Expression.PronounExpression;
 import com.compilers.edu.ast.elements.Expression.UnaryExpression;
 import com.compilers.edu.ast.elements.StageDirection;
+import com.compilers.edu.ast.elements.Statement;
 import com.compilers.edu.util.Location;
 import com.compilers.edu.util.Player;
-import com.compilers.edu.util.Tagged;
+import com.compilers.edu.util.RomanNumeral;
 
 public class Interpreter {
     private static Stage stage;
 
     public static void interpretPlay(Play play) throws IOException {
         stage = new Stage();
-        
-        for (Tagged<Act> taggedAct : play.script()) {
-            Act act = taggedAct.item();
-            for (Tagged<Scene> taggedScene : act.scenes()) {
-                interpretScene(taggedScene);
-            }
+        Map<RomanNumeral, Act> script = play.scriptWithUids();
+        for (var entry : script.entrySet()) {
+            Location currentLoc = Location.blank().withAct(entry.getKey());
+            interpretAct(currentLoc, entry.getValue());
         }
-
     }
 
-    private static void interpretScene(Tagged<Scene> tag) {
-        Scene scene = tag.item();
-        for (Tagged<Line> lineTag : scene.lines()) {
-            Line line = lineTag.item();
-            for (var statement : line.stmts()) {
-                switch (statement.item()) {
+    private static void interpretAct(Location loc, Act act) {
+        for (var entry : act.scenes().entrySet()) {
+            Location sceneLoc = loc.withScene(entry.getKey());
+            interpretScene(sceneLoc, entry.getValue());
+        }        
+    }
+
+    private static void interpretScene(Location loc, Scene tag) {
+        Scene scene = tag;
+        for (var lineEntry : scene.lines().entrySet()) {
+            Location lineLoc = loc.withLine(lineEntry.getKey());
+            Line line = lineEntry.getValue();
+            for (var stmtEntry : line.stmts().entrySet()) {
+                Location entryLoc = lineLoc.withStatement(stmtEntry.getKey());
+                Statement stmt = stmtEntry.getValue();
+
+                switch (stmt) {
                     case null -> { // TODO: remove this once I figure out go-tos
-                        IO.println(statement);
+                        IO.println(stmt);
                     }
                     case Dialogue dialogue -> {
-                        interpretDialogue(dialogue, statement.loc(), line.speaker());
+                        interpretDialogue(dialogue, entryLoc, line.speaker());
                     }
                     case StageDirection direction -> {
-                        interpretDirection(direction, statement.loc());
+                        interpretDirection(direction, entryLoc);
                     }
                 }
             }
         }
-
     }
 
     private static void interpretDialogue(Dialogue dialogue, Location loc, Player speaker) {
@@ -81,18 +90,18 @@ public class Interpreter {
             }
             case Dialogue.AssignStatement as -> {
                 Player target = as.toSelf() ? speaker : partner;
-                int value = interpExp(as.value(), speaker);
+                int value = interpExp(loc, as.value(), speaker);
                 target.setVal(value);
             }
             default -> throw new UnsupportedOperationException();
         }
     }
 
-    private static int interpExp(Tagged<Expression> value, Player speaker) {
-        return switch (value.item()) {
+    private static int interpExp(Location loc, Expression value, Player speaker) {
+        return switch (value) {
             case LiteralExpression lit -> lit.value();
             case UnaryExpression une -> {
-                int operand = interpExp(une.operand(), speaker);
+                int operand = interpExp(loc, une.operand(), speaker);
                 yield switch (une.op()) {
                     case SQUARE -> operand * operand; // this is what Math.pow does anyway, may as well skip the call
                     case ROOT -> (int) Math.sqrt(operand);
@@ -102,8 +111,8 @@ public class Interpreter {
                 };
             }
             case BinaryExpression bin -> {
-                int left = interpExp(bin.left(), speaker);
-                int right = interpExp(bin.right(), speaker);
+                int left = interpExp(loc, bin.left(), speaker);
+                int right = interpExp(loc, bin.right(), speaker);
                 yield switch (bin.op()) {
                     case DIVIDE -> left / right;
                     case MINUS -> left - right;
@@ -116,7 +125,7 @@ public class Interpreter {
                 if (prn.firstPerson()) {
                     yield speaker.getVal();
                 }
-                yield stage.getOther(speaker, value.loc()).getVal();
+                yield stage.getOther(speaker, loc).getVal();
             }
             case PlayerExpression plr -> plr.player().getVal();
         };
