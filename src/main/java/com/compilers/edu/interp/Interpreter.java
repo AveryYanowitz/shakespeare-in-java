@@ -100,7 +100,9 @@ public class Interpreter {
                 };
             }
             case Dialogue.ConditionalStatement cond -> {
-                throw new UnsupportedOperationException();
+                if (globalBool == cond.executeIfTrue()) {
+                    interpretDialogue(cond.thenDo(), loc, speaker);
+                }
             }
             case Dialogue.GoToStatement gts -> {
                 throw new UnsupportedOperationException();
