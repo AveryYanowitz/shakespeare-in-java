@@ -13,6 +13,10 @@ import com.compilers.edu.ShakespeareParser;
 import com.compilers.edu.file_reading.FileUtil;
 
 public class LexParseMain {
+    /* TODO: Because of how modes work in ANTLR, the tokens "Act" and "Scene" can't
+    occur outside of act/scene declarations, including in comments, which may be
+    worth fixing eventually. */
+    
     public static void main(String[] args) {
         CommonTokenStream tokStream = FileUtil.tokensFromInput();
         prettyPrint(tokStream);

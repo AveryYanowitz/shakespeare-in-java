@@ -32,6 +32,7 @@ import com.compilers.edu.ShakespeareParser.SentenceContext;
 import com.compilers.edu.ShakespeareParser.UnaryOpExpressionContext;
 import com.compilers.edu.ShakespeareParser.VarAssignmentSentenceContext;
 import com.compilers.edu.ShakespeareParser.WordsContext;
+import com.compilers.edu.ShakespeareParser.ZeroExpressionContext;
 import com.compilers.edu.ast.dramatic_structure.Act;
 import com.compilers.edu.ast.dramatic_structure.Line;
 import com.compilers.edu.ast.dramatic_structure.Play;
@@ -167,7 +168,7 @@ public class AstBuilder {
                 Tagged<Expression> value = buildExp(vas.integer());
                 yield new Dialogue.AssignStatement(toSelf, value);
             }
-            default -> { // TODO: make this throw an exception
+            default -> { // TODO: make this throw an exception once all statements are handled
                 IO.println("WARNING: Unexpected statement type "+sentence.getClass().getSimpleName());
                 yield null;
             }
@@ -188,6 +189,7 @@ public class AstBuilder {
                 yield new Expression.UnaryExpression(left, expType);
             }
             case PersonExpressionContext pec -> new Expression.PronounExpression(pec.person() instanceof FirstPersonContext);
+            case ZeroExpressionContext _ -> new Expression.LiteralExpression(0);
             case ConstantExpressionContext cec -> {
                 List<TerminalNode> words = cec.words().WORD();
                 words.addAll(0, cec.words().THE());
