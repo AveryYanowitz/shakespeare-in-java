@@ -122,10 +122,10 @@ public class AstBuilder {
         Player speaker = null;
         Location loc = getCurrentLoc();
 
+        sentenceNum = new RomanNumeral(1);
         switch (lineCtx) {
             case DialogueLineContext dlc -> {
                 speaker = buildPlayer(dlc.words(), loc, true);
-                sentenceNum = new RomanNumeral(1);
 
                 for (SentenceContext sentence : dlc.sentence()) {
                     stmts.add(buildDialogue(sentence, speaker));
@@ -152,6 +152,7 @@ public class AstBuilder {
             }
             default -> throw new InvalidElementException(lineCtx.getText(), LineContext.class);
         };
+        sentenceNum = new RomanNumeral(1);
 
         return _tag(new Line(stmts, speaker), loc);
     }
