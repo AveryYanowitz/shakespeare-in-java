@@ -22,9 +22,14 @@ import com.compilers.edu.util.RomanNumeral;
 
 public class Interpreter {
     private static Stage stage;
+    private static Play play;
+    private static boolean globalBool;
 
-    public static void interpretPlay(Play play) throws IOException {
+    public static void interpretPlay(Play playToInterpret) throws IOException {
         stage = new Stage();
+        play = playToInterpret;
+        globalBool = false;
+
         Map<RomanNumeral, Act> script = play.scriptWithUids();
         for (var entry : script.entrySet()) {
             Location currentLoc = Location.blank().withAct(entry.getKey());
@@ -82,6 +87,24 @@ public class Interpreter {
                 int intVal = partner.getVal();
                 IO.print((char) intVal);
             }
+            case Dialogue.ComparisonStatement cmp -> {
+                int leftVal = interpExp(loc, cmp.left(), speaker);
+                int rightVal = interpExp(loc, cmp.right(), speaker);
+                globalBool = switch(cmp.op()) {
+                    case EQ -> leftVal == rightVal;
+                    case NEQ -> leftVal != rightVal;
+                    case LT -> leftVal < rightVal;
+                    case GT -> leftVal > rightVal;
+                    case LTE -> leftVal <= rightVal;
+                    case GTE -> leftVal >= rightVal;
+                };
+            }
+            case Dialogue.ConditionalStatement cond -> {
+                throw new UnsupportedOperationException();
+            }
+            case Dialogue.GoToStatement gts -> {
+                throw new UnsupportedOperationException();
+            }
             case Dialogue.RememberStatement _ -> {
                 partner.remember();
             }
@@ -93,7 +116,6 @@ public class Interpreter {
                 int value = interpExp(loc, as.value(), speaker);
                 target.setVal(value);
             }
-            default -> throw new UnsupportedOperationException();
         }
     }
 
