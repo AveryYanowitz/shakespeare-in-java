@@ -14,12 +14,16 @@ import com.compilers.edu.ShakespeareParser.ActContext;
 import com.compilers.edu.ShakespeareParser.BinaryOpExpressionContext;
 import com.compilers.edu.ShakespeareParser.CharInputSentenceContext;
 import com.compilers.edu.ShakespeareParser.CharOutputSentenceContext;
+import com.compilers.edu.ShakespeareParser.ComparisonTestSentenceContext;
 import com.compilers.edu.ShakespeareParser.ConstantExpressionContext;
 import com.compilers.edu.ShakespeareParser.DialogueLineContext;
 import com.compilers.edu.ShakespeareParser.EnterLineContext;
+import com.compilers.edu.ShakespeareParser.EqualityTestSentenceContext;
 import com.compilers.edu.ShakespeareParser.ExeuntLineContext;
 import com.compilers.edu.ShakespeareParser.ExitLineContext;
 import com.compilers.edu.ShakespeareParser.FirstPersonContext;
+import com.compilers.edu.ShakespeareParser.IfSentenceContext;
+import com.compilers.edu.ShakespeareParser.IfSoExpressionContext;
 import com.compilers.edu.ShakespeareParser.IntegerContext;
 import com.compilers.edu.ShakespeareParser.IntegerInputSentenceContext;
 import com.compilers.edu.ShakespeareParser.IntegerOutputSentenceContext;
@@ -48,24 +52,20 @@ import com.compilers.edu.exceptions.InvalidElementException;
 import com.compilers.edu.file_reading.FileUtil;
 import com.compilers.edu.util.Location;
 import com.compilers.edu.util.Player;
+import com.compilers.edu.util.RomanNumeral;
 import com.compilers.edu.util.Tagged;
-import com.github.fracpete.romannumerals4j.RomanNumeralFormat;
 
 public class AstBuilder {
-    private static RomanNumeralFormat _formatter;
-    private static String actNum, sceneNum;
-    private static int lineNum, sentenceNum;
+    private static RomanNumeral actNum, sceneNum, lineNum, sentenceNum;
     private static Map<String, Player> cast;
     private static Map<String, Integer> valenceMap;
 
     public static Play buildPlay(ShakespeareParser.PlayContext pc) throws IOException {
-        _formatter = new RomanNumeralFormat();
         valenceMap = new HashMap<>();
         FileUtil.addFromCsv("src/lib/bonus.csv", valenceMap);
         FileUtil.addFromCsv("src/lib/afinn.csv", valenceMap);
 
-        actNum = sceneNum = "";
-        lineNum = sentenceNum = 1;
+        actNum = sceneNum = lineNum = sentenceNum = RomanNumeral.blank();
 
         cast = new HashMap<>();
         for (var playerDecl : pc.dramatis_personae().character_decl()) {
@@ -90,30 +90,30 @@ public class AstBuilder {
     }
 
     private static Tagged<Act> buildAct(ActContext actCtx) throws ParseException {
-        actNum = actCtx.act_decl().ROMAN_NUMERAL().getText();
+        actNum = new RomanNumeral(actCtx.act_decl().ROMAN_NUMERAL().getText());
 
         List<Tagged<Scene>> scenes = new ArrayList<>();
         for (SceneContext sceneCtx : actCtx.scene()) {
             scenes.add(buildScene(sceneCtx));
         }
 
-        Act act = new Act(actNum, scenes);
+        Act act = new Act(scenes);
 
         return _tag(act);
     }
 
     private static Tagged<Scene> buildScene(SceneContext sceneCtx) throws ParseException {
-        sceneNum = sceneCtx.scene_decl().ROMAN_NUMERAL().getText();
+        sceneNum = new RomanNumeral(sceneCtx.scene_decl().ROMAN_NUMERAL().getText());
 
         List<Tagged<Line>> lines = new ArrayList<>();
         
-        lineNum = 1;
+        lineNum = new RomanNumeral(1);
         for (LineContext lineCtx : sceneCtx.line()) {
             lines.add(buildLine(lineCtx));
-            lineNum++;
+            lineNum = lineNum.plusOne();
         }
 
-        Scene scene = new Scene(sceneNum, lines);
+        Scene scene = new Scene(lines);
         return _tag(scene);
     }
 
@@ -125,11 +125,11 @@ public class AstBuilder {
         switch (lineCtx) {
             case DialogueLineContext dlc -> {
                 speaker = buildPlayer(dlc.words(), loc, true);
-                sentenceNum = 1;
+                sentenceNum = new RomanNumeral(1);
 
                 for (SentenceContext sentence : dlc.sentence()) {
                     stmts.add(buildDialogue(sentence, speaker));
-                    sentenceNum++;
+                    sentenceNum = sentenceNum.plusOne();
                 }
             }
             case EnterLineContext elc -> {
@@ -169,7 +169,25 @@ public class AstBuilder {
                 boolean toSelf = vas.person() instanceof FirstPersonContext;
                 Tagged<Expression> value = buildExp(vas.integer());
                 yield new Dialogue.AssignStatement(toSelf, value);
-            } // TODO: testing a git thing
+            }
+            case EqualityTestSentenceContext eqt -> {
+                Tagged<Expression> left = buildExp(eqt.integer(0));
+                Tagged<Expression> right = buildExp(eqt.integer(1));
+                yield new Dialogue.EqualQu(left, right);
+            }
+            case ComparisonTestSentenceContext alt -> {
+                Tagged<Expression> left = buildExp(alt.integer(0));
+                Tagged<Expression> right = buildExp(alt.integer(1));
+
+                String adjective = alt.WORD().getText();
+                boolean lessThan = valenceOf(adjective) < 0;
+                yield new Dialogue.ComparisonQu(left, right, lessThan);
+            }
+            case IfSentenceContext ifs -> {
+                boolean executeIfTrue = ifs.iff() instanceof IfSoExpressionContext;
+                Tagged<Dialogue> thenDo = buildDialogue(ifs.sentence(), speaker);
+                yield new Dialogue.ConditionalStatement(executeIfTrue, thenDo);
+            }
             default -> { // TODO: make this throw an exception once all statements are handled
                 IO.println("WARNING: Unexpected statement type "+sentence.getClass().getSimpleName());
                 yield null;
@@ -246,9 +264,7 @@ public class AstBuilder {
     }
 
     private static Location getCurrentLoc() {
-        String lineStr = _formatter.format(lineNum);
-        String sentenceStr = _formatter.format(sentenceNum);
-        return new Location(actNum, sceneNum, lineStr, sentenceStr);
+        return new Location(actNum, sceneNum, lineNum, sentenceNum);
     }
 
 }

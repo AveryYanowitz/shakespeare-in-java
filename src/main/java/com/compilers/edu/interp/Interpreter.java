@@ -84,6 +84,7 @@ public class Interpreter {
                 int value = interpExp(as.value(), speaker);
                 target.setVal(value);
             }
+            default -> throw new UnsupportedOperationException();
         }
     }
 

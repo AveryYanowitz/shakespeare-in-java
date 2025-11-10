@@ -4,4 +4,4 @@ import java.util.List;
 
 import com.compilers.edu.util.Tagged;
 
-public record Act(String numeral, List<Tagged<Scene>> scenes) {}
+public record Act(List<Tagged<Scene>> scenes) {}

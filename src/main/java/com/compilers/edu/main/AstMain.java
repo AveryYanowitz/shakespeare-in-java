@@ -11,6 +11,7 @@ import com.compilers.edu.ast.dramatic_structure.Play;
 import com.compilers.edu.ast.dramatic_structure.Scene;
 import com.compilers.edu.build_ast.AstBuilder;
 import com.compilers.edu.file_reading.FileUtil;
+import com.compilers.edu.util.Tagged;
 
 public class AstMain {
     public static void main(String[] args) throws RecognitionException, IOException {
@@ -21,15 +22,15 @@ public class AstMain {
         IO.println(play.cast());
         IO.println();
         for (var act : play.script()) {
-            printAct(act.item());
+            printAct(act);
         }
     }
 
-    private static void printAct(Act act) {
-        IO.println("Act "+act.numeral()+":");
+    private static void printAct(Tagged<Act> act) {
+        IO.println("Act "+act.loc().act()+":");
 
-        for (var tag : act.scenes()) {
-            Scene s = tag.item();
+        for (var sceneTag : act.item().scenes()) {
+            Scene s = sceneTag.item();
             for (var ltag : s.lines()) {
                 IO.println(ltag.item());
             }

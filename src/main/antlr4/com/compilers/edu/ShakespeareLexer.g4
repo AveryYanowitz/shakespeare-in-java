@@ -47,13 +47,13 @@ CUBE   : C U B E;
 ROOT   : S Q U A R E    WS    R O O T;
 
 // Comparison
-IFSO  : 'If so'  ;
-IFNOT : 'If not' ;
-AS    : 'as'     ;
-THAN  : 'than'   ;
-NOT   : 'not'    ;
-AND   : 'and'    ;
-MORE_ : 'more'   ;
+IFSO  : I F    WS    S O   ;
+IFNOT : I F    WS    N O T ;
+AS    : A S                ;
+THAN  : T H A N            ;
+NOT   : N O T              ;
+AND   : A N D              ;
+MORE_ : M O R E            ;
 
 // Grammatical particles
 COPULA : (A M) | (A R E) | (A R T) | (I S) | (W A S) | (W E R E) ;

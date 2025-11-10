@@ -14,7 +14,8 @@ public enum BinOp {
     DIVIDE,
     MOD,
     PLUS,
-    MINUS;
+    MINUS
+    ;
 
     public static BinOp convertBinary(Binary_opContext arithm, Location loc) {
         return switch(arithm) {
