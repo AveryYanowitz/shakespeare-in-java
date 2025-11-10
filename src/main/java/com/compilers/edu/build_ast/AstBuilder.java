@@ -197,15 +197,9 @@ public class AstBuilder {
                     yield new Expression.PlayerExpression(cast.get(lastWord));
                 }
 
-                Integer valenceObj = valenceMap.get(lastWord);
-                int valenceInt;
-                if (valenceObj == null) {
-                    warn(lastWord);
-                    valenceInt = 1;
-                } else {
-                    valenceInt = valenceObj;
-                }
-                yield new Expression.LiteralExpression(evalLiteral(words, valenceInt));
+                int valence = valenceOf(lastWord);
+                int val = evalLiteral(words, valence);
+                yield new Expression.LiteralExpression(val);
             }
             default -> null;
         });
@@ -220,9 +214,17 @@ public class AstBuilder {
         return player;
     }
 
-    private static int warn(String word) {
-        System.out.println("WARNING: '"+word+"' not found; treating as positive");
-        return 1;
+    private static int valenceOf(String word) {
+        Integer valenceObj = valenceMap.get(word);
+        int valenceInt;
+        if (valenceObj == null) {
+            System.out.println("WARNING: '"+word+"' not found; treating as positive");
+            valenceInt = 1;
+        } else {
+            valenceInt = valenceObj;
+        }
+
+        return valenceInt;
     }
 
     private static int evalLiteral(List<TerminalNode> allWords, int valence) {

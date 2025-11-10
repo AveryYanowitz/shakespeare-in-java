@@ -149,7 +149,7 @@ public class FileUtil {
                     continue;  // we only want single words
                 }
                 int valence = Integer.parseInt(csvRecord.get(1));
-                if (valence < -1) { // I only care about positive/negative,
+                if (valence < 0) { // I only care about positive/negative,
                     valence = -1;  // not the degree
                 } else {
                     valence = 1;
