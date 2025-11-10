@@ -169,7 +169,7 @@ public class AstBuilder {
                 boolean toSelf = vas.person() instanceof FirstPersonContext;
                 Tagged<Expression> value = buildExp(vas.integer());
                 yield new Dialogue.AssignStatement(toSelf, value);
-            }
+            } // TODO: testing a git thing
             default -> { // TODO: make this throw an exception once all statements are handled
                 IO.println("WARNING: Unexpected statement type "+sentence.getClass().getSimpleName());
                 yield null;
