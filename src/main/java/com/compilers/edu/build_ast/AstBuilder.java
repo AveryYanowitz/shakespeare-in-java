@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 import org.antlr.v4.runtime.tree.TerminalNode;
@@ -62,9 +63,11 @@ public class AstBuilder {
     private static RomanNumeral actNum, sceneNum, lineNum, statementNum;
     private static Map<String, Player> cast;
     private static Map<String, Integer> valenceMap;
+    private static Set<String> determiners;
 
     public static Play buildPlay(ShakespeareParser.PlayContext pc) throws IOException {
         valenceMap = new HashMap<>();
+        determiners = Set.of("the", "an", "a", "your", "thy", "my", "his", "her", "their", "that", "those", "this", "these");
         FileUtil.addFromCsv("src/lib/bonus.csv", valenceMap);
         FileUtil.addFromCsv("src/lib/afinn.csv", valenceMap);
 
@@ -284,7 +287,13 @@ public class AstBuilder {
     }
 
     private static int evalLiteral(List<TerminalNode> allWords, int valence) {
-        int numAdjectives = allWords.size() - 2; // exclude middle word & determiner
+        int numAdjectives = allWords.size() - 1; // exclude final word (since that determined valence)
+        for (TerminalNode terminalNode : allWords) {
+            String txt = terminalNode.getText().toLowerCase();
+            if (determiners.contains(txt)) {
+                numAdjectives--; // determiners aren't adjectives, and thus shouldn't be counted
+            }
+        }
         return (int) (valence * Math.pow(2, numAdjectives));
     }
 

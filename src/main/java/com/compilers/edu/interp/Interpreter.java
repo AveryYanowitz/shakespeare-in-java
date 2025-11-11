@@ -91,7 +91,7 @@ public class Interpreter {
             }
             case Dialogue.IntOutStatement _ -> {
                 int val = partner.getVal();
-                IO.print(val);
+                IO.println(val);
                 yield null;
             }
             case Dialogue.CharInStatement _ -> {
