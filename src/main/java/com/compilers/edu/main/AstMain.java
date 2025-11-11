@@ -1,16 +1,18 @@
 package com.compilers.edu.main;
 
 import java.io.IOException;
+import java.util.Map;
 
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.RecognitionException;
 
 import com.compilers.edu.ShakespeareParser;
 import com.compilers.edu.ast.dramatic_structure.Act;
+import com.compilers.edu.ast.dramatic_structure.Line;
 import com.compilers.edu.ast.dramatic_structure.Play;
-import com.compilers.edu.ast.dramatic_structure.Scene;
 import com.compilers.edu.build_ast.AstBuilder;
 import com.compilers.edu.file_reading.FileUtil;
+import com.compilers.edu.util.RomanNumeral;
 
 public class AstMain {
     public static void main(String[] args) throws RecognitionException, IOException {
@@ -20,19 +22,25 @@ public class AstMain {
 
         IO.println(play.cast());
         IO.println();
-        for (var act : play.script()) {
-            printAct(act.item());
+        for (var act : play.script().entrySet()) {
+            printAct(act.getKey(), act.getValue());
+            IO.println("");
         }
     }
 
-    private static void printAct(Act act) {
-        IO.println("Act "+act.numeral()+":");
+    private static void printAct(RomanNumeral num, Act act) {
+        IO.println("Act "+num+":");
 
-        for (var tag : act.scenes()) {
-            Scene s = tag.item();
-            for (var ltag : s.lines()) {
-                IO.println(ltag.item());
+        for (var entry : act.scenes().entrySet()) {
+            IO.println("Scene "+entry.getKey());
+            Map<RomanNumeral, Line> lines = entry.getValue().lines();
+            for (var lineEntry : lines.entrySet()) {
+                IO.print("Line ");
+                IO.print(lineEntry.getKey());
+                IO.print(": ");
+                IO.println(lineEntry.getValue());
             }
+            IO.println("");
         }
 
     }

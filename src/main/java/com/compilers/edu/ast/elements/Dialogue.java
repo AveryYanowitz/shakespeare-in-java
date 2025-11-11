@@ -1,6 +1,6 @@
 package com.compilers.edu.ast.elements;
 
-import com.compilers.edu.util.Tagged;
+import com.compilers.edu.util.Location;
 
 /** A command given by an actor. */
 public sealed interface Dialogue extends Statement {
@@ -12,56 +12,17 @@ public sealed interface Dialogue extends Statement {
     record CharInStatement() implements Dialogue {}
     
     record CharOutStatement() implements Dialogue {}
-    /* TODO: figure out how to implement questions (and GOTOs)
-        record EqQuestion(Tagged<Expression> left, Tagged<Expression> right, Tagged<Sentence> ifTrue) implements Sentence {
-            @Override
-            public void execute() {
-                int leftVal = left.item().evaluate();
-                int rightVal = right.item().evaluate();
-                if (leftVal == rightVal) {
-                    ifTrue.item().execute();
-                }
-            }
-        }
         
-        record GreaterQuestion(Tagged<Expression> left, Tagged<Expression> right, Tagged<Sentence> ifTrue) implements Sentence {
-            @Override
-            public void execute() {
-                int leftVal = left.item().evaluate();
-                int rightVal = right.item().evaluate();
-                if (leftVal > rightVal) {
-                    ifTrue.item().execute();
-                }
-            }
-        }
-        
-        record NotEqQuestion(Tagged<Expression> left, Tagged<Expression> right, Tagged<Sentence> ifTrue) implements Sentence {
-            @Override
-            public void execute() {
-                int leftVal = left.item().evaluate();
-                int rightVal = right.item().evaluate();
-                if (leftVal != rightVal) {
-                    ifTrue.item().execute();
-                }
-            }
-        }
-        
-        record LessThanQuestion(Tagged<Expression> left, Tagged<Expression> right, Tagged<Sentence> ifTrue) implements Sentence {
-            @Override
-            public void execute() {
-                int leftVal = left.item().evaluate();
-                int rightVal = right.item().evaluate();
-                if (leftVal < rightVal) {
-                    ifTrue.item().execute();
-                }
-            }
-        }
-    */
+    record ComparisonStatement(Expression left, BoolOp op, Expression right) implements Dialogue {}
 
+    record ConditionalStatement(boolean executeIfTrue, Dialogue thenDo) implements Dialogue {}
+
+    record GoToStatement(Location loc) implements Dialogue {}
+    
     record RememberStatement() implements Dialogue {}
 
     record RecallStatement() implements Dialogue {}
 
-    record AssignStatement(boolean toSelf, Tagged<Expression> value) implements Dialogue {}
+    record AssignStatement(boolean toSelf, Expression value) implements Dialogue {}
 
 }

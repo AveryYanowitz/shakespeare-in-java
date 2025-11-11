@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 
 import org.antlr.v4.runtime.tree.TerminalNode;
 
@@ -14,12 +16,18 @@ import com.compilers.edu.ShakespeareParser.ActContext;
 import com.compilers.edu.ShakespeareParser.BinaryOpExpressionContext;
 import com.compilers.edu.ShakespeareParser.CharInputSentenceContext;
 import com.compilers.edu.ShakespeareParser.CharOutputSentenceContext;
+import com.compilers.edu.ShakespeareParser.ComparisonTestSentenceContext;
 import com.compilers.edu.ShakespeareParser.ConstantExpressionContext;
 import com.compilers.edu.ShakespeareParser.DialogueLineContext;
 import com.compilers.edu.ShakespeareParser.EnterLineContext;
+import com.compilers.edu.ShakespeareParser.EqualityTestSentenceContext;
 import com.compilers.edu.ShakespeareParser.ExeuntLineContext;
 import com.compilers.edu.ShakespeareParser.ExitLineContext;
 import com.compilers.edu.ShakespeareParser.FirstPersonContext;
+import com.compilers.edu.ShakespeareParser.GotoActSentenceContext;
+import com.compilers.edu.ShakespeareParser.GotoSceneSentenceContext;
+import com.compilers.edu.ShakespeareParser.IfSentenceContext;
+import com.compilers.edu.ShakespeareParser.IfSoExpressionContext;
 import com.compilers.edu.ShakespeareParser.IntegerContext;
 import com.compilers.edu.ShakespeareParser.IntegerInputSentenceContext;
 import com.compilers.edu.ShakespeareParser.IntegerOutputSentenceContext;
@@ -38,6 +46,7 @@ import com.compilers.edu.ast.dramatic_structure.Line;
 import com.compilers.edu.ast.dramatic_structure.Play;
 import com.compilers.edu.ast.dramatic_structure.Scene;
 import com.compilers.edu.ast.elements.BinOp;
+import com.compilers.edu.ast.elements.BoolOp;
 import com.compilers.edu.ast.elements.Dialogue;
 import com.compilers.edu.ast.elements.Expression;
 import com.compilers.edu.ast.elements.StageDirection;
@@ -48,24 +57,21 @@ import com.compilers.edu.exceptions.InvalidElementException;
 import com.compilers.edu.file_reading.FileUtil;
 import com.compilers.edu.util.Location;
 import com.compilers.edu.util.Player;
-import com.compilers.edu.util.Tagged;
-import com.github.fracpete.romannumerals4j.RomanNumeralFormat;
+import com.compilers.edu.util.RomanNumeral;
 
 public class AstBuilder {
-    private static RomanNumeralFormat _formatter;
-    private static String actNum, sceneNum;
-    private static int lineNum, sentenceNum;
+    private static RomanNumeral actNum, sceneNum, lineNum, statementNum;
     private static Map<String, Player> cast;
     private static Map<String, Integer> valenceMap;
+    private static Set<String> determiners;
 
     public static Play buildPlay(ShakespeareParser.PlayContext pc) throws IOException {
-        _formatter = new RomanNumeralFormat();
         valenceMap = new HashMap<>();
+        determiners = Set.of("the", "an", "a", "your", "thy", "my", "his", "her", "their", "that", "those", "this", "these");
         FileUtil.addFromCsv("src/lib/bonus.csv", valenceMap);
         FileUtil.addFromCsv("src/lib/afinn.csv", valenceMap);
 
-        actNum = sceneNum = "";
-        lineNum = sentenceNum = 1;
+        actNum = sceneNum = lineNum = statementNum = RomanNumeral.blank();
 
         cast = new HashMap<>();
         for (var playerDecl : pc.dramatis_personae().character_decl()) {
@@ -77,10 +83,13 @@ public class AstBuilder {
             }
         }
 
-        List<Tagged<Act>> acts = new ArrayList<>();
+        Map<RomanNumeral, Act> acts = new HashMap<>();
+
         for (ActContext actCtx : pc.act()) {
             try {
-                acts.add(buildAct(actCtx));
+                Act act = buildAct(actCtx);
+                acts.put(actNum, act);
+                // actNum = actNum.plusOne();
             } catch (ParseException e) {
                 throw new AstException(e.getMessage());
             }
@@ -89,47 +98,47 @@ public class AstBuilder {
         return new Play(cast, acts);
     }
 
-    private static Tagged<Act> buildAct(ActContext actCtx) throws ParseException {
-        actNum = actCtx.act_decl().ROMAN_NUMERAL().getText();
+    private static Act buildAct(ActContext actCtx) throws ParseException {
+         // TODO: Add errors for repeated or out-of-order act & scene numerals
+        actNum = new RomanNumeral(actCtx.act_decl().ROMAN_NUMERAL().getText());
 
-        List<Tagged<Scene>> scenes = new ArrayList<>();
+        Map<RomanNumeral, Scene> scenes = new HashMap<>();
         for (SceneContext sceneCtx : actCtx.scene()) {
-            scenes.add(buildScene(sceneCtx));
+            Scene scene = buildScene(sceneCtx);
+            scenes.put(sceneNum,scene );
         }
 
-        Act act = new Act(actNum, scenes);
-
-        return _tag(act);
+        return new Act(scenes);
     }
 
-    private static Tagged<Scene> buildScene(SceneContext sceneCtx) throws ParseException {
-        sceneNum = sceneCtx.scene_decl().ROMAN_NUMERAL().getText();
+    private static Scene buildScene(SceneContext sceneCtx) throws ParseException {
+        sceneNum = new RomanNumeral(sceneCtx.scene_decl().ROMAN_NUMERAL().getText());
 
-        List<Tagged<Line>> lines = new ArrayList<>();
+        TreeMap<RomanNumeral, Line> lines = new TreeMap<>();
         
-        lineNum = 1;
+        lineNum = new RomanNumeral(1);
         for (LineContext lineCtx : sceneCtx.line()) {
-            lines.add(buildLine(lineCtx));
-            lineNum++;
+            lines.put(lineNum, buildLine(lineCtx));
+            lineNum = lineNum.plusOne();
         }
+        lineNum = RomanNumeral.blank();
 
-        Scene scene = new Scene(sceneNum, lines);
-        return _tag(scene);
+        return new Scene(lines);
     }
 
-    private static Tagged<Line> buildLine(LineContext lineCtx) {
-        List<Tagged<? extends Statement>> stmts = new ArrayList<>();
+    private static Line buildLine(LineContext lineCtx) {
+        TreeMap<RomanNumeral, Statement> stmts = new TreeMap<>();
         Player speaker = null;
         Location loc = getCurrentLoc();
 
+        statementNum = new RomanNumeral(1);
         switch (lineCtx) {
             case DialogueLineContext dlc -> {
                 speaker = buildPlayer(dlc.words(), loc, true);
-                sentenceNum = 1;
 
                 for (SentenceContext sentence : dlc.sentence()) {
-                    stmts.add(buildDialogue(sentence, speaker));
-                    sentenceNum++;
+                    stmts.put(statementNum, buildDialogue(sentence, speaker));
+                    statementNum = statementNum.plusOne();
                 }
             }
             case EnterLineContext elc -> {
@@ -139,26 +148,26 @@ public class AstBuilder {
                     entering.add(plyr);
                 }
                 // speaker stays null
-                stmts.add(_tag(new StageDirection.Enter(entering)));
+                stmts.put(statementNum, new StageDirection.Enter(entering));
             }
             case ExitLineContext elc -> {
                 Player exiting = buildPlayer(elc.words(), loc, true);
                 // speaker stays null
-                stmts.add(_tag(new StageDirection.Exit(exiting)));
+                stmts.put(statementNum, new StageDirection.Exit(exiting));
             }
             case ExeuntLineContext _ -> {
                 // speaker stays null
-                stmts.add(_tag(new StageDirection.Exeunt()));
+                stmts.put(statementNum, new StageDirection.Exeunt());
             }
             default -> throw new InvalidElementException(lineCtx.getText(), LineContext.class);
         };
 
-        return _tag(new Line(stmts, speaker), loc);
+        statementNum = RomanNumeral.blank();
+        return new Line(stmts, speaker);
     }
 
-    private static Tagged<Dialogue> buildDialogue(SentenceContext sentence, Player speaker) {
-        Location loc = getCurrentLoc();
-        return _tag(switch(sentence) {
+    private static Dialogue buildDialogue(SentenceContext sentence, Player speaker) {
+        return switch(sentence) {
             case IntegerInputSentenceContext _ -> new Dialogue.IntInStatement();
             case CharInputSentenceContext _ -> new Dialogue.CharInStatement();
             case IntegerOutputSentenceContext _ -> new Dialogue.IntOutStatement();
@@ -167,27 +176,73 @@ public class AstBuilder {
             case PopSentenceContext _ -> new Dialogue.RecallStatement();
             case VarAssignmentSentenceContext vas -> {
                 boolean toSelf = vas.person() instanceof FirstPersonContext;
-                Tagged<Expression> value = buildExp(vas.integer());
+                Expression value = buildExp(vas.integer(), getCurrentLoc());
                 yield new Dialogue.AssignStatement(toSelf, value);
             }
-            default -> { // TODO: make this throw an exception once all statements are handled
-                IO.println("WARNING: Unexpected statement type "+sentence.getClass().getSimpleName());
-                yield null;
+            case EqualityTestSentenceContext eqt -> {
+                Expression left = buildExp(eqt.integer(0), getCurrentLoc());
+                Expression right = buildExp(eqt.integer(1), getCurrentLoc());
+
+                BoolOp op = BoolOp.EQ;
+                if (eqt.NOT() != null) {
+                    op = BoolOp.NEQ;
+                }
+                yield new Dialogue.ComparisonStatement(left, op, right);
             }
-        }, loc);
+            case ComparisonTestSentenceContext alt -> {
+                Expression left = buildExp(alt.integer(0), getCurrentLoc());
+                Expression right = buildExp(alt.integer(1), getCurrentLoc());
+
+                String adjective = alt.WORD().getText();
+                boolean lessThan = valenceOf(adjective) < 0;
+                boolean isNegated = (alt.NOT() != null);
+
+                BoolOp op = BoolOp.getOp(lessThan, isNegated);
+                yield new Dialogue.ComparisonStatement(left, op, right);
+            }
+            case IfSentenceContext ifs -> {
+                boolean executeIfTrue = ifs.iff() instanceof IfSoExpressionContext;
+                Dialogue thenDo = buildDialogue(ifs.sentence(), speaker);
+                yield new Dialogue.ConditionalStatement(executeIfTrue, thenDo);
+            }
+            case GotoActSentenceContext gta -> {
+                String numString = gta.ROMAN_NUMERAL().getText();
+                try {
+                    RomanNumeral actNum = new RomanNumeral(numString);
+                    Location loc = new Location(actNum, RomanNumeral.ONE, RomanNumeral.ONE, RomanNumeral.ONE);
+                    yield new Dialogue.GoToStatement(loc);
+                } catch (ParseException e) {
+                    throw new InvalidElementException(numString, RomanNumeral.class);
+                }
+            }
+            case GotoSceneSentenceContext gts -> {
+                String numString = gts.ROMAN_NUMERAL().getText();
+                try {
+                    RomanNumeral sceneNum = new RomanNumeral(numString);
+                    Location loc = new Location(actNum, sceneNum, RomanNumeral.ONE, RomanNumeral.ONE);
+                    yield new Dialogue.GoToStatement(loc);
+                } catch (ParseException e) {
+                    throw new InvalidElementException(numString, RomanNumeral.class);
+                }
+            }
+            default -> {
+                String sentenceType = sentence.getClass().getSimpleName();
+                throw new InvalidElementException(sentenceType, Dialogue.class);
+            }
+        };
     }
 
-    private static Tagged<Expression> buildExp(IntegerContext integer) {
-        return _tag(switch (integer) {
+    private static Expression buildExp(IntegerContext integer, Location loc) {
+        return switch (integer) {
             case BinaryOpExpressionContext aec -> {
-                BinOp op = BinOp.convertBinary(aec.binary_op(), getCurrentLoc());
-                Tagged<Expression> left = buildExp(aec.integer(0));
-                Tagged<Expression> right = buildExp(aec.integer(1));
+                BinOp op = BinOp.convertBinary(aec.binary_op(), loc);
+                Expression left = buildExp(aec.integer(0), loc);
+                Expression right = buildExp(aec.integer(1), loc);
                 yield new Expression.BinaryExpression(left, op, right);
             }
             case UnaryOpExpressionContext aec -> {
-                Tagged<Expression> left = buildExp(aec.integer());
-                UnaryOp expType = UnaryOp.convertUnary(aec.unary_op(), getCurrentLoc());
+                Expression left = buildExp(aec.integer(), loc);
+                UnaryOp expType = UnaryOp.convertUnary(aec.unary_op(), loc);
                 yield new Expression.UnaryExpression(left, expType);
             }
             case PersonExpressionContext pec -> new Expression.PronounExpression(pec.person() instanceof FirstPersonContext);
@@ -206,7 +261,7 @@ public class AstBuilder {
                 yield new Expression.LiteralExpression(val);
             }
             default -> null;
-        });
+        };
     }
 
     private static Player buildPlayer(WordsContext ctx, Location loc, boolean onstage) {
@@ -222,7 +277,7 @@ public class AstBuilder {
         Integer valenceObj = valenceMap.get(word);
         int valenceInt;
         if (valenceObj == null) {
-            System.out.println("WARNING: '"+word+"' not found; treating as positive");
+            IO.println("WARNING: '"+word+"' not found; treating as positive");
             valenceInt = 1;
         } else {
             valenceInt = valenceObj;
@@ -232,23 +287,18 @@ public class AstBuilder {
     }
 
     private static int evalLiteral(List<TerminalNode> allWords, int valence) {
-        int numAdjectives = allWords.size() - 2; // exclude middle word & determiner
+        int numAdjectives = allWords.size() - 1; // exclude final word (since that determined valence)
+        for (TerminalNode terminalNode : allWords) {
+            String txt = terminalNode.getText().toLowerCase();
+            if (determiners.contains(txt)) {
+                numAdjectives--; // determiners aren't adjectives, and thus shouldn't be counted
+            }
+        }
         return (int) (valence * Math.pow(2, numAdjectives));
     }
 
-    // ---- Helper funcs ----
-    private static <T> Tagged<T> _tag(T item) {
-        return new Tagged<T>(item, getCurrentLoc());
-    }
-
-    private static <T> Tagged<T> _tag(T item, Location loc) {
-        return new Tagged<T>(item, loc);
-    }
-
     private static Location getCurrentLoc() {
-        String lineStr = _formatter.format(lineNum);
-        String sentenceStr = _formatter.format(sentenceNum);
-        return new Location(actNum, sceneNum, lineStr, sentenceStr);
+        return new Location(actNum, sceneNum, lineNum, statementNum);
     }
 
 }

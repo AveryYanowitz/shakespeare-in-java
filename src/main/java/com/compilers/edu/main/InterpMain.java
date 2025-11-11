@@ -15,6 +15,8 @@ public class InterpMain {
         CommonTokenStream tokStream = FileUtil.tokensFromInput();
         ShakespeareParser parser = new ShakespeareParser(tokStream);
         Play play = AstBuilder.buildPlay(parser.play());
-        Interpreter.interpretPlay(play);
+
+        Interpreter interp = new Interpreter(play);
+        interp.interpret();
     }
 }

@@ -1,7 +1,7 @@
 package com.compilers.edu.ast.dramatic_structure;
 
-import java.util.List;
+import java.util.SortedMap;
 
-import com.compilers.edu.util.Tagged;
+import com.compilers.edu.util.RomanNumeral;
 
-public record Scene(String numeral, List<Tagged<Line>> lines) {}
+public record Scene(SortedMap<RomanNumeral, Line> lines) {}

@@ -1,9 +1,9 @@
 package com.compilers.edu.ast.dramatic_structure;
 
-import java.util.List;
+import java.util.SortedMap;
 
 import com.compilers.edu.ast.elements.Statement;
 import com.compilers.edu.util.Player;
-import com.compilers.edu.util.Tagged;
+import com.compilers.edu.util.RomanNumeral;
 
-public record Line(List<Tagged<? extends Statement>> stmts, Player speaker) { }
+public record Line(SortedMap<RomanNumeral, Statement> stmts, Player speaker) { }
