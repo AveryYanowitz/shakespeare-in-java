@@ -21,15 +21,17 @@ import com.compilers.edu.util.Player;
 import com.compilers.edu.util.RomanNumeral;
 
 public class Interpreter {
-    private static Stage stage;
-    private static Play play;
-    private static boolean globalBool;
+    private final Stage stage;
+    private final Play play;
+    private boolean globalBool;
 
-    public static void interpretPlay(Play playToInterpret) throws IOException {
+    public Interpreter(Play play) {
+        this.play = play;
         stage = new Stage();
-        play = playToInterpret;
         globalBool = false;
+    }
 
+    public void interpret() throws IOException {
         Map<RomanNumeral, Act> script = play.scriptWithUids();
         for (var entry : script.entrySet()) {
             Location currentLoc = Location.blank().withAct(entry.getKey());
@@ -37,55 +39,74 @@ public class Interpreter {
         }
     }
 
-    private static void interpretAct(Location loc, Act act) {
+    private void interpretAct(Location loc, Act act) {
         for (var entry : act.scenes().entrySet()) {
             Location sceneLoc = loc.withScene(entry.getKey());
             interpretScene(sceneLoc, entry.getValue());
         }        
     }
 
-    private static void interpretScene(Location loc, Scene tag) {
+    private void interpretScene(Location loc, Scene tag) {
         Scene scene = tag;
+        Location nextLoc = play.nextLine(loc);
         for (var lineEntry : scene.lines().entrySet()) {
             Location lineLoc = loc.withLine(lineEntry.getKey());
             Line line = lineEntry.getValue();
-            for (var stmtEntry : line.stmts().entrySet()) {
-                Location entryLoc = lineLoc.withStatement(stmtEntry.getKey());
-                Statement stmt = stmtEntry.getValue();
-
-                switch (stmt) {
-                    case null -> { // TODO: remove this once I figure out go-tos
-                        IO.println(stmt);
-                    }
-                    case Dialogue dialogue -> {
-                        interpretDialogue(dialogue, entryLoc, line.speaker());
-                    }
-                    case StageDirection direction -> {
-                        interpretDirection(direction, entryLoc);
-                    }
-                }
-            }
+            interpretLine(lineLoc, line);
         }
     }
 
-    private static void interpretDialogue(Dialogue dialogue, Location loc, Player speaker) {
+    private Location interpretLine(Location loc, Line line) {
+        for (var stmtEntry : line.stmts().entrySet()) {
+            Location entryLoc = loc.withStatement(stmtEntry.getKey());
+            Statement stmt = stmtEntry.getValue();            
+            switch (stmt) {
+                case Dialogue dialogue -> {
+                    Location goTo = interpretDialogue(dialogue, entryLoc, line.speaker());
+                    if (goTo != null) {
+                        return goTo;
+                    }
+                }
+                case StageDirection direction -> {
+                    interpretDirection(direction, entryLoc);
+                }
+            };
+        }
+        return play.nextLine(loc);
+    }
+
+    private Location interpretDialogue(Dialogue dialogue, Location loc, Player speaker) {
         Player partner = stage.getOther(speaker, loc);
-        switch (dialogue) {
+        return switch (dialogue) {
+            case Dialogue.ConditionalStatement cond -> {
+                if (globalBool == cond.executeIfTrue()) {
+                    yield interpretDialogue(cond.thenDo(), loc, speaker);
+                }
+                yield null;
+            }
+            case Dialogue.GoToStatement gts -> {
+                yield gts.loc();
+            }
+            // ---- All other cases yield null ----
             case Dialogue.IntInStatement _ -> {
                 int newVal = Integer.parseInt(IO.readln("Enter integer: "));
                 partner.setVal(newVal);
+                yield null;
             }
             case Dialogue.IntOutStatement _ -> {
                 int val = partner.getVal();
                 IO.print(val);
+                yield null;
             }
             case Dialogue.CharInStatement _ -> {
                 String s = IO.readln("Enter character: ");
                 partner.setVal(s.charAt(0));
+                yield null;
             }
             case Dialogue.CharOutStatement _ -> {
                 int intVal = partner.getVal();
                 IO.print((char) intVal);
+                yield null;
             }
             case Dialogue.ComparisonStatement cmp -> {
                 int leftVal = interpExp(loc, cmp.left(), speaker);
@@ -98,30 +119,26 @@ public class Interpreter {
                     case LTE -> leftVal <= rightVal;
                     case GTE -> leftVal >= rightVal;
                 };
-            }
-            case Dialogue.ConditionalStatement cond -> {
-                if (globalBool == cond.executeIfTrue()) {
-                    interpretDialogue(cond.thenDo(), loc, speaker);
-                }
-            }
-            case Dialogue.GoToStatement gts -> {
-                throw new UnsupportedOperationException();
+                yield null;
             }
             case Dialogue.RememberStatement _ -> {
                 partner.remember();
+                yield null;
             }
             case Dialogue.RecallStatement _ -> {
                 partner.recall();
+                yield null;
             }
             case Dialogue.AssignStatement as -> {
                 Player target = as.toSelf() ? speaker : partner;
                 int value = interpExp(loc, as.value(), speaker);
                 target.setVal(value);
+                yield null;
             }
-        }
+        };
     }
 
-    private static int interpExp(Location loc, Expression value, Player speaker) {
+    private int interpExp(Location loc, Expression value, Player speaker) {
         return switch (value) {
             case LiteralExpression lit -> lit.value();
             case UnaryExpression une -> {
@@ -155,7 +172,7 @@ public class Interpreter {
         };
     }
 
-    private static void interpretDirection(StageDirection direction, Location loc) {
+    private void interpretDirection(StageDirection direction, Location loc) {
         switch (direction) {
             case StageDirection.Enter enter -> {
                 for (Player player : enter.entering()) {
