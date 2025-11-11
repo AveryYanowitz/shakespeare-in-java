@@ -1,9 +1,7 @@
 package com.compilers.edu.interp;
 
 import java.io.IOException;
-import java.util.Map;
 
-import com.compilers.edu.ast.dramatic_structure.Act;
 import com.compilers.edu.ast.dramatic_structure.Line;
 import com.compilers.edu.ast.dramatic_structure.Play;
 import com.compilers.edu.ast.dramatic_structure.Scene;
@@ -24,63 +22,61 @@ public class Interpreter {
     private final Stage stage;
     private final Play play;
     private boolean globalBool;
+    private Location location;
 
     public Interpreter(Play play) {
         this.play = play;
         stage = new Stage();
         globalBool = false;
+        location = new Location(RomanNumeral.ONE);
     }
 
     public void interpret() throws IOException {
-        Map<RomanNumeral, Act> script = play.scriptWithUids();
-        for (var entry : script.entrySet()) {
-            Location currentLoc = Location.blank().withAct(entry.getKey());
-            interpretAct(currentLoc, entry.getValue());
-        }
+        Scene scene = null;
+        do {
+            scene = play.sceneAt(location);
+            location = interpretScene(scene);
+        } while (location != null);
     }
 
-    private void interpretAct(Location loc, Act act) {
-        for (var entry : act.scenes().entrySet()) {
-            Location sceneLoc = loc.withScene(entry.getKey());
-            interpretScene(sceneLoc, entry.getValue());
-        }        
-    }
-
-    private void interpretScene(Location loc, Scene tag) {
-        Scene scene = tag;
-        Location nextLoc = play.nextLine(loc);
+    private Location interpretScene(Scene scene) {
         for (var lineEntry : scene.lines().entrySet()) {
-            Location lineLoc = loc.withLine(lineEntry.getKey());
+            location = location.withLine(lineEntry.getKey());
             Line line = lineEntry.getValue();
-            interpretLine(lineLoc, line);
+            Location nextLoc = interpretLine(line);
+            if (nextLoc != null) {
+                return nextLoc;
+            }
         }
+        return play.nextScene(location);
     }
 
-    private Location interpretLine(Location loc, Line line) {
+    private Location interpretLine(Line line) {
         for (var stmtEntry : line.stmts().entrySet()) {
-            Location entryLoc = loc.withStatement(stmtEntry.getKey());
-            Statement stmt = stmtEntry.getValue();            
+            location = location.withStatement(stmtEntry.getKey());
+            Statement stmt = stmtEntry.getValue();
+
             switch (stmt) {
                 case Dialogue dialogue -> {
-                    Location goTo = interpretDialogue(dialogue, entryLoc, line.speaker());
+                    Location goTo = interpretDialogue(dialogue, line.speaker());
                     if (goTo != null) {
                         return goTo;
                     }
                 }
                 case StageDirection direction -> {
-                    interpretDirection(direction, entryLoc);
+                    interpretDirection(direction);
                 }
             };
         }
-        return play.nextLine(loc);
+        return null;
     }
 
-    private Location interpretDialogue(Dialogue dialogue, Location loc, Player speaker) {
-        Player partner = stage.getOther(speaker, loc);
+    private Location interpretDialogue(Dialogue dialogue, Player speaker) {
+        Player partner = stage.getOther(speaker, location);
         return switch (dialogue) {
             case Dialogue.ConditionalStatement cond -> {
                 if (globalBool == cond.executeIfTrue()) {
-                    yield interpretDialogue(cond.thenDo(), loc, speaker);
+                    yield interpretDialogue(cond.thenDo(), speaker);
                 }
                 yield null;
             }
@@ -89,7 +85,7 @@ public class Interpreter {
             }
             // ---- All other cases yield null ----
             case Dialogue.IntInStatement _ -> {
-                int newVal = Integer.parseInt(IO.readln("Enter integer: "));
+                int newVal = Integer.parseInt(IO.readln("\nEnter integer: "));
                 partner.setVal(newVal);
                 yield null;
             }
@@ -99,7 +95,7 @@ public class Interpreter {
                 yield null;
             }
             case Dialogue.CharInStatement _ -> {
-                String s = IO.readln("Enter character: ");
+                String s = IO.readln("\nEnter character: ");
                 partner.setVal(s.charAt(0));
                 yield null;
             }
@@ -109,8 +105,8 @@ public class Interpreter {
                 yield null;
             }
             case Dialogue.ComparisonStatement cmp -> {
-                int leftVal = interpExp(loc, cmp.left(), speaker);
-                int rightVal = interpExp(loc, cmp.right(), speaker);
+                int leftVal = interpExp(cmp.left(), speaker);
+                int rightVal = interpExp(cmp.right(), speaker);
                 globalBool = switch(cmp.op()) {
                     case EQ -> leftVal == rightVal;
                     case NEQ -> leftVal != rightVal;
@@ -131,18 +127,18 @@ public class Interpreter {
             }
             case Dialogue.AssignStatement as -> {
                 Player target = as.toSelf() ? speaker : partner;
-                int value = interpExp(loc, as.value(), speaker);
+                int value = interpExp(as.value(), speaker);
                 target.setVal(value);
                 yield null;
             }
         };
     }
 
-    private int interpExp(Location loc, Expression value, Player speaker) {
+    private int interpExp(Expression value, Player speaker) {
         return switch (value) {
             case LiteralExpression lit -> lit.value();
             case UnaryExpression une -> {
-                int operand = interpExp(loc, une.operand(), speaker);
+                int operand = interpExp(une.operand(), speaker);
                 yield switch (une.op()) {
                     case SQUARE -> operand * operand; // this is what Math.pow does anyway, may as well skip the call
                     case ROOT -> (int) Math.sqrt(operand);
@@ -152,8 +148,8 @@ public class Interpreter {
                 };
             }
             case BinaryExpression bin -> {
-                int left = interpExp(loc, bin.left(), speaker);
-                int right = interpExp(loc, bin.right(), speaker);
+                int left = interpExp(bin.left(), speaker);
+                int right = interpExp(bin.right(), speaker);
                 yield switch (bin.op()) {
                     case DIVIDE -> left / right;
                     case MINUS -> left - right;
@@ -166,22 +162,22 @@ public class Interpreter {
                 if (prn.firstPerson()) {
                     yield speaker.getVal();
                 }
-                yield stage.getOther(speaker, loc).getVal();
+                yield stage.getOther(speaker, location).getVal();
             }
             case PlayerExpression plr -> plr.player().getVal();
         };
     }
 
-    private void interpretDirection(StageDirection direction, Location loc) {
+    private void interpretDirection(StageDirection direction) {
         switch (direction) {
             case StageDirection.Enter enter -> {
                 for (Player player : enter.entering()) {
-                    stage.add(player, loc);
+                    stage.add(player, location);
                 }
             }
             case StageDirection.Exit exit -> {
                 Player player = exit.exiting();
-                stage.remove(player, loc);
+                stage.remove(player, location);
             }
             case StageDirection.Exeunt _ -> {
                 stage.removeAll();

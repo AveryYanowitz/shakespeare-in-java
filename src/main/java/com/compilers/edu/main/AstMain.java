@@ -22,7 +22,7 @@ public class AstMain {
 
         IO.println(play.cast());
         IO.println();
-        for (var act : play.scriptWithUids().entrySet()) {
+        for (var act : play.script().entrySet()) {
             printAct(act.getKey(), act.getValue());
             IO.println("");
         }

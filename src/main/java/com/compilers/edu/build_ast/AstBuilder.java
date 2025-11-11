@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 import org.antlr.v4.runtime.tree.TerminalNode;
 
@@ -61,7 +62,6 @@ public class AstBuilder {
     private static RomanNumeral actNum, sceneNum, lineNum, statementNum;
     private static Map<String, Player> cast;
     private static Map<String, Integer> valenceMap;
-    private static final RomanNumeral ONE = new RomanNumeral(1);
 
     public static Play buildPlay(ShakespeareParser.PlayContext pc) throws IOException {
         valenceMap = new HashMap<>();
@@ -111,7 +111,7 @@ public class AstBuilder {
     private static Scene buildScene(SceneContext sceneCtx) throws ParseException {
         sceneNum = new RomanNumeral(sceneCtx.scene_decl().ROMAN_NUMERAL().getText());
 
-        Map<RomanNumeral, Line> lines = new HashMap<>();
+        TreeMap<RomanNumeral, Line> lines = new TreeMap<>();
         
         lineNum = new RomanNumeral(1);
         for (LineContext lineCtx : sceneCtx.line()) {
@@ -124,7 +124,7 @@ public class AstBuilder {
     }
 
     private static Line buildLine(LineContext lineCtx) {
-        Map<RomanNumeral, Statement> stmts = new HashMap<>();
+        TreeMap<RomanNumeral, Statement> stmts = new TreeMap<>();
         Player speaker = null;
         Location loc = getCurrentLoc();
 
@@ -206,7 +206,7 @@ public class AstBuilder {
                 String numString = gta.ROMAN_NUMERAL().getText();
                 try {
                     RomanNumeral actNum = new RomanNumeral(numString);
-                    Location loc = new Location(actNum, ONE, ONE, ONE);
+                    Location loc = new Location(actNum, RomanNumeral.ONE, RomanNumeral.ONE, RomanNumeral.ONE);
                     yield new Dialogue.GoToStatement(loc);
                 } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
@@ -216,7 +216,7 @@ public class AstBuilder {
                 String numString = gts.ROMAN_NUMERAL().getText();
                 try {
                     RomanNumeral sceneNum = new RomanNumeral(numString);
-                    Location loc = new Location(actNum, sceneNum, ONE, ONE);
+                    Location loc = new Location(actNum, sceneNum, RomanNumeral.ONE, RomanNumeral.ONE);
                     yield new Dialogue.GoToStatement(loc);
                 } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);

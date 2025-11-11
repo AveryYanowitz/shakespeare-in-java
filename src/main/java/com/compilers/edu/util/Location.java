@@ -3,8 +3,16 @@ package com.compilers.edu.util;
 public record Location(RomanNumeral act, RomanNumeral scene, RomanNumeral line, RomanNumeral statement) 
     implements Comparable<Location> {
 
-    public static Location blank() {
-        return new Location(RomanNumeral.blank(), RomanNumeral.blank(), RomanNumeral.blank(), RomanNumeral.blank());
+    public Location (RomanNumeral act) {
+        this(act, RomanNumeral.ONE, RomanNumeral.ONE, RomanNumeral.ONE);
+    }
+
+    public Location (RomanNumeral act, RomanNumeral scene) {
+        this(act, scene, RomanNumeral.ONE, RomanNumeral.ONE);
+    }
+
+    public Location (RomanNumeral act, RomanNumeral scene, RomanNumeral line) {
+        this(act, scene, line, RomanNumeral.ONE);
     }
 
     public Location withAct(RomanNumeral newAct) {

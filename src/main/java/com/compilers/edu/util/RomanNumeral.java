@@ -7,6 +7,7 @@ import com.github.fracpete.romannumerals4j.RomanNumeralFormat;
 public record RomanNumeral (int intVal, String stringVal) implements Comparable<RomanNumeral> {
     private static final RomanNumeralFormat _f = new RomanNumeralFormat();
     private static final RomanNumeral blankNumeral = new RomanNumeral();
+    public static final RomanNumeral ONE = new RomanNumeral(1);
 
     public RomanNumeral(int intVal) {
         String s = _f.format(intVal);
