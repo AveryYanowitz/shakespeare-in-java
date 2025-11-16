@@ -24,23 +24,26 @@ scene_decl : SCENE ROMAN_NUMERAL (COLON comment)? STMT_END ;
 line : LBRACK ENTER words (AND words)? RBRACK   # EnterLine
 	 | LBRACK EXIT words RBRACK 			    # ExitLine
 	 | LBRACK EXEUNT RBRACK	   	    		    # ExeuntLine
+	 | LBRACK CURTAINS RBRACK	   	    		# CurtainsLine
 	 | words COLON (sentence STMT_END)+	    	# DialogueLine
 	;
 
 // Sentences
-sentence  : INT_IN  								  # IntegerInputSentence
-		  | CHAR_IN 								  # CharInputSentence
-		  | INT_OUT  								  # IntegerOutputSentence
-		  | CHAR_OUT 								  # CharOutputSentence
+sentence  : INT_IN  								     # IntegerInputSentence
+		  | CHAR_IN 							      	 # CharInputSentence
+		  | INT_OUT  							   	     # IntegerOutputSentence
+		  | CHAR_OUT 								     # CharOutputSentence
 
-		  | REMEMBER comment 						  # PushSentence
-		  | RECALL comment   						  # PopSentence
-		  | GOTO ACT ROMAN_NUMERAL   				  # GotoActSentence
-	      | GOTO SCENE ROMAN_NUMERAL 				  # GotoSceneSentence
+		  | REMEMBER comment 						     # PushSentence
+		  | RECALL comment   						     # PopSentence
+		  | GOTO ACT ROMAN_NUMERAL   				     # GotoActSentence
+	      | GOTO SCENE ROMAN_NUMERAL 				     # GotoSceneSentence
+		  | GET_THEE ACT ROMAN_NUMERAL				     # GetTheeActSentence
+		  | GET_THEE SCENE ROMAN_NUMERAL                 # GetTheeSceneSentence
 		  | COPULA integer NOT? AS WORD AS integer       # EqualityTestSentence
 		  | COPULA integer NOT? MORE_? WORD THAN integer # ComparisonTestSentence
-		  | iff COMMA sentence 		  			  	  # IfSentence
-		  | person (COPULA (AS WORD AS)?)? integer    # VarAssignmentSentence
+		  | iff COMMA sentence 		  			     	 # IfSentence
+		  | person (COPULA (AS WORD AS)?)? integer       # VarAssignmentSentence
 		  ;
 
 iff		  : IFSO  # IfSoExpression
