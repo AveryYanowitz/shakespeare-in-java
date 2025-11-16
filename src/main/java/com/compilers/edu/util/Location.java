@@ -34,19 +34,18 @@ public record Location(RomanNumeral act, RomanNumeral scene, RomanNumeral line, 
     @Override
     public final String toString() {
         StringBuilder sb = new StringBuilder();
-        // TODO: remove the final ';' if sentence.toString().isEmpty()
-        sb.append(formatNum("Act ", act, "; "));
-        sb.append(formatNum("Scene ", scene, "; "));
-        sb.append(formatNum("Line ", line, "; "));
-        sb.append(formatNum("Statement ", statement, ""));
+        sb.append(formatNum("Act ", act));
+        sb.append(formatNum("; Scene ", scene));
+        sb.append(formatNum("; Line ", line));
+        sb.append(formatNum("; Statement ", statement));
         return sb.toString();
     }
 
-    private static String formatNum(String prefix, RomanNumeral numeral, String suffix) {
+    private static String formatNum(String prefix, RomanNumeral numeral) {
         if (numeral.stringVal().isEmpty()) {
             return "";
         }
-        return prefix + numeral.stringVal() + suffix;
+        return prefix + numeral.stringVal();
     }
 
     @Override

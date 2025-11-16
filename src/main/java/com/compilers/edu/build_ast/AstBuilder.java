@@ -71,7 +71,10 @@ public class AstBuilder {
         FileUtil.addFromCsv("src/lib/bonus.csv", valenceMap);
         FileUtil.addFromCsv("src/lib/afinn.csv", valenceMap);
 
-        actNum = sceneNum = lineNum = statementNum = RomanNumeral.blank();
+        actNum = RomanNumeral.ONE;
+        lineNum = RomanNumeral.ONE;
+        sceneNum = RomanNumeral.ONE;
+        statementNum = RomanNumeral.ONE;
 
         cast = new HashMap<>();
         for (var playerDecl : pc.dramatis_personae().character_decl()) {
@@ -89,7 +92,7 @@ public class AstBuilder {
             try {
                 Act act = buildAct(actCtx);
                 acts.put(actNum, act);
-                // actNum = actNum.plusOne();
+                actNum = actNum.plusOne();
             } catch (ParseException e) {
                 throw new AstException(e.getMessage());
             }
@@ -99,30 +102,32 @@ public class AstBuilder {
     }
 
     private static Act buildAct(ActContext actCtx) throws ParseException {
-         // TODO: Add errors for repeated or out-of-order act & scene numerals
-        actNum = new RomanNumeral(actCtx.act_decl().ROMAN_NUMERAL().getText());
+        String numeralTxt = actCtx.act_decl().ROMAN_NUMERAL().getText();
+        verify(actNum, numeralTxt, "Act");
 
         Map<RomanNumeral, Scene> scenes = new HashMap<>();
+        sceneNum = RomanNumeral.ONE;
         for (SceneContext sceneCtx : actCtx.scene()) {
             Scene scene = buildScene(sceneCtx);
             scenes.put(sceneNum,scene );
+            sceneNum = sceneNum.plusOne();
         }
 
         return new Act(scenes);
     }
 
     private static Scene buildScene(SceneContext sceneCtx) throws ParseException {
-        sceneNum = new RomanNumeral(sceneCtx.scene_decl().ROMAN_NUMERAL().getText());
+        String numeralTxt = sceneCtx.scene_decl().ROMAN_NUMERAL().getText();
+        verify(sceneNum, numeralTxt,"Scene");
 
         TreeMap<RomanNumeral, Line> lines = new TreeMap<>();
         
-        lineNum = new RomanNumeral(1);
+        lineNum = RomanNumeral.ONE;
         for (LineContext lineCtx : sceneCtx.line()) {
             lines.put(lineNum, buildLine(lineCtx));
             lineNum = lineNum.plusOne();
         }
         lineNum = RomanNumeral.blank();
-
         return new Scene(lines);
     }
 
@@ -131,7 +136,7 @@ public class AstBuilder {
         Player speaker = null;
         Location loc = getCurrentLoc();
 
-        statementNum = new RomanNumeral(1);
+        statementNum = RomanNumeral.ONE;
         switch (lineCtx) {
             case DialogueLineContext dlc -> {
                 speaker = buildPlayer(dlc.words(), loc, true);
@@ -299,6 +304,12 @@ public class AstBuilder {
 
     private static Location getCurrentLoc() {
         return new Location(actNum, sceneNum, lineNum, statementNum);
+    }
+
+    private static void verify(RomanNumeral expected, String actual, String whatAmIVerifying) {
+        if (!expected.stringVal().equals(actual)) {
+            throw new AstException("Expected "+whatAmIVerifying+" numeral "+expected+" but found "+actual);
+        }
     }
 
 }

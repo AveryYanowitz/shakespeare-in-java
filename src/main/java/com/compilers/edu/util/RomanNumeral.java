@@ -10,6 +10,9 @@ public record RomanNumeral (int intVal, String stringVal) implements Comparable<
     public static final RomanNumeral ONE = new RomanNumeral(1);
 
     public RomanNumeral(int intVal) {
+        if (intVal == 0) {
+            throw new IllegalArgumentException("Cannot instantiate zero-numeral; use RomanNumeral.blank() instead");
+        }
         String s = _f.format(intVal);
         this(intVal, s);
     }
