@@ -1,6 +1,8 @@
 package com.compilers.edu.interp;
 
 import java.io.IOException;
+import java.util.List;
+import java.util.Stack;
 
 import com.compilers.edu.ast.dramatic_structure.Line;
 import com.compilers.edu.ast.dramatic_structure.Play;
@@ -13,6 +15,7 @@ import com.compilers.edu.ast.elements.Expression.PlayerExpression;
 import com.compilers.edu.ast.elements.Expression.PronounExpression;
 import com.compilers.edu.ast.elements.Expression.UnaryExpression;
 import com.compilers.edu.ast.elements.StageDirection;
+import com.compilers.edu.exceptions.StagingException;
 import com.compilers.edu.util.Location;
 import com.compilers.edu.util.Player;
 import com.compilers.edu.util.RomanNumeral;
@@ -22,12 +25,14 @@ public class Interpreter {
     private final Play play;
     private boolean globalBool;
     private Location location;
+    private final Stack<Location> callStack;
 
     public Interpreter(Play play) {
         this.play = play;
         stage = new Stage();
         globalBool = false;
         location = new Location(RomanNumeral.ONE);
+        callStack = new Stack<>();
     }
 
     public void interpret() throws IOException {
@@ -39,9 +44,12 @@ public class Interpreter {
     }
 
     private Location interpretScene(Scene scene) {
-        RomanNumeral lineNum = RomanNumeral.ONE;
-        for (var line : scene.lines()) {
+        RomanNumeral lineNum = location.line();
+        List<Line> lines = scene.lines();
+        for (int i = lineNum.intVal() - 1; i < lines.size(); i++) {
+            Line line = lines.get(i);
             location = location.withLine(lineNum);
+
             Location nextLoc = interpretLine(line);
             if (nextLoc != null) {
                 return nextLoc;
@@ -52,21 +60,17 @@ public class Interpreter {
     }
 
     private Location interpretLine(Line line) {
-        RomanNumeral sceneNum = RomanNumeral.ONE;
+        RomanNumeral stmtNum = location.statement();
         for (var stmt : line.stmts()) {
-            location = location.withStatement(sceneNum);
-            switch (stmt) {
-                case Dialogue dialogue -> {
-                    Location goTo = interpretDialogue(dialogue, line.speaker());
-                    if (goTo != null) {
-                        return goTo;
-                    }
-                }
-                case StageDirection direction -> {
-                    interpretDirection(direction);
-                }
+            location = location.withStatement(stmtNum);
+            Location goTo = switch (stmt) {
+                case Dialogue dialogue        -> interpretDialogue(dialogue, line.speaker());
+                case StageDirection direction -> interpretDirection(direction);
             };
-            sceneNum = sceneNum.plusOne();
+            if (goTo != null) {
+                return goTo;
+            }
+            stmtNum = stmtNum.plusOne();
         }
         return null;
     }
@@ -131,7 +135,10 @@ public class Interpreter {
                 target.setVal(value);
                 yield null;
             }
-            default -> throw new UnsupportedOperationException();
+            case Dialogue.GetTheeStatement gt -> {
+                callStack.push(play.nextLine(location));
+                yield gt.loc();
+            }
         };
     }
 
@@ -145,7 +152,7 @@ public class Interpreter {
                     case ROOT -> (int) Math.sqrt(operand);
                     case CUBE -> (int) Math.pow(operand, 3);
                     case TWICE -> operand * 2;
-                    case THRICE -> operand * 3;
+                    case THRICE -> operand * 3; 
                 };
             }
             case BinaryExpression bin -> {
@@ -169,21 +176,29 @@ public class Interpreter {
         };
     }
 
-    private void interpretDirection(StageDirection direction) {
-        switch (direction) {
+    private Location interpretDirection(StageDirection direction) {
+        return switch (direction) {
             case StageDirection.Enter enter -> {
                 for (Player player : enter.entering()) {
                     stage.add(player, location);
                 }
+                yield null;
             }
             case StageDirection.Exit exit -> {
                 Player player = exit.exiting();
                 stage.remove(player, location);
+                yield null;
             }
             case StageDirection.Exeunt _ -> {
                 stage.removeAll();
+                yield null;
             }
-            default -> throw new UnsupportedOperationException();
-        }
+            case StageDirection.Curtains _ -> {
+                if (callStack.isEmpty()) {
+                    throw new StagingException("Curtain call without anywhere to go next!", location);
+                }
+                yield callStack.pop();
+            }
+        };
     }    
 }

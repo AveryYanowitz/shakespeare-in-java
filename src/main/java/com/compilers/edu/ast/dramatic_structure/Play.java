@@ -8,13 +8,29 @@ import com.compilers.edu.util.RomanNumeral;
 
 public record Play(Map<String, Player> cast, Map<RomanNumeral, Act> script) {
 
+    public Line lineAt(Location loc) {
+        Scene scene = sceneAt(loc);
+        if (scene == null) {
+            return null;
+        }
+        return scene.lines().get(loc.line().intVal() - 1);
+    }
+
     public Scene sceneAt(Location loc) {
         Act act = script.get(loc.act());
         if (act == null) {
             return null;
         }
-        
         return act.scenes().get(loc.scene());
+    }
+
+    public Location nextLine(Location loc) {
+        // Check if next line exists
+        Location nextLine = loc.withLine(loc.line().plusOne());
+        if (lineAt(loc) != null) {
+            return nextLine;
+        }
+        return nextScene(loc);
     }
 
     public Location nextScene(Location loc) {

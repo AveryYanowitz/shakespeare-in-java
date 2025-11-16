@@ -5,7 +5,6 @@ options {
 }
 
 play  : title dramatis_personae act+ EOF;
-		//  integer EOF ;
 title : comment STMT_END				 ;
 
 // Dramatis Personae
@@ -16,9 +15,8 @@ character_decl	  : words (COMMA comment)? STMT_END 	;
 act 	   : act_decl   scene+  ;
 scene 	   : scene_decl line+   ;
 
-act_decl   : ACT ROMAN_NUMERAL (COLON comment)? STMT_END   ;
+act_decl   : ACT   ROMAN_NUMERAL (COLON comment)? STMT_END ;
 scene_decl : SCENE ROMAN_NUMERAL (COLON comment)? STMT_END ;
-
 
 // Lines
 line : LBRACK ENTER words (AND words)? RBRACK   # EnterLine
