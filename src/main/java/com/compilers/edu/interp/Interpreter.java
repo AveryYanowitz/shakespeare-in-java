@@ -13,7 +13,6 @@ import com.compilers.edu.ast.elements.Expression.PlayerExpression;
 import com.compilers.edu.ast.elements.Expression.PronounExpression;
 import com.compilers.edu.ast.elements.Expression.UnaryExpression;
 import com.compilers.edu.ast.elements.StageDirection;
-import com.compilers.edu.ast.elements.Statement;
 import com.compilers.edu.util.Location;
 import com.compilers.edu.util.Player;
 import com.compilers.edu.util.RomanNumeral;
@@ -40,22 +39,22 @@ public class Interpreter {
     }
 
     private Location interpretScene(Scene scene) {
-        for (var lineEntry : scene.lines().entrySet()) {
-            location = location.withLine(lineEntry.getKey());
-            Line line = lineEntry.getValue();
+        RomanNumeral lineNum = RomanNumeral.ONE;
+        for (var line : scene.lines()) {
+            location = location.withLine(lineNum);
             Location nextLoc = interpretLine(line);
             if (nextLoc != null) {
                 return nextLoc;
             }
+            lineNum = lineNum.plusOne();
         }
         return play.nextScene(location);
     }
 
     private Location interpretLine(Line line) {
-        for (var stmtEntry : line.stmts().entrySet()) {
-            location = location.withStatement(stmtEntry.getKey());
-            Statement stmt = stmtEntry.getValue();
-
+        RomanNumeral sceneNum = RomanNumeral.ONE;
+        for (var stmt : line.stmts()) {
+            location = location.withStatement(sceneNum);
             switch (stmt) {
                 case Dialogue dialogue -> {
                     Location goTo = interpretDialogue(dialogue, line.speaker());
@@ -67,6 +66,7 @@ public class Interpreter {
                     interpretDirection(direction);
                 }
             };
+            sceneNum = sceneNum.plusOne();
         }
         return null;
     }

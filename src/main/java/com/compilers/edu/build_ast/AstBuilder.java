@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
 
 import org.antlr.v4.runtime.tree.TerminalNode;
 
@@ -120,11 +119,11 @@ public class AstBuilder {
         String numeralTxt = sceneCtx.scene_decl().ROMAN_NUMERAL().getText();
         verify(sceneNum, numeralTxt,"Scene");
 
-        TreeMap<RomanNumeral, Line> lines = new TreeMap<>();
+        List<Line> lines = new ArrayList<>();
         
         lineNum = RomanNumeral.ONE;
         for (LineContext lineCtx : sceneCtx.line()) {
-            lines.put(lineNum, buildLine(lineCtx));
+            lines.add(buildLine(lineCtx));
             lineNum = lineNum.plusOne();
         }
         lineNum = RomanNumeral.blank();
@@ -132,7 +131,7 @@ public class AstBuilder {
     }
 
     private static Line buildLine(LineContext lineCtx) {
-        TreeMap<RomanNumeral, Statement> stmts = new TreeMap<>();
+        List<Statement> stmts = new ArrayList<>();
         Player speaker = null;
         Location loc = getCurrentLoc();
 
@@ -142,7 +141,7 @@ public class AstBuilder {
                 speaker = buildPlayer(dlc.words(), loc, true);
 
                 for (SentenceContext sentence : dlc.sentence()) {
-                    stmts.put(statementNum, buildDialogue(sentence, speaker));
+                    stmts.add(buildDialogue(sentence, speaker));
                     statementNum = statementNum.plusOne();
                 }
             }
@@ -153,16 +152,16 @@ public class AstBuilder {
                     entering.add(plyr);
                 }
                 // speaker stays null
-                stmts.put(statementNum, new StageDirection.Enter(entering));
+                stmts.add(new StageDirection.Enter(entering));
             }
             case ExitLineContext elc -> {
                 Player exiting = buildPlayer(elc.words(), loc, true);
                 // speaker stays null
-                stmts.put(statementNum, new StageDirection.Exit(exiting));
+                stmts.add(new StageDirection.Exit(exiting));
             }
             case ExeuntLineContext _ -> {
                 // speaker stays null
-                stmts.put(statementNum, new StageDirection.Exeunt());
+                stmts.add(new StageDirection.Exeunt());
             }
             default -> throw new InvalidElementException(lineCtx.getText(), LineContext.class);
         };
