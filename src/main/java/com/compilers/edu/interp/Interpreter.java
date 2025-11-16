@@ -131,6 +131,7 @@ public class Interpreter {
                 target.setVal(value);
                 yield null;
             }
+            default -> throw new UnsupportedOperationException();
         };
     }
 
@@ -182,6 +183,7 @@ public class Interpreter {
             case StageDirection.Exeunt _ -> {
                 stage.removeAll();
             }
+            default -> throw new UnsupportedOperationException();
         }
     }    
 }

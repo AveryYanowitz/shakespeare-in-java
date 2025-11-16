@@ -10,4 +10,6 @@ public sealed interface StageDirection extends Statement {
     record Exit(Player exiting) implements StageDirection {}
 
     record Exeunt() implements StageDirection {}
+
+    record Curtains() implements StageDirection {}
 }

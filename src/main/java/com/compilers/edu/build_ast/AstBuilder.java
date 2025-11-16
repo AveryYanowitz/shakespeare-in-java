@@ -17,12 +17,15 @@ import com.compilers.edu.ShakespeareParser.CharInputSentenceContext;
 import com.compilers.edu.ShakespeareParser.CharOutputSentenceContext;
 import com.compilers.edu.ShakespeareParser.ComparisonTestSentenceContext;
 import com.compilers.edu.ShakespeareParser.ConstantExpressionContext;
+import com.compilers.edu.ShakespeareParser.CurtainsLineContext;
 import com.compilers.edu.ShakespeareParser.DialogueLineContext;
 import com.compilers.edu.ShakespeareParser.EnterLineContext;
 import com.compilers.edu.ShakespeareParser.EqualityTestSentenceContext;
 import com.compilers.edu.ShakespeareParser.ExeuntLineContext;
 import com.compilers.edu.ShakespeareParser.ExitLineContext;
 import com.compilers.edu.ShakespeareParser.FirstPersonContext;
+import com.compilers.edu.ShakespeareParser.GetTheeActSentenceContext;
+import com.compilers.edu.ShakespeareParser.GetTheeSceneSentenceContext;
 import com.compilers.edu.ShakespeareParser.GotoActSentenceContext;
 import com.compilers.edu.ShakespeareParser.GotoSceneSentenceContext;
 import com.compilers.edu.ShakespeareParser.IfSentenceContext;
@@ -163,6 +166,10 @@ public class AstBuilder {
                 // speaker stays null
                 stmts.add(new StageDirection.Exeunt());
             }
+            case CurtainsLineContext _ -> {
+                // speaker stays null
+                stmts.add(new StageDirection.Curtains());
+            }
             default -> throw new InvalidElementException(lineCtx.getText(), LineContext.class);
         };
 
@@ -225,6 +232,26 @@ public class AstBuilder {
                     RomanNumeral sceneNum = new RomanNumeral(numString);
                     Location loc = new Location(actNum, sceneNum, RomanNumeral.ONE, RomanNumeral.ONE);
                     yield new Dialogue.GoToStatement(loc);
+                } catch (ParseException e) {
+                    throw new InvalidElementException(numString, RomanNumeral.class);
+                }
+            }
+            case GetTheeActSentenceContext gta -> {
+                String numString = gta.ROMAN_NUMERAL().getText();
+                try {
+                    RomanNumeral actNum = new RomanNumeral(numString);
+                    Location loc = new Location(actNum, RomanNumeral.ONE, RomanNumeral.ONE, RomanNumeral.ONE);
+                    yield new Dialogue.GetTheeStatement(loc);
+                } catch (ParseException e) {
+                    throw new InvalidElementException(numString, RomanNumeral.class);
+                }
+            }
+            case GetTheeSceneSentenceContext gts -> {
+                String numString = gts.ROMAN_NUMERAL().getText();
+                try {
+                    RomanNumeral sceneNum = new RomanNumeral(numString);
+                    Location loc = new Location(actNum, sceneNum, RomanNumeral.ONE, RomanNumeral.ONE);
+                    yield new Dialogue.GetTheeStatement(loc);
                 } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
                 }

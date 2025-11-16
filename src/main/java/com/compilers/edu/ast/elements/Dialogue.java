@@ -18,6 +18,8 @@ public sealed interface Dialogue extends Statement {
     record ConditionalStatement(boolean executeIfTrue, Dialogue thenDo) implements Dialogue {}
 
     record GoToStatement(Location loc) implements Dialogue {}
+
+    record GetTheeStatement(Location loc) implements Dialogue {}
     
     record RememberStatement() implements Dialogue {}
 
