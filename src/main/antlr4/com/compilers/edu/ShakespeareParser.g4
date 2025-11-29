@@ -4,7 +4,9 @@ options {
 	tokenVocab=ShakespeareLexer;
 }
 
-play  : title dramatis_personae act+ EOF;
+play  : title dramatis_personae act+ EOF 
+	  | line+ EOF
+	  ;
 title : comment STMT_END				 ;
 
 // Dramatis Personae
@@ -23,6 +25,7 @@ line : LBRACK ENTER words (AND words)? RBRACK   # EnterLine
 	 | LBRACK EXIT words RBRACK 			    # ExitLine
 	 | LBRACK EXEUNT RBRACK	   	    		    # ExeuntLine
 	 | LBRACK CURTAINS RBRACK	   	    		# CurtainsLine
+	 | LBRACK EXIT_PURSUED integer RBRACK		# ExitPursuedLine
 	 | words COLON (sentence STMT_END)+	    	# DialogueLine
 	;
 

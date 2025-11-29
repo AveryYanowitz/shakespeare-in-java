@@ -26,6 +26,8 @@ public class Interpreter {
     private boolean globalBool;
     private Location location;
     private final Stack<Location> callStack;
+    private final Stack<Integer> returnValueStack;
+    private int returnVal;
 
     public Interpreter(Play play) {
         this.play = play;
@@ -33,6 +35,7 @@ public class Interpreter {
         globalBool = false;
         location = new Location(RomanNumeral.ONE);
         callStack = new Stack<>();
+        returnValueStack = new Stack<>();
     }
 
     public void interpret() throws IOException {
