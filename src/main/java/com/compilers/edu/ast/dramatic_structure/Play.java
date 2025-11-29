@@ -13,7 +13,7 @@ public record Play(Map<String, Player> cast, Map<RomanNumeral, Act> script) {
         if (scene == null) {
             return null;
         }
-        return scene.lines().get(loc.line().intVal() - 1);
+        return scene.lines().get((int) loc.line().longVal() - 1);
     }
 
     public Scene sceneAt(Location loc) {

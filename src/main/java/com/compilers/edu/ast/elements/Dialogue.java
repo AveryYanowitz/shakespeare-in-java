@@ -5,9 +5,9 @@ import com.compilers.edu.util.Location;
 /** A command given by an actor. */
 public sealed interface Dialogue extends Statement {
 
-    record IntInStatement() implements Dialogue {}
+    record NumberInStatement() implements Dialogue {}
 
-    record IntOutStatement() implements Dialogue {}
+    record NumberOutStatement() implements Dialogue {}
 
     record CharInStatement() implements Dialogue {}
     

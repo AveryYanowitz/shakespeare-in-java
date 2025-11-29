@@ -31,6 +31,39 @@ public record Location(RomanNumeral act, RomanNumeral scene, RomanNumeral line, 
         return new Location(act, scene, line, newStatement);
     }
 
+    public long toLong() {
+        // Conceptually, I'm storing this value as a 4-digit base-3999 number, 
+        // where each digit is one of the RomanNumerals. I'm relying on javac
+        // constant folding to make the exponentiation here a little faster,
+        // but I don't think it's a big deal either way.
+
+        long total = statement.longVal();
+        final long BASE = RomanNumeral.MAX_VALUE + 1;
+
+        total += (line.longVal())  * BASE;
+        total += (scene.longVal()) * Math.powExact(BASE, 2);
+        total += (act.longVal())   * Math.powExact(BASE, 3);
+
+        return total;
+    }
+
+    public static Location fromLong(long l) {
+        final long BASE = RomanNumeral.MAX_VALUE + 1;
+        RomanNumeral stmt = new RomanNumeral(l % BASE);
+        l /= BASE;
+
+        RomanNumeral line = new RomanNumeral(l % BASE);
+        l /= BASE;
+
+        RomanNumeral scene = new RomanNumeral(l % BASE);
+        l /= BASE;
+
+        RomanNumeral act = new RomanNumeral(l % BASE);
+        l /= BASE;
+        
+        return new Location(act, scene, line, stmt);
+    }
+
     @Override
     public final String toString() {
         StringBuilder sb = new StringBuilder();

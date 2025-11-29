@@ -6,9 +6,11 @@ import com.compilers.edu.util.Player;
 
 public class Stage {
     private Player[] onstage;
+    private final int STAGE_SIZE;
 
     public Stage() {
-        onstage = new Player[2];
+        onstage = new Player[3]; // TODO: account for this
+        STAGE_SIZE = onstage.length - 1; // Exclude author
     }
 
     public Player getOther(Player speaker, Location loc) {
@@ -37,16 +39,19 @@ public class Stage {
 
     public void remove(Player player, Location loc) {
         int i = findIndex(player);
-        if (i != -1) {
-            onstage[i] = null;
-            player.exit();
-        } else {
+        if (i < 0 || i > STAGE_SIZE) {
             throw new StagingException(player, "not onstage", loc);
         }
+        if (i == STAGE_SIZE) {
+            throw new StagingException("Cannot remove author from stage", loc);
+        }
+
+        onstage[i] = null;
+        player.exit();
     }
 
     public void removeAll() {
-        for (int i = 0; i < onstage.length; i++) {
+        for (int i = 0; i < STAGE_SIZE; i++) {
             Player p = onstage[i];
             if (p != null) {
                 p.exit();
@@ -82,7 +87,7 @@ public class Stage {
     }
 
     private int findIndex(Player player) {
-        for (int i = 0; i < onstage.length; i++) {
+        for (int i = 0; i < STAGE_SIZE; i++) { // exclude author
             if (onstage[i] == player) {
                 return i;
             }

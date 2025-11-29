@@ -179,9 +179,9 @@ public class AstBuilder {
 
     private static Dialogue buildDialogue(SentenceContext sentence, Player speaker) {
         return switch(sentence) {
-            case IntegerInputSentenceContext _ -> new Dialogue.IntInStatement();
+            case IntegerInputSentenceContext _ -> new Dialogue.NumberInStatement();
             case CharInputSentenceContext _ -> new Dialogue.CharInStatement();
-            case IntegerOutputSentenceContext _ -> new Dialogue.IntOutStatement();
+            case IntegerOutputSentenceContext _ -> new Dialogue.NumberOutStatement();
             case CharOutputSentenceContext _ -> new Dialogue.CharOutStatement();
             case PushSentenceContext _ -> new Dialogue.RememberStatement();
             case PopSentenceContext _ -> new Dialogue.RecallStatement();
@@ -288,7 +288,7 @@ public class AstBuilder {
                 }
 
                 int valence = valenceOf(lastWord);
-                int val = evalLiteral(words, valence);
+                long val = evalLiteral(words, valence);
                 yield new Expression.LiteralExpression(val);
             }
             default -> null;
@@ -306,26 +306,23 @@ public class AstBuilder {
 
     private static int valenceOf(String word) {
         Integer valenceObj = valenceMap.get(word);
-        int valenceInt;
         if (valenceObj == null) {
             IO.println("WARNING: '"+word+"' not found; treating as positive");
-            valenceInt = 1;
+            return 1;
         } else {
-            valenceInt = valenceObj;
+            return valenceObj;
         }
-
-        return valenceInt;
     }
 
-    private static int evalLiteral(List<TerminalNode> allWords, int valence) {
-        int numAdjectives = allWords.size() - 1; // exclude final word (since that determined valence)
+    private static long evalLiteral(List<TerminalNode> allWords, int valence) {
+        long numAdjectives = allWords.size() - 1; // exclude final word (since that determined valence)
         for (TerminalNode terminalNode : allWords) {
             String txt = terminalNode.getText().toLowerCase();
             if (determiners.contains(txt)) {
                 numAdjectives--; // determiners aren't adjectives, and thus shouldn't be counted
             }
         }
-        return (int) (valence * Math.pow(2, numAdjectives));
+        return (long) (valence * Math.pow(2, numAdjectives));
     }
 
     private static Location getCurrentLoc() {

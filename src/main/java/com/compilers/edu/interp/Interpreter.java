@@ -26,8 +26,8 @@ public class Interpreter {
     private boolean globalBool;
     private Location location;
     private final Stack<Location> callStack;
-    private final Stack<Integer> returnValueStack;
-    private int returnVal;
+    // private final Stack<Integer> returnValueStack;
+    // private int returnVal;
 
     public Interpreter(Play play) {
         this.play = play;
@@ -35,7 +35,7 @@ public class Interpreter {
         globalBool = false;
         location = new Location(RomanNumeral.ONE);
         callStack = new Stack<>();
-        returnValueStack = new Stack<>();
+        // returnValueStack = new Stack<>();
     }
 
     public void interpret() throws IOException {
@@ -49,7 +49,7 @@ public class Interpreter {
     private Location interpretScene(Scene scene) {
         RomanNumeral lineNum = location.line();
         List<Line> lines = scene.lines();
-        for (int i = lineNum.intVal() - 1; i < lines.size(); i++) {
+        for (int i = (int) (lineNum.longVal() - 1); i < lines.size(); i++) {
             Line line = lines.get(i);
             location = location.withLine(lineNum);
 
@@ -91,13 +91,13 @@ public class Interpreter {
                 yield gts.loc();
             }
             // ---- All other cases yield null ----
-            case Dialogue.IntInStatement _ -> {
-                int newVal = Integer.parseInt(IO.readln("\nEnter integer: "));
+            case Dialogue.NumberInStatement _ -> {
+                long newVal = Long.parseLong(IO.readln("\nEnter number: "));
                 partner.setVal(newVal);
                 yield null;
             }
-            case Dialogue.IntOutStatement _ -> {
-                int val = partner.getVal();
+            case Dialogue.NumberOutStatement _ -> {
+                long val = partner.getVal();
                 IO.println(val);
                 yield null;
             }
@@ -107,13 +107,13 @@ public class Interpreter {
                 yield null;
             }
             case Dialogue.CharOutStatement _ -> {
-                int intVal = partner.getVal();
+                long intVal = partner.getVal();
                 IO.print((char) intVal);
                 yield null;
             }
             case Dialogue.ComparisonStatement cmp -> {
-                int leftVal = interpExp(cmp.left(), speaker);
-                int rightVal = interpExp(cmp.right(), speaker);
+                long leftVal = interpExp(cmp.left(), speaker);
+                long rightVal = interpExp(cmp.right(), speaker);
                 globalBool = switch(cmp.op()) {
                     case EQ -> leftVal == rightVal;
                     case NEQ -> leftVal != rightVal;
@@ -134,7 +134,7 @@ public class Interpreter {
             }
             case Dialogue.AssignStatement as -> {
                 Player target = as.toSelf() ? speaker : partner;
-                int value = interpExp(as.value(), speaker);
+                long value = interpExp(as.value(), speaker);
                 target.setVal(value);
                 yield null;
             }
@@ -145,22 +145,22 @@ public class Interpreter {
         };
     }
 
-    private int interpExp(Expression value, Player speaker) {
+    private long interpExp(Expression value, Player speaker) {
         return switch (value) {
             case LiteralExpression lit -> lit.value();
             case UnaryExpression une -> {
-                int operand = interpExp(une.operand(), speaker);
+                long operand = interpExp(une.operand(), speaker);
                 yield switch (une.op()) {
                     case SQUARE -> operand * operand; // this is what Math.pow does anyway, may as well skip the call
-                    case ROOT -> (int) Math.sqrt(operand);
-                    case CUBE -> (int) Math.pow(operand, 3);
+                    case ROOT -> (long) Math.sqrt(operand);
+                    case CUBE -> (long) Math.pow(operand, 3);
                     case TWICE -> operand * 2;
                     case THRICE -> operand * 3; 
                 };
             }
             case BinaryExpression bin -> {
-                int left = interpExp(bin.left(), speaker);
-                int right = interpExp(bin.right(), speaker);
+                long left = interpExp(bin.left(), speaker);
+                long right = interpExp(bin.right(), speaker);
                 yield switch (bin.op()) {
                     case DIVIDE -> left / right;
                     case MINUS -> left - right;

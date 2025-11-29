@@ -4,7 +4,7 @@ import com.compilers.edu.util.Player;
 
 public sealed interface Expression {
 
-    record LiteralExpression(int value) implements Expression {}
+    record LiteralExpression(long value) implements Expression {}
 
     record UnaryExpression(Expression operand, UnaryOp op) implements Expression {}
 

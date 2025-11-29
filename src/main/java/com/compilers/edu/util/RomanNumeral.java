@@ -4,17 +4,22 @@ import java.text.ParseException;
 
 import com.github.fracpete.romannumerals4j.RomanNumeralFormat;
 
-public record RomanNumeral (int intVal, String stringVal) implements Comparable<RomanNumeral> {
+public record RomanNumeral (long longVal, String stringVal) implements Comparable<RomanNumeral> {
     private static final RomanNumeralFormat _f = new RomanNumeralFormat();
     private static final RomanNumeral blankNumeral = new RomanNumeral();
     public static final RomanNumeral ONE = new RomanNumeral(1);
 
-    public RomanNumeral(int intVal) {
-        if (intVal == 0) {
+    public static final long MAX_VALUE = 3999;
+
+    public RomanNumeral(long longVal) {
+        if (longVal == 0) {
             throw new IllegalArgumentException("Cannot instantiate zero-numeral; use RomanNumeral.blank() instead");
         }
-        String s = _f.format(intVal);
-        this(intVal, s);
+        if (longVal < 0 || longVal > MAX_VALUE) {
+            throw new IllegalArgumentException("Value "+longVal+"is out of range [0 - 3999]");
+        }
+        String s = _f.format(longVal);
+        this(longVal, s);
     }
 
     public RomanNumeral(String stringVal) throws ParseException {
@@ -32,7 +37,7 @@ public record RomanNumeral (int intVal, String stringVal) implements Comparable<
 
     @Override
     public int compareTo(RomanNumeral o) {
-        return Integer.compare(intVal, o.intVal);
+        return Long.compare(longVal, o.longVal);
     }
 
     @Override
@@ -41,7 +46,7 @@ public record RomanNumeral (int intVal, String stringVal) implements Comparable<
     }
 
     public RomanNumeral plusOne() {
-        return new RomanNumeral(intVal + 1);
+        return new RomanNumeral(longVal + 1);
     }
 
 }
