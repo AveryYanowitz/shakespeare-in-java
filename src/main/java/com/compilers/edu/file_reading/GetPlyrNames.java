@@ -68,8 +68,7 @@ public class GetPlyrNames {
     }
 
     private static void jumpToNextOccurrence(String s) {
-        String substr = _html.substring(_index);
-        int nextIndex = substr.indexOf(s);
+        int nextIndex = _html.substring(_index).indexOf(s);
         _index += nextIndex;
     }
 

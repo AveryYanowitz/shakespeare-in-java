@@ -13,7 +13,7 @@ fragment ADVANCE : R'eturn' | P'roceed'              ;
 
 // Stacks
 REMEMBER : R'emember';
-RECALL : R'ecall';
+RECALL   : R'ecall'  ;
 
 // Input-Output
 INT_IN   : LISTEN_TO WS YOUR WS HEART ;
