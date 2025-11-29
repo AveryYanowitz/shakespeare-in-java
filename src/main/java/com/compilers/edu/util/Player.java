@@ -13,20 +13,32 @@ public class Player implements Comparable<Player> {
     private Stack<Long> _stack;
     private long _current;
 
+    public static final Player AUTHOR = new Player("Shakespeare", true);
+    
     public Player(String name) {
         if (!validPlyrs.remove(name)) {
             throw new InvalidElementException(name, Player.class);
         }
+        this(name, false);
+    }
+
+    private Player(String name, boolean initOnstage) {
         _name = name;
-        _onstage = false;
+        _onstage = initOnstage;
         _stack = new Stack<>();
     }
 
     public void enter() {
+        if (this == AUTHOR) {
+            throw new IllegalArgumentException("Author cannot enter the stage!");
+        }
         _onstage = true;
     }
 
     public void exit() {
+        if (this == AUTHOR) {
+            throw new IllegalArgumentException("Author cannot exit the stage!");
+        }
         _onstage = false;
     }
 

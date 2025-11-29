@@ -9,8 +9,9 @@ public class Stage {
     private final int STAGE_SIZE;
 
     public Stage() {
-        onstage = new Player[3]; // TODO: account for this
+        onstage = new Player[3];
         STAGE_SIZE = onstage.length - 1; // Exclude author
+        onstage[STAGE_SIZE] = Player.AUTHOR;
     }
 
     public Player getOther(Player speaker, Location loc) {
@@ -55,7 +56,6 @@ public class Stage {
             Player p = onstage[i];
             if (p != null) {
                 p.exit();
-                // IO.println("Exiting "+p.getName());
             }
             onstage[i] = null;
         }
