@@ -2,7 +2,6 @@ package com.compilers.edu.interp;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.Stack;
 
 import com.compilers.edu.ast.dramatic_structure.Line;
 import com.compilers.edu.ast.dramatic_structure.Play;
@@ -25,17 +24,13 @@ public class Interpreter {
     private final Play play;
     private boolean globalBool;
     private Location location;
-    private final Stack<Location> callStack;
-    // private final Stack<Integer> returnValueStack;
-    // private int returnVal;
+    private final Player AUTHOR = Player.AUTHOR;
 
     public Interpreter(Play play) {
         this.play = play;
         stage = new Stage();
         globalBool = false;
         location = new Location(RomanNumeral.ONE);
-        callStack = new Stack<>();
-        // returnValueStack = new Stack<>();
     }
 
     public void interpret() throws IOException {
@@ -139,7 +134,8 @@ public class Interpreter {
                 yield null;
             }
             case Dialogue.GetTheeStatement gt -> {
-                callStack.push(play.nextLine(location));
+                AUTHOR.remember();
+                AUTHOR.setVal(play.nextLine(location).toLong());
                 yield gt.loc();
             }
         };
@@ -197,11 +193,14 @@ public class Interpreter {
                 yield null;
             }
             case StageDirection.Curtains _ -> {
-                if (callStack.isEmpty()) {
+                try {
+                    AUTHOR.recall();
+                    yield Location.fromLong(AUTHOR.getVal());
+                } catch (Exception e) {
                     throw new StagingException("Curtain call without anywhere to go next!", location);
                 }
-                yield callStack.pop();
             }
+            default -> throw new UnsupportedOperationException(); // TODO
         };
     }    
 }

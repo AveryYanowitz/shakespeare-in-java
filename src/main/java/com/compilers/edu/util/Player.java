@@ -1,5 +1,6 @@
 package com.compilers.edu.util;
 
+import java.util.EmptyStackException;
 import java.util.Set;
 import java.util.Stack;
 
@@ -54,7 +55,7 @@ public class Player implements Comparable<Player> {
         _stack.push(_current);
     }
 
-    public void recall() {
+    public void recall() throws EmptyStackException {
         _current = _stack.pop();
     }
 

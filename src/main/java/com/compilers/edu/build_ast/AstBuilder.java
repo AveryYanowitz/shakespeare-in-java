@@ -23,6 +23,7 @@ import com.compilers.edu.ShakespeareParser.EnterLineContext;
 import com.compilers.edu.ShakespeareParser.EqualityTestSentenceContext;
 import com.compilers.edu.ShakespeareParser.ExeuntLineContext;
 import com.compilers.edu.ShakespeareParser.ExitLineContext;
+import com.compilers.edu.ShakespeareParser.ExitPursuedLineContext;
 import com.compilers.edu.ShakespeareParser.FirstPersonContext;
 import com.compilers.edu.ShakespeareParser.GetTheeActSentenceContext;
 import com.compilers.edu.ShakespeareParser.GetTheeSceneSentenceContext;
@@ -142,7 +143,6 @@ public class AstBuilder {
         switch (lineCtx) {
             case DialogueLineContext dlc -> {
                 speaker = buildPlayer(dlc.words(), loc, true);
-
                 for (SentenceContext sentence : dlc.sentence()) {
                     stmts.add(buildDialogue(sentence, speaker));
                     statementNum = statementNum.plusOne();
@@ -154,22 +154,22 @@ public class AstBuilder {
                     Player plyr = buildPlayer(nameCtx, loc, false);
                     entering.add(plyr);
                 }
-                // speaker stays null
-                stmts.add(new StageDirection.Enter(entering));
+                stmts.add(new StageDirection.Enter(entering)); // speaker stays null
             }
             case ExitLineContext elc -> {
                 Player exiting = buildPlayer(elc.words(), loc, true);
-                // speaker stays null
-                stmts.add(new StageDirection.Exit(exiting));
+                stmts.add(new StageDirection.Exit(exiting)); // speaker stays null
             }
-            case ExeuntLineContext _ -> {
-                // speaker stays null
-                stmts.add(new StageDirection.Exeunt());
+            case ExitPursuedLineContext eplc -> {
+                Expression retExp = buildExp(eplc.integer(), loc);
+                stmts.add(new StageDirection.ExitPursued(retExp)); // speaker stays null
             }
-            case CurtainsLineContext _ -> {
-                // speaker stays null
-                stmts.add(new StageDirection.Curtains());
-            }
+            case ExeuntLineContext _ ->
+                stmts.add(new StageDirection.Exeunt()); // speaker stays null
+            
+            case CurtainsLineContext _ ->
+                stmts.add(new StageDirection.Curtains()); // speaker stays null
+            
             default -> throw new InvalidElementException(lineCtx.getText(), LineContext.class);
         };
 
