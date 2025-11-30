@@ -25,7 +25,7 @@ public class Interpreter {
     private final Play play;
     private boolean globalBool;
     private Location location;
-    private final Player AUTHOR = Author.INSTANCE;
+    private final Author AUTHOR = Author.INSTANCE;
 
     public Interpreter(Play play) {
         this.play = play;
@@ -42,64 +42,75 @@ public class Interpreter {
         } while (location != null);
     }
 
-    private void interpretScene(Scene scene) {
+    private Location interpretScene(Scene scene) {
         RomanNumeral lineNum = location.line();
         List<Line> lines = scene.lines();
         for (int i = (int) (lineNum.longVal() - 1); i < lines.size(); i++) {
             Line line = lines.get(i);
             location = location.withLine(lineNum);
-
-            interpretLine(line);
-            // if (nextLoc != null) {        TODO 
-            //     return nextLoc;
-            // }
-            // lineNum = lineNum.plusOne();
+            AUTHOR.saveUpdates();
+            Location nextLoc = interpretLine(line);
+            if (nextLoc != null) {
+                return nextLoc;
+            }
+            lineNum = lineNum.plusOne();
         }
-        // return play.nextScene(location);
+        return play.nextScene(location);
     }
 
-    private void interpretLine(Line line) {
+    private Location interpretLine(Line line) {
         RomanNumeral stmtNum = location.statement();
         for (var stmt : line.stmts()) {
             location = location.withStatement(stmtNum);
-            switch (stmt) {
+            AUTHOR.saveUpdates();
+            Location goTo = switch (stmt) {
                 case Dialogue dialogue        -> interpretDialogue(dialogue, line.speaker());
                 case StageDirection direction -> interpretDirection(direction);
             };
-            // if (goTo != null) {          TODO: fix this
-            //     return goTo;
-            // } 
-            // stmtNum = stmtNum.plusOne();
+            if (goTo != null) {
+                return goTo;
+            } 
+            stmtNum = stmtNum.plusOne();
         }
+        return null;
     }
 
-    private void interpretDialogue(Dialogue dialogue, Player speaker) {
+    private Location interpretDialogue(Dialogue dialogue, Player speaker) {
         Player partner = stage.getOther(speaker, location);
-        switch (dialogue) {
+        return switch (dialogue) {
             case Dialogue.ConditionalStatement cond -> {
                 if (globalBool == cond.executeIfTrue()) {
-                    interpretDialogue(cond.thenDo(), speaker);
+                    yield interpretDialogue(cond.thenDo(), speaker);
                 }
+                yield null;
             }
             case Dialogue.GoToStatement gts -> {
-                // yield gts.loc();
+                yield gts.loc();
+            }
+            case Dialogue.GetTheeStatement gt -> {
+                AUTHOR.setVal(play.nextLine(location).toLong());
+                yield gt.loc();
             }
             // ---- All other cases yield null ----
             case Dialogue.NumberInStatement _ -> {
                 long newVal = Long.parseLong(IO.readln("\nEnter number: "));
                 partner.setVal(newVal);
+                yield null;
             }
             case Dialogue.NumberOutStatement _ -> {
                 long val = partner.getVal();
                 IO.println(val);
+                yield null;
             }
             case Dialogue.CharInStatement _ -> {
                 String s = IO.readln("\nEnter character: ");
                 partner.setVal(s.charAt(0));
+                yield null;
             }
             case Dialogue.CharOutStatement _ -> {
                 long intVal = partner.getVal();
                 IO.print((char) intVal);
+                yield null;
             }
             case Dialogue.ComparisonStatement cmp -> {
                 long leftVal = interpExp(cmp.left(), speaker);
@@ -112,22 +123,21 @@ public class Interpreter {
                     case LTE -> leftVal <= rightVal;
                     case GTE -> leftVal >= rightVal;
                 };
+                yield null;
             }
             case Dialogue.RememberStatement _ -> {
                 partner.remember();
+                yield null;
             }
             case Dialogue.RecallStatement _ -> {
                 partner.recall();
+                yield null;
             }
             case Dialogue.AssignStatement as -> {
                 Player target = as.toSelf() ? speaker : partner;
                 long value = interpExp(as.value(), speaker);
                 target.setVal(value);
-            }
-            case Dialogue.GetTheeStatement gt -> {
-                AUTHOR.remember();
-                AUTHOR.setVal(play.nextLine(location).toLong());
-                // yield gt.loc();
+                yield null;
             }
         };
     }
@@ -166,29 +176,33 @@ public class Interpreter {
         };
     }
 
-    private void interpretDirection(StageDirection direction) {
-        switch (direction) {
+    private Location interpretDirection(StageDirection direction) {
+        return switch (direction) {
             case StageDirection.Enter enter -> {
                 for (Player player : enter.entering()) {
                     stage.add(player, location);
                 }
+                yield null;
             }
             case StageDirection.Exit exit -> {
                 Player player = exit.exiting();
                 stage.remove(player, location);
+                yield null;
             }
             case StageDirection.Exeunt _ -> {
                 stage.removeAll();
+                yield null;
             }
             case StageDirection.Curtains _ -> {
                 try {
+                    Location retVal = Location.fromLong(AUTHOR.getVal());
                     AUTHOR.recall();
-                    // yield Location.fromLong(AUTHOR.getVal());
+                    yield retVal;
                 } catch (Exception e) {
                     throw new StagingException("Curtain call without anywhere to go next!", location);
                 }
             }
             default -> throw new UnsupportedOperationException(); // TODO
-        }
+        };
     }    
 }
