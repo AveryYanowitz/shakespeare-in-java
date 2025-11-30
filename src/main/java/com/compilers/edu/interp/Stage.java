@@ -1,6 +1,7 @@
 package com.compilers.edu.interp;
 
 import com.compilers.edu.exceptions.StagingException;
+import com.compilers.edu.util.Author;
 import com.compilers.edu.util.Location;
 import com.compilers.edu.util.Player;
 
@@ -11,7 +12,7 @@ public class Stage {
     public Stage() {
         onstage = new Player[3];
         STAGE_SIZE = onstage.length - 1; // Exclude author
-        onstage[STAGE_SIZE] = Player.AUTHOR;
+        onstage[STAGE_SIZE] = Author.INSTANCE;
     }
 
     public Player getOther(Player speaker, Location loc) {

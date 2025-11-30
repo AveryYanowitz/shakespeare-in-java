@@ -9,12 +9,10 @@ import com.compilers.edu.file_reading.FileUtil;
 
 public class Player implements Comparable<Player> {
     private static Set<String> validPlyrs = FileUtil.getLineSetOrNone("allchars.txt");
-    private boolean _onstage;
-    private String _name;
-    private Stack<Long> _stack;
-    private long _current;
-
-    public static final Player AUTHOR = new Player("Shakespeare", true);
+    protected boolean _onstage;
+    protected String _name;
+    protected Stack<Long> _stack;
+    protected long _current;
     
     public Player(String name) {
         if (!validPlyrs.remove(name)) {
@@ -23,21 +21,21 @@ public class Player implements Comparable<Player> {
         this(name, false);
     }
 
-    private Player(String name, boolean initOnstage) {
+    Player(String name, boolean initOnstage) {
         _name = name;
         _onstage = initOnstage;
         _stack = new Stack<>();
     }
 
     public void enter() {
-        if (this == AUTHOR) {
+        if (this == Author.INSTANCE) {
             throw new IllegalArgumentException("Author cannot enter the stage!");
         }
         _onstage = true;
     }
 
     public void exit() {
-        if (this == AUTHOR) {
+        if (this == Author.INSTANCE) {
             throw new IllegalArgumentException("Author cannot exit the stage!");
         }
         _onstage = false;
