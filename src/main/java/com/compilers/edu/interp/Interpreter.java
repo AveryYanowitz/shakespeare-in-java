@@ -16,22 +16,21 @@ import com.compilers.edu.ast.elements.Expression.UnaryExpression;
 import com.compilers.edu.ast.elements.StageDirection;
 import com.compilers.edu.exceptions.StagingException;
 import com.compilers.edu.util.Author;
-import com.compilers.edu.util.Location;
+import com.compilers.edu.util.LocationMaker;
 import com.compilers.edu.util.Player;
-import com.compilers.edu.util.RomanNumeral;
 
 public class Interpreter {
     private final Stage stage;
     private final Play play;
     private boolean globalBool;
-    private Location location;
+    private long location;
     private final Author AUTHOR = Author.INSTANCE;
 
     public Interpreter(Play play) {
         this.play = play;
         stage = new Stage();
         globalBool = false;
-        location = new Location(RomanNumeral.ONE);
+        location = LocationMaker.FIRST;
     }
 
     public void interpret() throws IOException {
@@ -39,78 +38,78 @@ public class Interpreter {
         do {
             scene = play.sceneAt(location);
             location = interpretScene(scene);
-        } while (location != null);
+        } while (location > -1);
     }
 
-    private Location interpretScene(Scene scene) {
-        RomanNumeral lineNum = location.line();
+    private long interpretScene(Scene scene) {
+        long lineNum = LocationMaker.line(location) - 1;
         List<Line> lines = scene.lines();
-        for (int i = (int) (lineNum.longVal() - 1); i < lines.size(); i++) {
+        for (int i = (int) (lineNum); i < lines.size(); i++) {
             Line line = lines.get(i);
-            location = location.withLine(lineNum);
+            location = LocationMaker.withLine(location, lineNum);
             AUTHOR.saveUpdates();
-            Location nextLoc = interpretLine(line);
-            if (nextLoc != null) {
+            long nextLoc = interpretLine(line);
+            if (nextLoc != -1) {
                 return nextLoc;
             }
-            lineNum = lineNum.plusOne();
+            lineNum++;
         }
         return play.nextScene(location);
     }
 
-    private Location interpretLine(Line line) {
-        RomanNumeral stmtNum = location.statement();
+    private long interpretLine(Line line) {
+        long stmtNum = LocationMaker.statement(location);
         for (var stmt : line.stmts()) {
-            location = location.withStatement(stmtNum);
+            location = LocationMaker.withStatement(location, stmtNum);
             AUTHOR.saveUpdates();
-            Location goTo = switch (stmt) {
+            long goTo = switch (stmt) {
                 case Dialogue dialogue        -> interpretDialogue(dialogue, line.speaker());
                 case StageDirection direction -> interpretDirection(direction);
             };
-            if (goTo != null) {
+            if (goTo != -1) {
                 return goTo;
             } 
-            stmtNum = stmtNum.plusOne();
+            stmtNum++;
         }
-        return null;
+        return -1;
     }
 
-    private Location interpretDialogue(Dialogue dialogue, Player speaker) {
+    private long interpretDialogue(Dialogue dialogue, Player speaker) {
         Player partner = stage.getOther(speaker, location);
         return switch (dialogue) {
             case Dialogue.ConditionalStatement cond -> {
                 if (globalBool == cond.executeIfTrue()) {
                     yield interpretDialogue(cond.thenDo(), speaker);
                 }
-                yield null;
+                yield -1;
             }
             case Dialogue.GoToStatement gts -> {
                 yield gts.loc();
             }
             case Dialogue.GetTheeStatement gt -> {
-                AUTHOR.setVal(play.nextLine(location).toLong());
+                AUTHOR.setVal(play.nextLine(location));
                 yield gt.loc();
             }
-            // ---- All other cases yield null ----
+            // ---- All other cases yield -1 ----
             case Dialogue.NumberInStatement _ -> {
                 long newVal = Long.parseLong(IO.readln("\nEnter number: "));
                 partner.setVal(newVal);
-                yield null;
+                yield -1;
             }
             case Dialogue.NumberOutStatement _ -> {
                 long val = partner.getVal();
                 IO.println(val);
-                yield null;
+                yield -1;
             }
             case Dialogue.CharInStatement _ -> {
                 String s = IO.readln("\nEnter character: ");
                 partner.setVal(s.charAt(0));
-                yield null;
+                yield -1;
             }
             case Dialogue.CharOutStatement _ -> {
                 long intVal = partner.getVal();
                 IO.print((char) intVal);
-                yield null;
+                yield -1;
             }
             case Dialogue.ComparisonStatement cmp -> {
                 long leftVal = interpExp(cmp.left(), speaker);
@@ -123,21 +122,21 @@ public class Interpreter {
                     case LTE -> leftVal <= rightVal;
                     case GTE -> leftVal >= rightVal;
                 };
-                yield null;
+                yield -1;
             }
             case Dialogue.RememberStatement _ -> {
                 partner.remember();
-                yield null;
+                yield -1;
             }
             case Dialogue.RecallStatement _ -> {
                 partner.recall();
-                yield null;
+                yield -1;
             }
             case Dialogue.AssignStatement as -> {
                 Player target = as.toSelf() ? speaker : partner;
                 long value = interpExp(as.value(), speaker);
                 target.setVal(value);
-                yield null;
+                yield -1;
             }
         };
     }
@@ -176,33 +175,33 @@ public class Interpreter {
         };
     }
 
-    private Location interpretDirection(StageDirection direction) {
+    private long interpretDirection(StageDirection direction) {
         return switch (direction) {
             case StageDirection.Enter enter -> {
                 for (Player player : enter.entering()) {
                     stage.add(player, location);
                 }
-                yield null;
+                yield -1;
             }
             case StageDirection.Exit exit -> {
                 Player player = exit.exiting();
                 stage.remove(player, location);
-                yield null;
+                yield -1;
             }
             case StageDirection.Exeunt _ -> {
                 stage.removeAll();
-                yield null;
+                yield -1;
             }
             case StageDirection.Curtains _ -> {
                 try {
-                    Location retVal = Location.fromLong(AUTHOR.getVal());
+                    long retVal = AUTHOR.getVal();
                     AUTHOR.recall();
                     yield retVal;
                 } catch (Exception e) {
                     throw new StagingException("Curtain call without anywhere to go next!", location);
                 }
             }
-            default -> throw new UnsupportedOperationException(); // TODO
+            default -> throw new UnsupportedOperationException(); // TODO: add ExitPursued
         };
     }    
 }

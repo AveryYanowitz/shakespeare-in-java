@@ -2,55 +2,62 @@ package com.compilers.edu.ast.dramatic_structure;
 
 import java.util.Map;
 
-import com.compilers.edu.util.Location;
+import com.compilers.edu.util.LocationMaker;
 import com.compilers.edu.util.Player;
-import com.compilers.edu.util.RomanNumeral;
 
-public record Play(Map<String, Player> cast, Map<RomanNumeral, Act> script) {
+public record Play(Map<String, Player> cast, Map<Long, Act> script) {
 
-    public Line lineAt(Location loc) {
+    public Line lineAt(long loc) {
         Scene scene = sceneAt(loc);
         if (scene == null) {
             return null;
         }
-        return scene.lines().get((int) loc.line().longVal() - 1);
+
+        int lineInt = (int) LocationMaker.line(loc);
+        return scene.lines().get(lineInt - 1);
     }
 
-    public Scene sceneAt(Location loc) {
-        Act act = script.get(loc.act());
+    public Scene sceneAt(long loc) {
+        Act act = script.get(LocationMaker.act(loc));
         if (act == null) {
             return null;
         }
-        return act.scenes().get(loc.scene());
+
+        long scene = LocationMaker.scene(loc);
+        return act.scenes().get(scene);
     }
 
-    public Location nextLine(Location loc) {
+    public long nextLine(long loc) {
+        long act   = LocationMaker.act(loc);
+        long scene = LocationMaker.scene(loc);
+        long line  = LocationMaker.line(loc);
+
         // Check if next line exists
-        Location nextLine = loc.withLine(loc.line().plusOne());
-        if (lineAt(loc) != null) {
+        long nextLine = LocationMaker.fromLine(act, scene, line + 1);
+        if (lineAt(nextLine) != null) {
             return nextLine;
         }
         return nextScene(loc);
     }
 
-    public Location nextScene(Location loc) {
-        RomanNumeral act   = loc.act();
-        RomanNumeral scene = loc.scene();
+    public long nextScene(long loc) {
+        long act   = LocationMaker.act(loc);
+        long scene = LocationMaker.scene(loc);
 
         // Check if next scene exists
-        Location nextScene = new Location(act, scene.plusOne());
+        long nextScene = LocationMaker.fromScene(act, scene + 1);
         if (sceneAt(nextScene) != null) {
             return nextScene;
         }
 
         // If not, next act?
-        Location nextAct = new Location(act.plusOne());
+        long nextAct = LocationMaker.fromAct(act + 1);
         if (sceneAt(nextAct) != null) {
             return nextAct;
         }
 
         // Guess there's nothing...
-        return null;
+        return -1;
     }
 
 }

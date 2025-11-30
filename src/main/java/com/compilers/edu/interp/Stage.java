@@ -2,7 +2,6 @@ package com.compilers.edu.interp;
 
 import com.compilers.edu.exceptions.StagingException;
 import com.compilers.edu.util.Author;
-import com.compilers.edu.util.Location;
 import com.compilers.edu.util.Player;
 
 public class Stage {
@@ -15,13 +14,13 @@ public class Stage {
         onstage[STAGE_SIZE] = Author.INSTANCE;
     }
 
-    public Player getOther(Player speaker, Location loc) {
+    public Player getOther(Player speaker, long loc) {
         return getOther(speaker, true, loc);
     }
 
-    public Player getOther(Player speaker, boolean throwIfNone, Location loc) {
+    public Player getOther(Player speaker, boolean throwIfNone, long loc) {
         if (!speaker.isOnstage()) {
-            throw new StagingException(speaker, "not onstage", loc);
+            throw new StagingException(speaker, "speaking from offstage", loc);
         }
         Player p1 = onstage[0];
         Player p2 = onstage[1];
@@ -39,13 +38,13 @@ public class Stage {
         return target;
     }
 
-    public void remove(Player player, Location loc) {
+    public void remove(Player player, long loc) {
         int i = findIndex(player);
         if (i < 0 || i > STAGE_SIZE) {
             throw new StagingException(player, "not onstage", loc);
         }
         if (i == STAGE_SIZE) {
-            throw new StagingException("Cannot remove author from stage", loc);
+            throw new StagingException(player, "cannot leave stage", loc);
         }
 
         onstage[i] = null;
@@ -62,7 +61,7 @@ public class Stage {
         }
     }
 
-    public void add(Player player, Location loc) {
+    public void add(Player player, long loc) {
         int i = findIndex(player);
         if (i != -1) {
             throw new StagingException(player, "is already onstage", loc);

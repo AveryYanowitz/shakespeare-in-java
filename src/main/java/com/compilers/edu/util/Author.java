@@ -22,10 +22,6 @@ public class Author extends Player {
         return _updates > _cache;
     }
 
-    public Location toLocation() {
-        return Location.fromLong(getVal());
-    }
-
     @Override
     public long getVal() {
         return _stack.peek();
@@ -48,7 +44,7 @@ public class Author extends Player {
             _stack.pop();
             // _updates++;
         } catch (EmptyStackException e) {
-            throw new StagingException("Curtain call with no return value", null);
+            throw new StagingException("Curtain call with no return value", -1);
         }
     }
     

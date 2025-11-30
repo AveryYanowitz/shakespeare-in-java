@@ -58,12 +58,12 @@ import com.compilers.edu.ast.elements.UnaryOp;
 import com.compilers.edu.exceptions.AstException;
 import com.compilers.edu.exceptions.InvalidElementException;
 import com.compilers.edu.file_reading.FileUtil;
-import com.compilers.edu.util.Location;
+import com.compilers.edu.util.LocationMaker;
 import com.compilers.edu.util.Player;
 import com.compilers.edu.util.RomanNumeral;
 
 public class AstBuilder {
-    private static RomanNumeral actNum, sceneNum, lineNum, statementNum;
+    private static long actNum, sceneNum, lineNum, statementNum;
     private static Map<String, Player> cast;
     private static Map<String, Integer> valenceMap;
     private static Set<String> determiners;
@@ -74,10 +74,10 @@ public class AstBuilder {
         FileUtil.addFromCsv("src/lib/bonus.csv", valenceMap);
         FileUtil.addFromCsv("src/lib/afinn.csv", valenceMap);
 
-        actNum = RomanNumeral.ONE;
-        lineNum = RomanNumeral.ONE;
-        sceneNum = RomanNumeral.ONE;
-        statementNum = RomanNumeral.ONE;
+        actNum = 1;
+        lineNum = 1;
+        sceneNum = 1;
+        statementNum = 1;
 
         cast = new HashMap<>();
         for (var playerDecl : pc.dramatis_personae().character_decl()) {
@@ -89,13 +89,13 @@ public class AstBuilder {
             }
         }
 
-        Map<RomanNumeral, Act> acts = new HashMap<>();
+        Map<Long, Act> acts = new HashMap<>();
 
         for (ActContext actCtx : pc.act()) {
             try {
                 Act act = buildAct(actCtx);
                 acts.put(actNum, act);
-                actNum = actNum.plusOne();
+                actNum++;
             } catch (ParseException e) {
                 throw new AstException(e.getMessage());
             }
@@ -108,12 +108,12 @@ public class AstBuilder {
         String numeralTxt = actCtx.act_decl().ROMAN_NUMERAL().getText();
         verify(actNum, numeralTxt, "Act");
 
-        Map<RomanNumeral, Scene> scenes = new HashMap<>();
-        sceneNum = RomanNumeral.ONE;
+        Map<Long, Scene> scenes = new HashMap<>();
+        sceneNum = 1;
         for (SceneContext sceneCtx : actCtx.scene()) {
             Scene scene = buildScene(sceneCtx);
             scenes.put(sceneNum,scene );
-            sceneNum = sceneNum.plusOne();
+            sceneNum++;
         }
 
         return new Act(scenes);
@@ -125,27 +125,27 @@ public class AstBuilder {
 
         List<Line> lines = new ArrayList<>();
         
-        lineNum = RomanNumeral.ONE;
+        lineNum = 1;
         for (LineContext lineCtx : sceneCtx.line()) {
             lines.add(buildLine(lineCtx));
-            lineNum = lineNum.plusOne();
+            lineNum++;
         }
-        lineNum = RomanNumeral.blank();
+        lineNum = 1;
         return new Scene(lines);
     }
 
     private static Line buildLine(LineContext lineCtx) {
         List<Statement> stmts = new ArrayList<>();
         Player speaker = null;
-        Location loc = getCurrentLoc();
+        long loc = getCurrentLoc();
 
-        statementNum = RomanNumeral.ONE;
+        statementNum = 1;
         switch (lineCtx) {
             case DialogueLineContext dlc -> {
                 speaker = buildPlayer(dlc.words(), loc, true);
                 for (SentenceContext sentence : dlc.sentence()) {
                     stmts.add(buildDialogue(sentence, speaker));
-                    statementNum = statementNum.plusOne();
+                    statementNum++;
                 }
             }
             case EnterLineContext elc -> {
@@ -173,7 +173,7 @@ public class AstBuilder {
             default -> throw new InvalidElementException(lineCtx.getText(), LineContext.class);
         };
 
-        statementNum = RomanNumeral.blank();
+        statementNum = 1;
         return new Line(stmts, speaker);
     }
 
@@ -219,8 +219,8 @@ public class AstBuilder {
             case GotoActSentenceContext gta -> {
                 String numString = gta.ROMAN_NUMERAL().getText();
                 try {
-                    RomanNumeral actNum = new RomanNumeral(numString);
-                    Location loc = new Location(actNum, RomanNumeral.ONE, RomanNumeral.ONE, RomanNumeral.ONE);
+                    long actNum = new RomanNumeral(numString).longVal();
+                    long loc = LocationMaker.make(actNum, 1, 1, 1);
                     yield new Dialogue.GoToStatement(loc);
                 } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
@@ -229,8 +229,8 @@ public class AstBuilder {
             case GotoSceneSentenceContext gts -> {
                 String numString = gts.ROMAN_NUMERAL().getText();
                 try {
-                    RomanNumeral sceneNum = new RomanNumeral(numString);
-                    Location loc = new Location(actNum, sceneNum, RomanNumeral.ONE, RomanNumeral.ONE);
+                    long sceneNum = new RomanNumeral(numString).longVal();
+                    long loc = LocationMaker.make(actNum, sceneNum, 1, 1);
                     yield new Dialogue.GoToStatement(loc);
                 } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
@@ -239,8 +239,8 @@ public class AstBuilder {
             case GetTheeActSentenceContext gta -> {
                 String numString = gta.ROMAN_NUMERAL().getText();
                 try {
-                    RomanNumeral actNum = new RomanNumeral(numString);
-                    Location loc = new Location(actNum, RomanNumeral.ONE, RomanNumeral.ONE, RomanNumeral.ONE);
+                    long actNum = new RomanNumeral(numString).longVal();
+                    long loc = LocationMaker.make(actNum, 1, 1, 1);
                     yield new Dialogue.GetTheeStatement(loc);
                 } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
@@ -249,8 +249,8 @@ public class AstBuilder {
             case GetTheeSceneSentenceContext gts -> {
                 String numString = gts.ROMAN_NUMERAL().getText();
                 try {
-                    RomanNumeral sceneNum = new RomanNumeral(numString);
-                    Location loc = new Location(actNum, sceneNum, RomanNumeral.ONE, RomanNumeral.ONE);
+                    long sceneNum = new RomanNumeral(numString).longVal();
+                    long loc = LocationMaker.make(actNum, sceneNum, 1, 1);
                     yield new Dialogue.GetTheeStatement(loc);
                 } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
@@ -263,7 +263,7 @@ public class AstBuilder {
         };
     }
 
-    private static Expression buildExp(IntegerContext integer, Location loc) {
+    private static Expression buildExp(IntegerContext integer, long loc) {
         return switch (integer) {
             case BinaryOpExpressionContext aec -> {
                 BinOp op = BinOp.convertBinary(aec.binary_op(), loc);
@@ -295,7 +295,7 @@ public class AstBuilder {
         };
     }
 
-    private static Player buildPlayer(WordsContext ctx, Location loc, boolean onstage) {
+    private static Player buildPlayer(WordsContext ctx, long loc, boolean onstage) {
         String name = ctx.getText();
         Player player = cast.get(name);
         if (player == null) {
@@ -325,13 +325,18 @@ public class AstBuilder {
         return (long) (valence * Math.pow(2, numAdjectives));
     }
 
-    private static Location getCurrentLoc() {
-        return new Location(actNum, sceneNum, lineNum, statementNum);
+    private static long getCurrentLoc() {
+        return LocationMaker.make(actNum, sceneNum, lineNum, statementNum);
     }
 
-    private static void verify(RomanNumeral expected, String actual, String whatAmIVerifying) {
-        if (!expected.stringVal().equals(actual)) {
-            throw new AstException("Expected "+whatAmIVerifying+" numeral "+expected+" but found "+actual);
+    private static void verify(long expected, String actual, String whatAmIVerifying) {
+        try {
+            long actualNum = new RomanNumeral(actual).longVal();
+            if (expected != actualNum) {
+                throw new AstException("Expected "+whatAmIVerifying+" numeral "+expected+" but found "+actual);
+            }
+        } catch (ParseException e) {
+            throw new AstException("Invalid roman numeral "+actual);
         }
     }
 

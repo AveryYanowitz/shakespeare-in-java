@@ -1,10 +1,8 @@
 package com.compilers.edu.exceptions;
 
-import com.compilers.edu.util.Location;
-
 public class AstException extends RuntimeException {
-    public AstException(String message, Location location) {
-		super(message + " at " + location);
+    public AstException(String message, long loc) {
+		super(message + " at " + loc);
 	}
 
     public AstException(String message) {
