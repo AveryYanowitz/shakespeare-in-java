@@ -42,17 +42,16 @@ public class Interpreter {
     }
 
     private long interpretScene(Scene scene) {
-        long lineNum = LocationMaker.line(location) - 1;
+        long lineNum = LocationMaker.line(location);
         List<Line> lines = scene.lines();
-        for (int i = (int) (lineNum); i < lines.size(); i++) {
+        for (int i = (int) lineNum - 1; i < lines.size(); i++) {
             Line line = lines.get(i);
-            location = LocationMaker.withLine(location, lineNum);
+            location = LocationMaker.withLine(location, i + 1);
             AUTHOR.saveUpdates();
             long nextLoc = interpretLine(line);
             if (nextLoc != -1) {
                 return nextLoc;
             }
-            lineNum++;
         }
         return play.nextScene(location);
     }
@@ -194,9 +193,9 @@ public class Interpreter {
             }
             case StageDirection.Curtains _ -> {
                 try {
-                    long retVal = AUTHOR.getVal();
+                    long retLoc = AUTHOR.getVal();
                     AUTHOR.recall();
-                    yield retVal;
+                    yield retLoc;
                 } catch (Exception e) {
                     throw new StagingException("Curtain call without anywhere to go next!", location);
                 }

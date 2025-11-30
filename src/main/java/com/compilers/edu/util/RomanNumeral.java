@@ -16,7 +16,7 @@ public record RomanNumeral (long longVal, String stringVal) implements Comparabl
             throw new IllegalArgumentException("Cannot instantiate zero-numeral; use RomanNumeral.blank() instead");
         }
         if (longVal < 0 || longVal > MAX_VALUE) {
-            throw new IllegalArgumentException("Value "+longVal+"is out of range [0 - 3999]");
+            throw new IllegalArgumentException("Value "+longVal+"is out of range 0 to 3999 (inclusive)");
         }
         String s = _f.format(longVal);
         this(longVal, s);

@@ -5,7 +5,7 @@ public class LocationMaker {
     public static final long FIRST = make(1, 1, 1, 1);
 
     public static long make(long act, long scene, long line, long statement) {
-        // Conceptually, I'm storing this value as a 4-digit number in base 3999, 
+        // Conceptually, I'm storing this value as a 4-digit number in base 4000, 
         // where each digit is one of the RomanNumerals. (It has to be a `long`
         // because `int` isn't big enough.)
         
