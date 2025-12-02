@@ -7,6 +7,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.antlr.v4.runtime.tree.TerminalNode;
 
@@ -83,7 +85,7 @@ public class AstBuilder {
 
         cast = new HashMap<>();
         for (var playerDecl : pc.dramatis_personae().character_decl()) {
-            String name = playerDecl.words().getText();
+            String name = joinWithSpaces(playerDecl.words());
             try {
                 cast.put(name, new Player(name));
             } catch (IllegalArgumentException e) {
@@ -318,7 +320,7 @@ public class AstBuilder {
     }
 
     private static Player buildPlayer(WordsContext ctx, long loc, boolean onstage) {
-        String name = ctx.getText();
+        String name = joinWithSpaces(ctx);
         Player player = cast.get(name);
         if (player == null) {
             throw new AstException("Undeclared player "+name, loc);
@@ -349,6 +351,12 @@ public class AstBuilder {
 
     private static long getCurrentLoc() {
         return LocationMaker.make(actNum, sceneNum, lineNum, statementNum);
+    }
+
+    private static String joinWithSpaces(WordsContext ctx) {
+        Stream<TerminalNode> nodeStream = ctx.WORD().stream();
+        return nodeStream.map(TerminalNode::getText)
+                .collect(Collectors.joining(" "));
     }
 
     private static void verify(long expected, String actual, String whatAmIVerifying) {
