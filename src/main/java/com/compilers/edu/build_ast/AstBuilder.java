@@ -285,7 +285,7 @@ public class AstBuilder {
                     long actLong = new RomanNumeral(numString).longVal();
                     long actLoc = LocationMaker.make(actLong, 1, 1, 1);
                     yield new Expression.FunctionCallExpression(actLoc);
-                } catch (Exception e) {
+                } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
                 }            
             }
@@ -295,7 +295,7 @@ public class AstBuilder {
                     long sceneLong = new RomanNumeral(numString).longVal();
                     long sceneLoc = LocationMaker.make(actNum, sceneLong, 1, 1);
                     yield new Expression.FunctionCallExpression(sceneLoc);
-                } catch (Exception e) {
+                } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
                 }
             }

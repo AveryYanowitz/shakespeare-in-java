@@ -9,11 +9,13 @@ import com.compilers.edu.ast.dramatic_structure.Scene;
 import com.compilers.edu.ast.elements.Dialogue;
 import com.compilers.edu.ast.elements.Expression;
 import com.compilers.edu.ast.elements.Expression.BinaryExpression;
+import com.compilers.edu.ast.elements.Expression.FunctionCallExpression;
 import com.compilers.edu.ast.elements.Expression.LiteralExpression;
 import com.compilers.edu.ast.elements.Expression.PlayerExpression;
 import com.compilers.edu.ast.elements.Expression.PronounExpression;
 import com.compilers.edu.ast.elements.Expression.UnaryExpression;
 import com.compilers.edu.ast.elements.StageDirection;
+import com.compilers.edu.exceptions.InterpretationException;
 import com.compilers.edu.exceptions.StagingException;
 import com.compilers.edu.util.Author;
 import com.compilers.edu.util.LocationMaker;
@@ -40,7 +42,7 @@ public class Interpreter {
     }
 
     private long interpretScene(long sceneLoc) {
-        Scene scene = play.sceneAt(location);
+        Scene scene = play.sceneAt(sceneLoc);
         long lineNum = LocationMaker.line(location);
         List<Line> lines = scene.lines();
         for (int i = (int) lineNum - 1; i < lines.size(); i++) {
@@ -145,12 +147,12 @@ public class Interpreter {
             case UnaryExpression une -> {
                 long operand = interpExp(une.operand(), speaker);
                 yield switch (une.op()) {
-                    case SQUARE -> operand * operand; // this is what Math.pow does anyway, may as well skip the call
+                    case SQUARE -> operand * operand;
                     case ROOT -> (long) Math.sqrt(operand);
                     case CUBE -> (long) Math.pow(operand, 3);
                     case TWICE -> operand * 2;
                     case THRICE -> operand * 3;
-                    case SPAWN -> throw new IllegalArgumentException("Unexpected value: " + une.op()); // TODO
+                    case SPAWN -> interpExp(une.operand(), speaker);
                 };
             }
             case BinaryExpression bin -> {
@@ -165,13 +167,27 @@ public class Interpreter {
                 };
             }
             case PronounExpression prn -> {
+                if (speaker == null) {
+                    throw new InterpretationException("Pronoun was null", location);
+                }
                 if (prn.firstPerson()) {
                     yield speaker.getVal();
                 }
                 yield stage.getOther(speaker, location).getVal();
             }
             case PlayerExpression plr -> plr.player().getVal();
-            default -> -1; // TODO 
+            case FunctionCallExpression fce -> {
+                AUTHOR.setVal(location);
+
+                long oldLine = LocationMaker.line(location);
+                location = LocationMaker.withLine(location, 1);
+                interpretScene(fce.loc());
+                location = LocationMaker.withLine(location, oldLine);
+
+                long returnVal = AUTHOR.getVal();
+                AUTHOR.recall();
+                yield returnVal;
+            }
         };
     }
 
@@ -192,7 +208,16 @@ public class Interpreter {
                 stage.removeAll();
                 yield -1;
             }
-            case StageDirection.ExitPursued _ -> throw new UnsupportedOperationException(); // TODO
+            case StageDirection.ExitPursued (Expression returnVal) -> {
+                try {
+                    long retLoc = AUTHOR.getVal();
+                    AUTHOR.recall();
+                    AUTHOR.setVal(interpExp(returnVal, null));
+                    yield retLoc;
+                } catch (Exception e) {
+                    throw new StagingException("Curtain call without anywhere to go next!", location);
+                }
+            }
             case StageDirection.Curtains _ -> {
                 try {
                     long retLoc = AUTHOR.getVal();

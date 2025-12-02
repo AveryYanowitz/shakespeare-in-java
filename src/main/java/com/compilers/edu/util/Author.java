@@ -27,6 +27,10 @@ public class Author extends Player {
         return _stack.peek();
     }
 
+    public int size() {
+        return _stack.size();
+    }
+
     @Override
     public void setVal(long newVal) {
         _stack.push(newVal);
@@ -42,9 +46,8 @@ public class Author extends Player {
     public void recall() throws StagingException {
         try {
             _stack.pop();
-            // _updates++;
         } catch (EmptyStackException e) {
-            throw new StagingException("Curtain call with no return value", -1);
+            throw new StagingException("Author stack is empty!", -1);
         }
     }
     
