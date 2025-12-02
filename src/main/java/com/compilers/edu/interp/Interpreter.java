@@ -1,6 +1,7 @@
 package com.compilers.edu.interp;
 
 import java.io.IOException;
+import java.util.EmptyStackException;
 import java.util.List;
 
 import com.compilers.edu.ast.dramatic_structure.Play;
@@ -53,7 +54,7 @@ public class Interpreter {
     }
 
     private void interpretUntilReturn() {
-        boolean endOfBlock;
+        boolean isReturnStmt;
         do {            
             long thisLoc = AUTHOR.getVal();    
             if (thisLoc == -1) {
@@ -63,7 +64,7 @@ public class Interpreter {
             Player speaker = play.lineAt(thisLoc).speaker();
             Statement stmt = play.statementAt(thisLoc);
 
-            endOfBlock = switch (stmt) {
+            isReturnStmt = switch (stmt) {
                 case Dialogue dialogue        -> interpretDialogue(dialogue, speaker);
                 case StageDirection direction -> interpretDirection(direction);
             };
@@ -73,7 +74,7 @@ public class Interpreter {
             //     endOfBlock = true;
             // } TODO
 
-        } while (AUTHOR.size() > 0);
+        } while (!isReturnStmt && AUTHOR.size() > 0);
     }
 
     private boolean interpretDialogue(Dialogue dialogue, Player speaker) {
@@ -161,7 +162,7 @@ public class Interpreter {
                 try {
                     AUTHOR.replaceTop(interpExp(returnVal, null));
                     return true;
-                } catch (Exception e) {
+                } catch (EmptyStackException e) {
                     throw new StagingException("Exiting while pursued, with nowhere to go next!", location);
                 }
             }
