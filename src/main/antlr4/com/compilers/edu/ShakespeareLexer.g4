@@ -49,6 +49,7 @@ MOD    : R E M A I N D E R;
 SQUARE : S Q U A R E;
 CUBE   : C U B E;
 ROOT   : S Q U A R E    WS    R O O T;
+SPAWN  : S P A W N ;
 
 // Comparison
 IFSO  : I F    WS    S O   ;

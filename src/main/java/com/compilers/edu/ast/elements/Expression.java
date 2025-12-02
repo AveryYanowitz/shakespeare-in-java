@@ -14,4 +14,6 @@ public sealed interface Expression {
 
     record PlayerExpression(Player player) implements Expression {}
 
+    record FunctionCallExpression(long loc) implements Expression {}
+
 }

@@ -12,6 +12,7 @@ import org.antlr.v4.runtime.tree.TerminalNode;
 
 import com.compilers.edu.ShakespeareParser;
 import com.compilers.edu.ShakespeareParser.ActContext;
+import com.compilers.edu.ShakespeareParser.ActExpressionContext;
 import com.compilers.edu.ShakespeareParser.BinaryOpExpressionContext;
 import com.compilers.edu.ShakespeareParser.CharInputSentenceContext;
 import com.compilers.edu.ShakespeareParser.CharOutputSentenceContext;
@@ -39,6 +40,7 @@ import com.compilers.edu.ShakespeareParser.PersonExpressionContext;
 import com.compilers.edu.ShakespeareParser.PopSentenceContext;
 import com.compilers.edu.ShakespeareParser.PushSentenceContext;
 import com.compilers.edu.ShakespeareParser.SceneContext;
+import com.compilers.edu.ShakespeareParser.SceneExpressionContext;
 import com.compilers.edu.ShakespeareParser.SentenceContext;
 import com.compilers.edu.ShakespeareParser.UnaryOpExpressionContext;
 import com.compilers.edu.ShakespeareParser.VarAssignmentSentenceContext;
@@ -265,6 +267,7 @@ public class AstBuilder {
 
     private static Expression buildExp(IntegerContext integer, long loc) {
         return switch (integer) {
+            case ZeroExpressionContext _ -> new Expression.LiteralExpression(0);
             case BinaryOpExpressionContext aec -> {
                 BinOp op = BinOp.convertBinary(aec.binary_op(), loc);
                 Expression left = buildExp(aec.integer(0), loc);
@@ -276,8 +279,27 @@ public class AstBuilder {
                 UnaryOp expType = UnaryOp.convertUnary(aec.unary_op(), loc);
                 yield new Expression.UnaryExpression(left, expType);
             }
+            case ActExpressionContext acec -> {
+                String numString = acec.ROMAN_NUMERAL().getText();
+                try {
+                    long actLong = new RomanNumeral(numString).longVal();
+                    long actLoc = LocationMaker.make(actLong, 1, 1, 1);
+                    yield new Expression.FunctionCallExpression(actLoc);
+                } catch (Exception e) {
+                    throw new InvalidElementException(numString, RomanNumeral.class);
+                }            
+            }
+            case SceneExpressionContext sec -> {
+                String numString = sec.ROMAN_NUMERAL().getText();
+                try {
+                    long sceneLong = new RomanNumeral(numString).longVal();
+                    long sceneLoc = LocationMaker.make(actNum, sceneLong, 1, 1);
+                    yield new Expression.FunctionCallExpression(sceneLoc);
+                } catch (Exception e) {
+                    throw new InvalidElementException(numString, RomanNumeral.class);
+                }
+            }
             case PersonExpressionContext pec -> new Expression.PronounExpression(pec.person() instanceof FirstPersonContext);
-            case ZeroExpressionContext _ -> new Expression.LiteralExpression(0);
             case ConstantExpressionContext cec -> {
                 List<TerminalNode> words = cec.words().WORD();
                 words.addAll(0, cec.words().THE());

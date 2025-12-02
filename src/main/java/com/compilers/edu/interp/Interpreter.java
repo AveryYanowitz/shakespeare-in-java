@@ -34,14 +34,13 @@ public class Interpreter {
     }
 
     public void interpret() throws IOException {
-        Scene scene = null;
         do {
-            scene = play.sceneAt(location);
-            location = interpretScene(scene);
+            location = interpretScene(location);
         } while (location > -1);
     }
 
-    private long interpretScene(Scene scene) {
+    private long interpretScene(long sceneLoc) {
+        Scene scene = play.sceneAt(location);
         long lineNum = LocationMaker.line(location);
         List<Line> lines = scene.lines();
         for (int i = (int) lineNum - 1; i < lines.size(); i++) {
@@ -150,7 +149,8 @@ public class Interpreter {
                     case ROOT -> (long) Math.sqrt(operand);
                     case CUBE -> (long) Math.pow(operand, 3);
                     case TWICE -> operand * 2;
-                    case THRICE -> operand * 3; 
+                    case THRICE -> operand * 3;
+                    case SPAWN -> throw new IllegalArgumentException("Unexpected value: " + une.op()); // TODO
                 };
             }
             case BinaryExpression bin -> {
@@ -171,19 +171,20 @@ public class Interpreter {
                 yield stage.getOther(speaker, location).getVal();
             }
             case PlayerExpression plr -> plr.player().getVal();
+            default -> -1; // TODO 
         };
     }
 
     private long interpretDirection(StageDirection direction) {
         return switch (direction) {
-            case StageDirection.Enter enter -> {
-                for (Player player : enter.entering()) {
+            case StageDirection.Enter (List<Player> entering) -> {
+                for (Player player : entering) {
                     stage.add(player, location);
                 }
                 yield -1;
             }
-            case StageDirection.Exit exit -> {
-                Player player = exit.exiting();
+            case StageDirection.Exit (Player exiting) -> {
+                Player player = exiting;
                 stage.remove(player, location);
                 yield -1;
             }
@@ -191,6 +192,7 @@ public class Interpreter {
                 stage.removeAll();
                 yield -1;
             }
+            case StageDirection.ExitPursued _ -> throw new UnsupportedOperationException(); // TODO
             case StageDirection.Curtains _ -> {
                 try {
                     long retLoc = AUTHOR.getVal();
@@ -200,7 +202,6 @@ public class Interpreter {
                     throw new StagingException("Curtain call without anywhere to go next!", location);
                 }
             }
-            default -> throw new UnsupportedOperationException(); // TODO: add ExitPursued
         };
     }    
 }
