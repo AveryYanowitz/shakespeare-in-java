@@ -30,6 +30,10 @@ public class LocationMaker {
     }
 
     public static long withAct(long original, long newAct) {
+        if (original < 1) {
+            return -1;
+        }
+
         long stmt = original % BASE;
         original /= BASE;
         long line = original % BASE;
@@ -41,6 +45,10 @@ public class LocationMaker {
     }
 
     public static long withScene(long original, long newScene) {
+        if (original < 1) {
+            return -1;
+        }
+
         long stmt = original % BASE;
         original /= BASE;
         long line = original % BASE;
@@ -52,6 +60,10 @@ public class LocationMaker {
     }
 
     public static long withLine(long original, long newLine) {
+        if (original < 1) {
+            return -1;
+        }
+
         long stmt = original % BASE;
         original /= BASE;
         original /= BASE;
@@ -63,6 +75,10 @@ public class LocationMaker {
     }
 
     public static long withStatement(long original, long newStatement) {
+        if (original < 1) {
+            return -1;
+        }
+        
         original /= BASE;
         long line = original % BASE;
         original /= BASE;
@@ -97,7 +113,7 @@ public class LocationMaker {
 
     public static final String toString(long l) {
         if (l < 0) {
-            return "null";
+            return "[no location found]";
         }
         RomanNumeral stmt = new RomanNumeral(l % BASE);
         l /= BASE;

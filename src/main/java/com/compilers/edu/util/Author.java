@@ -7,19 +7,8 @@ import com.compilers.edu.exceptions.StagingException;
 public class Author extends Player {
     public static final Author INSTANCE = new Author();
     
-    private int _updates, _cache;
     private Author() {
         super("William", true);
-        _updates = _cache = 0;
-        _current = -1;
-    }
-
-    public void saveUpdates() {
-        _cache = _updates;
-    }
-
-    public boolean updatedSinceSave() {
-        return _updates > _cache;
     }
 
     @Override
@@ -34,7 +23,6 @@ public class Author extends Player {
     @Override
     public void setVal(long newVal) {
         _stack.push(newVal);
-        _updates++;
     }
 
     @Override

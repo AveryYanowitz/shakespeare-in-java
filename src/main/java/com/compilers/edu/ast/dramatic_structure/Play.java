@@ -2,10 +2,24 @@ package com.compilers.edu.ast.dramatic_structure;
 
 import java.util.Map;
 
+import com.compilers.edu.ast.elements.Statement;
 import com.compilers.edu.util.LocationMaker;
 import com.compilers.edu.util.Player;
 
 public record Play(Map<String, Player> cast, Map<Long, Act> script) {
+
+    public Statement statementAt(long loc) {
+        Line line = lineAt(loc);
+        if (line == null) {
+            return null;
+        }
+
+        int stmtInt = (int) LocationMaker.statement(loc);
+        if (stmtInt > line.stmts().size()) {
+            return null;
+        }
+        return line.stmts().get(stmtInt - 1);
+    }
 
     public Line lineAt(long loc) {
         Scene scene = sceneAt(loc);
@@ -14,6 +28,9 @@ public record Play(Map<String, Player> cast, Map<Long, Act> script) {
         }
 
         int lineInt = (int) LocationMaker.line(loc);
+        if (lineInt > scene.lines().size()) {
+            return null;
+        }
         return scene.lines().get(lineInt - 1);
     }
 
@@ -27,13 +44,25 @@ public record Play(Map<String, Player> cast, Map<Long, Act> script) {
         return act.scenes().get(scene);
     }
 
+    public long nextStatement(long loc) {
+        // TODO: rename this and LocationMaker.withStatement to say Stmt instead of Statement
+        long stmt = LocationMaker.statement(loc);
+
+        // Check if next statement exists
+        long nextStmt = LocationMaker.withStatement(loc, stmt + 1);
+        if (statementAt(nextStmt) != null) {
+            return nextStmt;
+        }
+
+        long lineLoc = nextLine(loc);
+        return LocationMaker.withStatement(lineLoc, 1);
+    }
+
     public long nextLine(long loc) {
-        long act   = LocationMaker.act(loc);
-        long scene = LocationMaker.scene(loc);
         long line  = LocationMaker.line(loc);
 
         // Check if next line exists
-        long nextLine = LocationMaker.fromLine(act, scene, line + 1);
+        long nextLine = LocationMaker.withLine(loc, line + 1);
         if (lineAt(nextLine) != null) {
             return nextLine;
         }
