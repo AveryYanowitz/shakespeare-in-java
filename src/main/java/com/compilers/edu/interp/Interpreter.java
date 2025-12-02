@@ -45,15 +45,21 @@ public class Interpreter {
     }
 
     public void interpret() throws IOException {
+        long authorVal;
         do {
-            interpretBlock();
-        } while (AUTHOR.getVal() > -1);
+            interpretUntilReturn();
+            authorVal = AUTHOR.getVal();
+        } while (authorVal > -1);
     }
 
-    private void interpretBlock() {
+    private void interpretUntilReturn() {
         boolean endOfBlock;
         do {            
             long thisLoc = AUTHOR.getVal();    
+            if (thisLoc == -1) {
+                break;
+            }
+            
             Player speaker = play.lineAt(thisLoc).speaker();
             Statement stmt = play.statementAt(thisLoc);
 
@@ -62,30 +68,27 @@ public class Interpreter {
                 case StageDirection direction -> interpretDirection(direction);
             };
 
-            long nextLoc = AUTHOR.getVal();
-            if (!LocationMaker.sameScene(thisLoc, nextLoc)) {
-                endOfBlock = true;
-            }
+            // long nextLoc = AUTHOR.getVal();
+            // if (!LocationMaker.sameScene(thisLoc, nextLoc)) {
+            //     endOfBlock = true;
+            // } TODO
 
-        } while (!endOfBlock);
+        } while (AUTHOR.size() > 0);
     }
 
     private boolean interpretDialogue(Dialogue dialogue, Player speaker) {
         long location = AUTHOR.getVal();
         
         Player partner = stage.getOther(speaker, location);
-        boolean endOfBlock = false;
         switch (dialogue) {
             case Dialogue.GetTheeStatement gth -> {
                 AUTHOR.setVal(gth.loc());
-                interpretBlock();
+                interpretUntilReturn();
                 AUTHOR.recall();
-                endOfBlock = true;
             }
             case Dialogue.GoToStatement gts -> {
-                AUTHOR.recall();
-                AUTHOR.setVal(gts.loc());
-                return true;
+                AUTHOR.replaceTop(gts.loc());
+                return false;
             }
             case Dialogue.ConditionalStatement cond -> {
                 if (globalBool == cond.executeIfTrue()) {
@@ -133,14 +136,14 @@ public class Interpreter {
             }
         }
 
-        AUTHOR.recall();
-        AUTHOR.setVal(play.nextStatement(location));
-        return endOfBlock;
+        long nextLoc = play.nextStatement(location);
+        AUTHOR.replaceTop(nextLoc);
+        return false;
     }
 
     private boolean interpretDirection(StageDirection direction) {
         long location = AUTHOR.getVal();
-        boolean endOfBlock = false;
+        boolean isReturnStmt = false;
         
         switch (direction) {
             case StageDirection.Enter (List<Player> entering) -> {
@@ -153,11 +156,10 @@ public class Interpreter {
                 stage.remove(player, location);
             }
             case StageDirection.Exeunt _ -> stage.removeAll();
-            case StageDirection.Curtains _ -> endOfBlock = true;
+            case StageDirection.Curtains _ -> isReturnStmt = true;
             case StageDirection.ExitPursued (Expression returnVal) -> {
                 try {
-                    AUTHOR.recall();
-                    AUTHOR.setVal(interpExp(returnVal, null));
+                    AUTHOR.replaceTop(interpExp(returnVal, null));
                     return true;
                 } catch (Exception e) {
                     throw new StagingException("Exiting while pursued, with nowhere to go next!", location);
@@ -165,9 +167,8 @@ public class Interpreter {
             }
         }
 
-        AUTHOR.recall();
-        AUTHOR.setVal(play.nextStatement(location));
-        return endOfBlock;
+        AUTHOR.replaceTop(play.nextStatement(location));
+        return isReturnStmt;
     }    
 
     private long interpExp(Expression value, Player speaker) {
@@ -208,7 +209,7 @@ public class Interpreter {
             case FunctionCallExpression fce -> {
                 AUTHOR.setVal(fce.loc());
 
-                interpretBlock();
+                interpretUntilReturn();
 
                 long returnVal = AUTHOR.getVal();
                 AUTHOR.recall(); // remove return value from stack

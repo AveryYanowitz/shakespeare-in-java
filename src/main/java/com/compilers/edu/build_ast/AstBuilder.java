@@ -306,11 +306,12 @@ public class AstBuilder {
                 List<TerminalNode> words = cec.words().WORD();
                 words.addAll(0, cec.words().THE());
 
-                String lastWord = words.getLast().getText();
-                if (cast.containsKey(lastWord)) {
-                    yield new Expression.PlayerExpression(cast.get(lastWord));
+                String asString = joinWithSpaces(cec.words());
+                if (cast.containsKey(asString)) {
+                    yield new Expression.PlayerExpression(cast.get(asString));
                 }
-
+                
+                String lastWord = words.getLast().getText();
                 int valence = valenceOf(lastWord);
                 long val = evalLiteral(words, valence);
                 yield new Expression.LiteralExpression(val);

@@ -124,8 +124,8 @@ public class LocationMaker {
     }
 
     public static final String toString(long l) {
-        if (l < 0) {
-            return "[no location found]";
+        if (l < FIRST) {
+            return Long.toString(l);
         }
         RomanNumeral stmt = new RomanNumeral(l % BASE);
         l /= BASE;

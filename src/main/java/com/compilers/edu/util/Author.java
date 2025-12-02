@@ -38,5 +38,11 @@ public class Author extends Player {
             throw new StagingException("Author stack is empty!", -1);
         }
     }
+
+    public long replaceTop(long newVal) {
+        long oldValue = _stack.pop();
+        _stack.push(newVal);
+        return oldValue;
+    }
     
 }
