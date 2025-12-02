@@ -1,8 +1,9 @@
 package com.compilers.edu.util;
 
-import java.util.EmptyStackException;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.NoSuchElementException;
 import java.util.Set;
-import java.util.Stack;
 
 import com.compilers.edu.exceptions.InvalidElementException;
 import com.compilers.edu.file_reading.FileUtil;
@@ -11,7 +12,7 @@ public class Player implements Comparable<Player> {
     private static Set<String> validPlyrs = FileUtil.getLineSetOrNone("allchars.txt");
     protected boolean _onstage;
     protected String _name;
-    protected Stack<Long> _stack;
+    protected Deque<Long> _stack;
     protected long _current;
     
     public Player(String name) {
@@ -24,7 +25,7 @@ public class Player implements Comparable<Player> {
     Player(String name, boolean initOnstage) {
         _name = name;
         _onstage = initOnstage;
-        _stack = new Stack<>();
+        _stack = new ArrayDeque<>();
     }
 
     public void enter() {
@@ -53,7 +54,7 @@ public class Player implements Comparable<Player> {
         _stack.push(_current);
     }
 
-    public void recall() throws EmptyStackException {
+    public void recall() throws NoSuchElementException {
         _current = _stack.pop();
     }
 

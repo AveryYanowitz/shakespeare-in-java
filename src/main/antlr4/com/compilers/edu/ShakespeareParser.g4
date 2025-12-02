@@ -4,8 +4,7 @@ options {
 	tokenVocab=ShakespeareLexer;
 }
 
-play  : title dramatis_personae act+ EOF 
-		| line+ EOF;
+play  : title dramatis_personae act+ EOF ;
 title : comment STMT_END				 ;
 
 // Dramatis Personae
@@ -51,19 +50,18 @@ iff		  : IFSO  # IfSoExpression
 		  ;
 
 // Expressions
-integer   : ZERO      					   # ZeroExpression
-		  | binary_op integer AND integer  # BinaryOpExpression
-		  | unary_op integer			   # UnaryOpExpression
-		  | person					 	   # PersonExpression
-		  | words						   # ConstantExpression
-		  | ACT ROMAN_NUMERAL			   # ActExpression
-		  | SCENE ROMAN_NUMERAL			   # SceneExpression
+integer   : ZERO      					     # ZeroExpression
+		  | binary_op integer AND integer    # BinaryOpExpression
+		  | unary_op integer			     # UnaryOpExpression
+		  | person					 	     # PersonExpression
+		  | words						     # ConstantExpression
+		  | THE SPAWN OF ACT ROMAN_NUMERAL   # ActExpression
+		  | THE SPAWN OF SCENE ROMAN_NUMERAL # SceneExpression
 		  ;
 
 unary_op  : THE SQUARE OF  		      	   # SquareExpression
 		  | THE CUBE OF    		      	   # CubeExpression
 		  | THE ROOT OF    		      	   # RootExpression
-		  | THE SPAWN OF 				   # CallExpression
 		  | TWICE         		      	   # TwiceExpression
 		  | THRICE         		     	   # ThriceExpression
 		  ;

@@ -3,7 +3,6 @@ package com.compilers.edu.interp;
 import java.io.IOException;
 import java.util.List;
 
-import com.compilers.edu.ast.dramatic_structure.Line;
 import com.compilers.edu.ast.dramatic_structure.Play;
 import com.compilers.edu.ast.elements.Dialogue;
 import com.compilers.edu.ast.elements.Expression;
@@ -26,16 +25,15 @@ public class Interpreter {
     private final Play play;
     private boolean globalBool;
     /** The only time AUTHOR can have setVal() or recall() 
-     * called on it are in interpretDialogue and function calls:
+     * called on it are in interpretDialogue, interpretStageDirection,
+     * and function calls:
      * 
      * <p> 1. Procedure calls [should set, recall, step 3]
      * <p> 2. Go-tos [should recall, set, return]
-     * <p> 3. ALL cases [should end with recall, set]
-     * 
-     * <p> -----
-     * 
-     * <p> 4. Function calls [should set, step 5, recall, recall]
-     * <p> 5. Exit-pursued [should set]
+     * <p> 3. ALL dialogue [should end with recall, set]
+     * <p> 4. Function calls [should set, step 5, recall]
+     * <p> 5. Exit-pursued [should recall, set, return]
+     * <p> 6. ALL stage directions [should end with recall, set]
      */
     private final Author AUTHOR = Author.INSTANCE;
 
@@ -48,57 +46,50 @@ public class Interpreter {
 
     public void interpret() throws IOException {
         do {
-            interpretScene();
+            interpretBlock();
         } while (AUTHOR.getVal() > -1);
     }
 
-    private void interpretScene() {
-        long nextLoc = AUTHOR.getVal();
+    private void interpretBlock() {
+        boolean endOfBlock;
+        do {            
+            long thisLoc = AUTHOR.getVal();    
+            Player speaker = play.lineAt(thisLoc).speaker();
+            Statement stmt = play.statementAt(thisLoc);
 
-        Player speaker = play.lineAt(nextLoc).speaker();
-        Statement stmt = play.statementAt(nextLoc);
-        switch (stmt) {
-            case Dialogue dialogue        -> interpretDialogue(dialogue, speaker);
-            case StageDirection direction -> interpretDirection(direction);
-        }
-        
-    //     int lineIndex = (int) LocationMaker.line(sceneLoc) - 1;
-    //     List<Line> lines = scene.lines();
-    //     for (; lineIndex < lines.size(); lineIndex++) {
-    //         interpretLine(lines.get(lineIndex));
-    //     }
-    }
-
-    private void interpretLine(Line line) {
-        for (var stmt : line.stmts()) {
-            switch (stmt) {
-                case Dialogue dialogue        -> interpretDialogue(dialogue, line.speaker());
+            endOfBlock = switch (stmt) {
+                case Dialogue dialogue        -> interpretDialogue(dialogue, speaker);
                 case StageDirection direction -> interpretDirection(direction);
+            };
+
+            long nextLoc = AUTHOR.getVal();
+            if (!LocationMaker.sameScene(thisLoc, nextLoc)) {
+                endOfBlock = true;
             }
-            if (stmt instanceof Dialogue.GoToStatement) {
-                break;
-            }
-        }
+
+        } while (!endOfBlock);
     }
 
-    private void interpretDialogue(Dialogue dialogue, Player speaker) {
+    private boolean interpretDialogue(Dialogue dialogue, Player speaker) {
         long location = AUTHOR.getVal();
         
         Player partner = stage.getOther(speaker, location);
+        boolean endOfBlock = false;
         switch (dialogue) {
             case Dialogue.GetTheeStatement gth -> {
                 AUTHOR.setVal(gth.loc());
-                interpretScene();
+                interpretBlock();
                 AUTHOR.recall();
+                endOfBlock = true;
             }
             case Dialogue.GoToStatement gts -> {
                 AUTHOR.recall();
                 AUTHOR.setVal(gts.loc());
-                return;
+                return true;
             }
             case Dialogue.ConditionalStatement cond -> {
                 if (globalBool == cond.executeIfTrue()) {
-                    interpretDialogue(cond.thenDo(), speaker);
+                    return interpretDialogue(cond.thenDo(), speaker);
                 }
             }
             case Dialogue.NumberInStatement _ -> {
@@ -144,10 +135,13 @@ public class Interpreter {
 
         AUTHOR.recall();
         AUTHOR.setVal(play.nextStatement(location));
+        return endOfBlock;
     }
 
-    private void interpretDirection(StageDirection direction) {
+    private boolean interpretDirection(StageDirection direction) {
         long location = AUTHOR.getVal();
+        boolean endOfBlock = false;
+        
         switch (direction) {
             case StageDirection.Enter (List<Player> entering) -> {
                 for (Player player : entering) {
@@ -158,27 +152,22 @@ public class Interpreter {
                 Player player = exiting;
                 stage.remove(player, location);
             }
-            case StageDirection.Exeunt _ -> {
-                stage.removeAll();
-            }
+            case StageDirection.Exeunt _ -> stage.removeAll();
+            case StageDirection.Curtains _ -> endOfBlock = true;
             case StageDirection.ExitPursued (Expression returnVal) -> {
                 try {
+                    AUTHOR.recall();
                     AUTHOR.setVal(interpExp(returnVal, null));
+                    return true;
                 } catch (Exception e) {
-                    throw new StagingException("Curtain call without anywhere to go next!", location);
+                    throw new StagingException("Exiting while pursued, with nowhere to go next!", location);
                 }
-            }
-            case StageDirection.Curtains _ -> {
-                // try {
-                //     AUTHOR.recall();
-                // } catch (Exception e) {
-                //     throw new StagingException("Curtain call without anywhere to go next!", location);
-                // } TODO
             }
         }
 
         AUTHOR.recall();
         AUTHOR.setVal(play.nextStatement(location));
+        return endOfBlock;
     }    
 
     private long interpExp(Expression value, Player speaker) {
@@ -193,7 +182,6 @@ public class Interpreter {
                     case CUBE -> (long) Math.pow(operand, 3);
                     case TWICE -> operand * 2;
                     case THRICE -> operand * 3;
-                    case SPAWN -> interpExp(une.operand(), speaker);
                 };
             }
             case BinaryExpression bin -> {
@@ -220,14 +208,10 @@ public class Interpreter {
             case FunctionCallExpression fce -> {
                 AUTHOR.setVal(fce.loc());
 
-                long oldLine = LocationMaker.line(location);
-                location = LocationMaker.withLine(location, 1);
-                interpretScene();
-                location = LocationMaker.withLine(location, oldLine);
+                interpretBlock();
 
                 long returnVal = AUTHOR.getVal();
                 AUTHOR.recall(); // remove return value from stack
-                AUTHOR.recall(); // remove fce.loc() from stack
                 yield returnVal;
             }
         };

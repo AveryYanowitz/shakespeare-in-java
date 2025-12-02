@@ -1,6 +1,6 @@
 package com.compilers.edu.util;
 
-import java.util.EmptyStackException;
+import java.util.NoSuchElementException;
 
 import com.compilers.edu.exceptions.StagingException;
 
@@ -34,7 +34,7 @@ public class Author extends Player {
     public void recall() throws StagingException {
         try {
             _stack.pop();
-        } catch (EmptyStackException e) {
+        } catch (NoSuchElementException e) {
             throw new StagingException("Author stack is empty!", -1);
         }
     }

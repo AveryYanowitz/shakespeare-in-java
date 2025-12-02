@@ -111,6 +111,18 @@ public class LocationMaker {
         return l % BASE;
     }
 
+    public static boolean sameScene(long loc1, long loc2) {
+        long act1 = act(loc1);
+        long act2 = act(loc2);
+        if (act1 != act2) {
+            return false;
+        }
+
+        long scene1 = scene(loc1);
+        long scene2 = scene(loc2);
+        return scene1 == scene2;
+    }
+
     public static final String toString(long l) {
         if (l < 0) {
             return "[no location found]";
