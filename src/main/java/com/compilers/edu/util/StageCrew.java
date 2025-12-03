@@ -4,11 +4,12 @@ import java.util.NoSuchElementException;
 
 import com.compilers.edu.exceptions.StagingException;
 
-public class StageCrew extends Player {
-    public static final StageCrew INSTANCE = new StageCrew();
+public class StageCrew extends Actor {
+    public static final StageCrew AUTHOR = new StageCrew("William");
+    public static final StageCrew GREEK_CHORUS = new StageCrew("Greek Chorus");
     
-    private StageCrew() {
-        super("William", true);
+    private StageCrew(String name) {
+        super(name, true);
     }
 
     @Override
@@ -27,7 +28,7 @@ public class StageCrew extends Player {
 
     @Override
     public void remember() {
-        throw new UnsupportedOperationException("Cannot remember value on Author");
+        throw new UnsupportedOperationException("Cannot remember value on stage crew");
     }
 
     @Override
@@ -35,8 +36,18 @@ public class StageCrew extends Player {
         try {
             _stack.pop();
         } catch (NoSuchElementException e) {
-            throw new StagingException("Author stack is empty!", -1);
+            throw new StagingException(_name+"'s stack is empty!", -1);
         }
+    }
+
+    @Override
+    public void enter() {
+        throw new IllegalArgumentException(_name+" cannot enter the stage!");
+    }
+
+    @Override
+    public void exit() {
+        throw new IllegalArgumentException(_name+" cannot exit the stage!");
     }
 
     public long replaceTop(long newVal) {

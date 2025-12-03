@@ -6,7 +6,7 @@ import com.compilers.edu.util.Player;
 public class StagingException extends RuntimeException {
     public StagingException(Player player, String issueWithPlayer, long loc) {
 		String locString = Locator.toString(loc);
-		super(player.getName() + " is " + issueWithPlayer + " (at " + locString+")");
+		super(player.name() + " is " + issueWithPlayer + " (at " + locString+")");
 	}
 
 	public StagingException(String message, long loc) {

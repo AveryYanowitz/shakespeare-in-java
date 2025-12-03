@@ -38,7 +38,8 @@ public class Interpreter {
      * <p> 5. Exit-pursued [should recall, set, return]
      * <p> 6. ALL stage directions [should end with recall, set]
      */
-    private final StageCrew AUTHOR = StageCrew.INSTANCE;
+    private final StageCrew AUTHOR = StageCrew.AUTHOR;
+    private final StageCrew GREEK_CHORUS = StageCrew.GREEK_CHORUS;
 
     public Interpreter(Play play) {
         this.play = play;

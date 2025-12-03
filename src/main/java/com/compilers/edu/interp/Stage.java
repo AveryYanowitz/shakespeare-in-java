@@ -1,17 +1,19 @@
 package com.compilers.edu.interp;
 
 import com.compilers.edu.exceptions.StagingException;
+import com.compilers.edu.util.Actor;
 import com.compilers.edu.util.Player;
 import com.compilers.edu.util.StageCrew;
 
 public class Stage {
-    private Player[] onstage;
+    private Actor[] onstage;
     private final int STAGE_SIZE;
 
     public Stage() {
-        onstage = new Player[3];
-        STAGE_SIZE = onstage.length - 1; // Exclude author
-        onstage[STAGE_SIZE] = StageCrew.INSTANCE;
+        onstage = new Actor[4];
+        STAGE_SIZE = onstage.length - 1; // Exclude StageCrew
+        onstage[2] = StageCrew.AUTHOR;
+        onstage[3] = StageCrew.GREEK_CHORUS;
     }
 
     public Player getOther(Player speaker, long loc) {
@@ -19,11 +21,11 @@ public class Stage {
     }
 
     public Player getOther(Player speaker, boolean throwIfNone, long loc) {
-        if (!speaker.isOnstage()) {
+        if (!speaker.onstage()) {
             throw new StagingException(speaker, "speaking from offstage", loc);
         }
-        Player p1 = onstage[0];
-        Player p2 = onstage[1];
+        Player p1 = (Player) onstage[0];
+        Player p2 = (Player) onstage[1];
 
         Player target = null;
         if (p1 == speaker) {
@@ -53,7 +55,7 @@ public class Stage {
 
     public void removeAll() {
         for (int i = 0; i < STAGE_SIZE; i++) {
-            Player p = onstage[i];
+            Player p = (Player) onstage[i];
             if (p != null) {
                 p.exit();
             }
@@ -76,14 +78,6 @@ public class Stage {
         } else {
             throw new StagingException("Stage already full", loc);
         }
-    }
-
-    public int numOnstage() {
-        int count = 0;
-        for (Player player : onstage) {
-            count += (player == null) ? 0 : 1;
-        }
-        return count;
     }
 
     private int findIndex(Player player) {
