@@ -1,15 +1,19 @@
 lexer grammar ShakespeareLexer;
 
 // Control Flow
-ACT              : A'ct'    -> pushMode(NUMERAL)  ;
-SCENE            : S'cene'  -> pushMode(NUMERAL)  ;
-ENTER            : E N T E R                      ; // these 3 can be in
-EXIT             : E X I T                        ; // caps or lower-case,
-EXEUNT           : E X E U N T                    ; // stylistically
-GOTO             : ORDER ' ' ADVANCE ' to'    ;
+ACT              : A C T      -> pushMode(NUMERAL) ;
+SCENE            : S C E N E  -> pushMode(NUMERAL) ;
+ENTER            : E N T E R                       ; // these 4 can be in
+EXIT             : E X I T                         ; // caps or lower-case,
+EXEUNT           : E X E U N T                     ; // but I recommend caps
+CURTAINS         : C U R T A I N S                 ; // for aesthetics
+EXIT_PURSUED     : EXIT COMMA ' ' P U R S U E D ' ' B Y ;
+GOTO             : ORDER ' ' ADVANCE  ' to'        ;
+GET_THEE         : GET   ' ' SECOND_P ' to'        ;
 
 fragment ORDER   : L'et us' | W'e shall' | W'e must' ;
 fragment ADVANCE : R'eturn' | P'roceed'              ;
+fragment GET     : G'et'                             ;
 
 // Stacks
 REMEMBER : R'emember';
@@ -45,6 +49,7 @@ MOD    : R E M A I N D E R;
 SQUARE : S Q U A R E;
 CUBE   : C U B E;
 ROOT   : S Q U A R E    WS    R O O T;
+SPAWN  : S P A W N ;
 
 // Comparison
 IFSO  : I F    WS    S O   ;

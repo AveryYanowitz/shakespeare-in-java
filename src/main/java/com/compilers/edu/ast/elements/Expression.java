@@ -4,7 +4,7 @@ import com.compilers.edu.util.Player;
 
 public sealed interface Expression {
 
-    record LiteralExpression(int value) implements Expression {}
+    record LiteralExpression(long value) implements Expression {}
 
     record UnaryExpression(Expression operand, UnaryOp op) implements Expression {}
 
@@ -13,5 +13,7 @@ public sealed interface Expression {
     record PronounExpression(boolean firstPerson) implements Expression {}
 
     record PlayerExpression(Player player) implements Expression {}
+
+    record FunctionCallExpression(long loc) implements Expression {}
 
 }

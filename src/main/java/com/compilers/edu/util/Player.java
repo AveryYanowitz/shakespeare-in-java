@@ -1,40 +1,52 @@
 package com.compilers.edu.util;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.NoSuchElementException;
 import java.util.Set;
-import java.util.Stack;
 
 import com.compilers.edu.exceptions.InvalidElementException;
 import com.compilers.edu.file_reading.FileUtil;
 
 public class Player implements Comparable<Player> {
     private static Set<String> validPlyrs = FileUtil.getLineSetOrNone("allchars.txt");
-    private boolean _onstage;
-    private String _name;
-    private Stack<Integer> _stack;
-    private int _current;
-
+    protected boolean _onstage;
+    protected String _name;
+    protected Deque<Long> _stack;
+    protected long _current;
+    
     public Player(String name) {
         if (!validPlyrs.remove(name)) {
             throw new InvalidElementException(name, Player.class);
         }
+        this(name, false);
+    }
+
+    Player(String name, boolean initOnstage) {
         _name = name;
-        _onstage = false;
-        _stack = new Stack<>();
+        _onstage = initOnstage;
+        _stack = new ArrayDeque<>();
     }
 
     public void enter() {
+        if (this == Author.INSTANCE) {
+            throw new IllegalArgumentException("Author cannot enter the stage!");
+        }
         _onstage = true;
     }
 
     public void exit() {
+        if (this == Author.INSTANCE) {
+            throw new IllegalArgumentException("Author cannot exit the stage!");
+        }
         _onstage = false;
     }
 
-    public int getVal() {
+    public long getVal() {
         return _current;
     }
 
-    public void setVal(int newVal) {
+    public void setVal(long newVal) {
         _current = newVal;
     }
 
@@ -42,7 +54,7 @@ public class Player implements Comparable<Player> {
         _stack.push(_current);
     }
 
-    public void recall() {
+    public void recall() throws NoSuchElementException {
         _current = _stack.pop();
     }
 

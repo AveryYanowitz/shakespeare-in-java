@@ -1,10 +1,11 @@
 package com.compilers.edu.exceptions;
 
-import com.compilers.edu.util.Location;
+import com.compilers.edu.util.LocationMaker;
 
 public class AstException extends RuntimeException {
-    public AstException(String message, Location location) {
-		super(message + " at " + location);
+    public AstException(String message, long loc) {
+        String locString = LocationMaker.toString(loc);
+		super(message + " at " + locString);
 	}
 
     public AstException(String message) {

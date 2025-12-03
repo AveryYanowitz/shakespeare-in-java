@@ -1,7 +1,7 @@
 package com.compilers.edu.main;
 
 import java.io.IOException;
-import java.util.Map;
+import java.util.List;
 
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.RecognitionException;
@@ -23,7 +23,8 @@ public class AstMain {
         IO.println(play.cast());
         IO.println();
         for (var act : play.script().entrySet()) {
-            printAct(act.getKey(), act.getValue());
+            long actLong = act.getKey();
+            printAct(new RomanNumeral(actLong), act.getValue());
             IO.println("");
         }
     }
@@ -33,12 +34,13 @@ public class AstMain {
 
         for (var entry : act.scenes().entrySet()) {
             IO.println("Scene "+entry.getKey());
-            Map<RomanNumeral, Line> lines = entry.getValue().lines();
-            for (var lineEntry : lines.entrySet()) {
-                IO.print("Line ");
-                IO.print(lineEntry.getKey());
-                IO.print(": ");
-                IO.println(lineEntry.getValue());
+            List<Line> lines = entry.getValue().lines();
+
+            int i = 1;
+            for (var line : lines) {
+                IO.print("Line "+i+":");
+                IO.println(line);
+                i++;
             }
             IO.println("");
         }

@@ -1,13 +1,11 @@
 package com.compilers.edu.ast.elements;
 
-import com.compilers.edu.util.Location;
-
 /** A command given by an actor. */
 public sealed interface Dialogue extends Statement {
 
-    record IntInStatement() implements Dialogue {}
+    record NumberInStatement() implements Dialogue {}
 
-    record IntOutStatement() implements Dialogue {}
+    record NumberOutStatement() implements Dialogue {}
 
     record CharInStatement() implements Dialogue {}
     
@@ -17,7 +15,9 @@ public sealed interface Dialogue extends Statement {
 
     record ConditionalStatement(boolean executeIfTrue, Dialogue thenDo) implements Dialogue {}
 
-    record GoToStatement(Location loc) implements Dialogue {}
+    record GoToStatement(long loc) implements Dialogue {}
+
+    record GetTheeStatement(long loc) implements Dialogue {}
     
     record RememberStatement() implements Dialogue {}
 

@@ -7,7 +7,6 @@ import com.compilers.edu.ShakespeareParser.ThriceExpressionContext;
 import com.compilers.edu.ShakespeareParser.TwiceExpressionContext;
 import com.compilers.edu.ShakespeareParser.Unary_opContext;
 import com.compilers.edu.exceptions.InvalidElementException;
-import com.compilers.edu.util.Location;
 
 public enum UnaryOp {
     SQUARE,
@@ -16,7 +15,7 @@ public enum UnaryOp {
     THRICE,
     ROOT;
 
-    public static UnaryOp convertUnary(Unary_opContext arithm, Location loc) {
+    public static UnaryOp convertUnary(Unary_opContext arithm, long loc) {
         return switch(arithm) {
             case SquareExpressionContext _ -> SQUARE;
             case CubeExpressionContext _ -> CUBE;
