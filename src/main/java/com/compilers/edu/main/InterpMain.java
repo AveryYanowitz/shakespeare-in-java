@@ -18,7 +18,7 @@ public class InterpMain {
 
         PlayContext playCtx = parser.play();
         if (parser.getNumberOfSyntaxErrors() > 0) {
-            System.out.println("\n\nRan into parsing errors; exiting early!");
+            IO.println("\n\nRan into parsing errors; exiting early!");
             System.exit(1);
         }
         Play play = AstBuilder.buildPlay(playCtx);

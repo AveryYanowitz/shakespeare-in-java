@@ -1,6 +1,8 @@
 package com.compilers.edu.interp;
 
 import java.io.IOException;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.EmptyStackException;
 import java.util.List;
 
@@ -24,7 +26,7 @@ import com.compilers.edu.util.Player;
 public class Interpreter {
     private final Stage stage;
     private final Play play;
-    private boolean globalBool;
+    private final Deque<Boolean> boolStack;
     /** The only time AUTHOR can have setVal() or recall() 
      * called on it are in interpretDialogue, interpretStageDirection,
      * and function calls:
@@ -41,7 +43,7 @@ public class Interpreter {
     public Interpreter(Play play) {
         this.play = play;
         stage = new Stage();
-        globalBool = false;
+        boolStack = new ArrayDeque<>();
         AUTHOR.setVal(LocationMaker.FIRST);
     }
 
@@ -69,11 +71,6 @@ public class Interpreter {
                 case StageDirection direction -> interpretDirection(direction);
             };
 
-            // long nextLoc = AUTHOR.getVal();
-            // if (!LocationMaker.sameScene(thisLoc, nextLoc)) {
-            //     endOfBlock = true;
-            // } TODO
-
         } while (!isReturnStmt && AUTHOR.size() > 0);
     }
 
@@ -92,7 +89,8 @@ public class Interpreter {
                 return false;
             }
             case Dialogue.ConditionalStatement cond -> {
-                if (globalBool == cond.executeIfTrue()) {
+                boolean bool = boolStack.pop();
+                if (bool == cond.executeIfTrue()) {
                     return interpretDialogue(cond.thenDo(), speaker);
                 }
             }
@@ -115,7 +113,8 @@ public class Interpreter {
             case Dialogue.ComparisonStatement cmp -> {
                 long leftVal = interpExp(cmp.left(), speaker);
                 long rightVal = interpExp(cmp.right(), speaker);
-                globalBool = switch(cmp.op()) {
+
+                boolean result = switch(cmp.op()) {
                     case EQ -> leftVal == rightVal;
                     case NEQ -> leftVal != rightVal;
                     case LT -> leftVal < rightVal;
@@ -123,6 +122,7 @@ public class Interpreter {
                     case LTE -> leftVal <= rightVal;
                     case GTE -> leftVal >= rightVal;
                 };
+                boolStack.push(result);
             }
             case Dialogue.RememberStatement _ -> {
                 partner.remember();
