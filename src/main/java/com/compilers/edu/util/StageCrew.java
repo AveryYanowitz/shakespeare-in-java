@@ -4,10 +4,10 @@ import java.util.NoSuchElementException;
 
 import com.compilers.edu.exceptions.StagingException;
 
-public class Author extends Player {
-    public static final Author INSTANCE = new Author();
+public class StageCrew extends Player {
+    public static final StageCrew INSTANCE = new StageCrew();
     
-    private Author() {
+    private StageCrew() {
         super("William", true);
     }
 

@@ -19,9 +19,9 @@ import com.compilers.edu.ast.elements.StageDirection;
 import com.compilers.edu.ast.elements.Statement;
 import com.compilers.edu.exceptions.InterpretationException;
 import com.compilers.edu.exceptions.StagingException;
-import com.compilers.edu.util.Author;
 import com.compilers.edu.util.Locator;
 import com.compilers.edu.util.Player;
+import com.compilers.edu.util.StageCrew;
 
 public class Interpreter {
     private final Stage stage;
@@ -38,7 +38,7 @@ public class Interpreter {
      * <p> 5. Exit-pursued [should recall, set, return]
      * <p> 6. ALL stage directions [should end with recall, set]
      */
-    private final Author AUTHOR = Author.INSTANCE;
+    private final StageCrew AUTHOR = StageCrew.INSTANCE;
 
     public Interpreter(Play play) {
         this.play = play;

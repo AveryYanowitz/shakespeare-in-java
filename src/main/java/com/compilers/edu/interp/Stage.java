@@ -1,8 +1,8 @@
 package com.compilers.edu.interp;
 
 import com.compilers.edu.exceptions.StagingException;
-import com.compilers.edu.util.Author;
 import com.compilers.edu.util.Player;
+import com.compilers.edu.util.StageCrew;
 
 public class Stage {
     private Player[] onstage;
@@ -11,7 +11,7 @@ public class Stage {
     public Stage() {
         onstage = new Player[3];
         STAGE_SIZE = onstage.length - 1; // Exclude author
-        onstage[STAGE_SIZE] = Author.INSTANCE;
+        onstage[STAGE_SIZE] = StageCrew.INSTANCE;
     }
 
     public Player getOther(Player speaker, long loc) {

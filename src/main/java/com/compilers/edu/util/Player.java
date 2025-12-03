@@ -29,14 +29,14 @@ public class Player implements Comparable<Player> {
     }
 
     public void enter() {
-        if (this == Author.INSTANCE) {
+        if (this == StageCrew.INSTANCE) {
             throw new IllegalArgumentException("Author cannot enter the stage!");
         }
         _onstage = true;
     }
 
     public void exit() {
-        if (this == Author.INSTANCE) {
+        if (this == StageCrew.INSTANCE) {
             throw new IllegalArgumentException("Author cannot exit the stage!");
         }
         _onstage = false;
