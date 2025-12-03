@@ -11,7 +11,7 @@ public class Stage {
 
     public Stage() {
         onstage = new Actor[4];
-        STAGE_SIZE = onstage.length - 1; // Exclude StageCrew
+        STAGE_SIZE = 2; // Exclude StageCrew
         onstage[2] = StageCrew.AUTHOR;
         onstage[3] = StageCrew.GREEK_CHORUS;
     }

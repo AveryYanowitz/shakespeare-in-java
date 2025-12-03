@@ -16,7 +16,7 @@ public abstract class Actor implements Comparable<Actor> {
         _stack = new ArrayDeque<>();
     }
 
-    //--- Abstract Methods ---//
+    // --- Abstract Methods --- //
 
     abstract long getVal();
     abstract void setVal(long newVal);
@@ -25,7 +25,7 @@ public abstract class Actor implements Comparable<Actor> {
     abstract void enter();
     abstract void exit();
 
-    //--- Concrete Methods ---//
+    // --- Concrete Methods --- //
 
     public String name() {
         return _name;
@@ -35,7 +35,7 @@ public abstract class Actor implements Comparable<Actor> {
         return _onstage;
     }
 
-    //--- Basic Methods ---//
+    // --- Basic Methods --- //
 
     @Override
     public boolean equals(Object o) {

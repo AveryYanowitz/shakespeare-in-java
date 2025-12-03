@@ -21,7 +21,7 @@ import org.apache.commons.csv.CSVRecord;
 import com.compilers.edu.ShakespeareLexer;
 
 public class FileUtil {
-    private static final String _DEFAULT_DIR = "src/main/resources/";
+    private static final String _DEFAULT_DIR = "src/lib/";
     private static String _dir, _filename;
     
 
