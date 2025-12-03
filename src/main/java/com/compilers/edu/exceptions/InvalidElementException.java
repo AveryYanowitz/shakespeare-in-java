@@ -1,6 +1,6 @@
 package com.compilers.edu.exceptions;
 
-import com.compilers.edu.util.LocationMaker;
+import com.compilers.edu.util.Locator;
 
 public class InvalidElementException extends RuntimeException {
     public InvalidElementException(String obj, Class<?> type) {
@@ -10,7 +10,7 @@ public class InvalidElementException extends RuntimeException {
 
     public InvalidElementException(String obj, Class<?> type, long loc) {
         String className = type.getSimpleName();
-        String locString = LocationMaker.toString(loc);
+        String locString = Locator.toString(loc);
         super("Invalid element "+obj+" from class "+className+" at "+locString);
     }
 

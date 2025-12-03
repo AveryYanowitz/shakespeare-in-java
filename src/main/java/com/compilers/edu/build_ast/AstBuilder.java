@@ -62,7 +62,7 @@ import com.compilers.edu.ast.elements.UnaryOp;
 import com.compilers.edu.exceptions.AstException;
 import com.compilers.edu.exceptions.InvalidElementException;
 import com.compilers.edu.file_reading.FileUtil;
-import com.compilers.edu.util.LocationMaker;
+import com.compilers.edu.util.Locator;
 import com.compilers.edu.util.Player;
 import com.compilers.edu.util.RomanNumeral;
 
@@ -224,7 +224,7 @@ public class AstBuilder {
                 String numString = gta.ROMAN_NUMERAL().getText();
                 try {
                     long actNum = new RomanNumeral(numString).longVal();
-                    long loc = LocationMaker.make(actNum, 1, 1, 1);
+                    long loc = Locator.make(actNum, 1, 1, 1);
                     yield new Dialogue.GoToStatement(loc);
                 } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
@@ -234,7 +234,7 @@ public class AstBuilder {
                 String numString = gts.ROMAN_NUMERAL().getText();
                 try {
                     long sceneNum = new RomanNumeral(numString).longVal();
-                    long loc = LocationMaker.make(actNum, sceneNum, 1, 1);
+                    long loc = Locator.make(actNum, sceneNum, 1, 1);
                     yield new Dialogue.GoToStatement(loc);
                 } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
@@ -244,7 +244,7 @@ public class AstBuilder {
                 String numString = gta.ROMAN_NUMERAL().getText();
                 try {
                     long actNum = new RomanNumeral(numString).longVal();
-                    long loc = LocationMaker.make(actNum, 1, 1, 1);
+                    long loc = Locator.make(actNum, 1, 1, 1);
                     yield new Dialogue.GetTheeStatement(loc);
                 } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
@@ -254,7 +254,7 @@ public class AstBuilder {
                 String numString = gts.ROMAN_NUMERAL().getText();
                 try {
                     long sceneNum = new RomanNumeral(numString).longVal();
-                    long loc = LocationMaker.make(actNum, sceneNum, 1, 1);
+                    long loc = Locator.make(actNum, sceneNum, 1, 1);
                     yield new Dialogue.GetTheeStatement(loc);
                 } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
@@ -285,7 +285,7 @@ public class AstBuilder {
                 String numString = acec.ROMAN_NUMERAL().getText();
                 try {
                     long actLong = new RomanNumeral(numString).longVal();
-                    long actLoc = LocationMaker.make(actLong, 1, 1, 1);
+                    long actLoc = Locator.make(actLong, 1, 1, 1);
                     yield new Expression.FunctionCallExpression(actLoc);
                 } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
@@ -295,7 +295,7 @@ public class AstBuilder {
                 String numString = sec.ROMAN_NUMERAL().getText();
                 try {
                     long sceneLong = new RomanNumeral(numString).longVal();
-                    long sceneLoc = LocationMaker.make(actNum, sceneLong, 1, 1);
+                    long sceneLoc = Locator.make(actNum, sceneLong, 1, 1);
                     yield new Expression.FunctionCallExpression(sceneLoc);
                 } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
@@ -351,7 +351,7 @@ public class AstBuilder {
     }
 
     private static long getCurrentLoc() {
-        return LocationMaker.make(actNum, sceneNum, lineNum, statementNum);
+        return Locator.make(actNum, sceneNum, lineNum, statementNum);
     }
 
     private static String joinWithSpaces(WordsContext ctx) {

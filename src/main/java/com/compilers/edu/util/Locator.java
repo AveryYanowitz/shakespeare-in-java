@@ -1,6 +1,6 @@
 package com.compilers.edu.util;
 
-public class LocationMaker {
+public class Locator {
     public static final long BASE = RomanNumeral.MAX_VALUE + 1;
     public static final long FIRST = make(1, 1, 1, 1);
 
@@ -89,7 +89,7 @@ public class LocationMaker {
         return make(act, scene, line, newStatement);
     }
 
-    public static long statement(long l) {
+    public static long stmt(long l) {
         return l % BASE;
     }
 

@@ -20,7 +20,7 @@ import com.compilers.edu.ast.elements.Statement;
 import com.compilers.edu.exceptions.InterpretationException;
 import com.compilers.edu.exceptions.StagingException;
 import com.compilers.edu.util.Author;
-import com.compilers.edu.util.LocationMaker;
+import com.compilers.edu.util.Locator;
 import com.compilers.edu.util.Player;
 
 public class Interpreter {
@@ -44,7 +44,7 @@ public class Interpreter {
         this.play = play;
         stage = new Stage();
         boolStack = new ArrayDeque<>();
-        AUTHOR.setVal(LocationMaker.FIRST);
+        AUTHOR.setVal(Locator.FIRST);
     }
 
     public void interpret() throws IOException {
@@ -64,7 +64,7 @@ public class Interpreter {
             }
             
             Player speaker = play.lineAt(thisLoc).speaker();
-            Statement stmt = play.statementAt(thisLoc);
+            Statement stmt = play.stmtAt(thisLoc);
 
             isReturnStmt = switch (stmt) {
                 case Dialogue dialogue        -> interpretDialogue(dialogue, speaker);
@@ -137,7 +137,7 @@ public class Interpreter {
             }
         }
 
-        long nextLoc = play.nextStatement(location);
+        long nextLoc = play.nextStmt(location);
         AUTHOR.replaceTop(nextLoc);
         return false;
     }
@@ -168,7 +168,7 @@ public class Interpreter {
             }
         }
 
-        AUTHOR.replaceTop(play.nextStatement(location));
+        AUTHOR.replaceTop(play.nextStmt(location));
         return isReturnStmt;
     }    
 
