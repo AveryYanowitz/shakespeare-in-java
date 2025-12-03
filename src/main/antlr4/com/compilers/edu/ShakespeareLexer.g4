@@ -8,12 +8,15 @@ EXIT             : E X I T                         ; // caps or lower-case,
 EXEUNT           : E X E U N T                     ; // but I recommend caps
 CURTAINS         : C U R T A I N S                 ; // for aesthetics
 EXIT_PURSUED     : EXIT COMMA ' ' P U R S U E D ' ' B Y ;
-GOTO             : ORDER ' ' ADVANCE  ' to'        ;
-GET_THEE         : GET   ' ' SECOND_P ' to'        ;
+GOTO             : ORDER ' ' ADVANCE        ;
+GET_THEE         : GET   ' ' SECOND_P        ;
+SEND_FORTH       : ORDER ' send forth '            ;
+TO               : T O ;
 
 fragment ORDER   : L'et us' | W'e shall' | W'e must' ;
 fragment ADVANCE : R'eturn' | P'roceed'              ;
 fragment GET     : G'et'                             ;
+
 
 // Stacks
 REMEMBER : R'emember';
@@ -63,9 +66,9 @@ MORE_ : M O R E            ;
 // Grammatical particles
 COPULA : (A M) | (A R E) | (A R T) | (I S) | (W A S) | (W E R E) ;
 
-FIRST_P   : I | M'yself' | M'e' ;
-SECOND_P  : Y'ou' | Y'ourself'
-          | T'hou' | T'hee' | T'hyself'
+FIRST_P   : I | M Y S E L F | M E ;
+SECOND_P  : Y O U | Y O U R S E L F
+          | T H O U | T H E E | T H Y S E L F
           ;
 
 // General text

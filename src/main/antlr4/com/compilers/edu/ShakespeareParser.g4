@@ -4,7 +4,9 @@ options {
 	tokenVocab=ShakespeareLexer;
 }
 
-play  : title dramatis_personae act+ EOF ;
+play  : title dramatis_personae act+ EOF 
+	  | line+ EOF
+	  ;
 title : comment STMT_END				 ;
 
 // Dramatis Personae
@@ -37,8 +39,9 @@ sentence  : INT_IN  								     # IntegerInputSentence
 		  | RECALL comment   						     # PopSentence
 		  | GOTO ACT ROMAN_NUMERAL   				     # GotoActSentence
 	      | GOTO SCENE ROMAN_NUMERAL 				     # GotoSceneSentence
-		  | GET_THEE ACT ROMAN_NUMERAL				     # GetTheeActSentence
-		  | GET_THEE SCENE ROMAN_NUMERAL                 # GetTheeSceneSentence
+		  | GET_THEE args? TO ACT ROMAN_NUMERAL	 		 # GetTheeActSentence
+		  | GET_THEE args? TO SCENE ROMAN_NUMERAL	     # GetTheeSceneSentence
+		  | SEND_FORTH integer 							 # PushArgumentSentence
 		  | COPULA integer NOT? AS WORD AS integer       # EqualityTestSentence
 		  | COPULA integer NOT? MORE_? WORD THAN integer # ComparisonTestSentence
 		  | iff COMMA sentence 		  			     	 # IfSentence
@@ -50,14 +53,16 @@ iff		  : IFSO  # IfSoExpression
 		  ;
 
 // Expressions
-integer   : ZERO      					     # ZeroExpression
-		  | binary_op integer AND integer    # BinaryOpExpression
-		  | unary_op integer			     # UnaryOpExpression
-		  | person					 	     # PersonExpression
-		  | words						     # ConstantExpression
-		  | THE SPAWN OF ACT ROMAN_NUMERAL   # ActExpression
-		  | THE SPAWN OF SCENE ROMAN_NUMERAL # SceneExpression
+integer   : ZERO      					     			# ZeroExpression
+		  | binary_op integer AND integer    			# BinaryOpExpression
+		  | unary_op integer			     			# UnaryOpExpression
+		  | person					 	     			# PersonExpression
+		  | words						     		    # ConstantExpression
+		  | THE SPAWN OF ACT ROMAN_NUMERAL args?        # ActExpression
+		  | THE SPAWN OF SCENE ROMAN_NUMERAL args? 		# SceneExpression
 		  ;
+
+args : AND words ;
 
 unary_op  : THE SQUARE OF  		      	   # SquareExpression
 		  | THE CUBE OF    		      	   # CubeExpression
