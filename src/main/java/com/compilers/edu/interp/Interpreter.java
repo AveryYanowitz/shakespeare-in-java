@@ -136,6 +136,7 @@ public class Interpreter {
                 long value = interpExp(as.value(), speaker);
                 target.setVal(value);
             }
+            case Dialogue.SendForthStatement _ -> throw new UnsupportedOperationException(); // TODO
         }
 
         long nextLoc = play.nextStmt(location);

@@ -10,6 +10,8 @@ public sealed interface Dialogue extends Statement {
     record CharInStatement() implements Dialogue {}
     
     record CharOutStatement() implements Dialogue {}
+
+    record SendForthStatement(Expression value) implements Dialogue {}
         
     record ComparisonStatement(Expression left, BoolOp op, Expression right) implements Dialogue {}
 
@@ -17,7 +19,7 @@ public sealed interface Dialogue extends Statement {
 
     record GoToStatement(long loc) implements Dialogue {}
 
-    record GetTheeStatement(long loc) implements Dialogue {}
+    record GetTheeStatement(long loc, long numArgs) implements Dialogue {}
     
     record RememberStatement() implements Dialogue {}
 

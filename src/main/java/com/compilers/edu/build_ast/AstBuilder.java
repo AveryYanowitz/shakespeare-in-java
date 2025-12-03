@@ -15,6 +15,7 @@ import org.antlr.v4.runtime.tree.TerminalNode;
 import com.compilers.edu.ShakespeareParser;
 import com.compilers.edu.ShakespeareParser.ActContext;
 import com.compilers.edu.ShakespeareParser.ActExpressionContext;
+import com.compilers.edu.ShakespeareParser.ArgsContext;
 import com.compilers.edu.ShakespeareParser.BinaryOpExpressionContext;
 import com.compilers.edu.ShakespeareParser.CharInputSentenceContext;
 import com.compilers.edu.ShakespeareParser.CharOutputSentenceContext;
@@ -40,6 +41,7 @@ import com.compilers.edu.ShakespeareParser.IntegerOutputSentenceContext;
 import com.compilers.edu.ShakespeareParser.LineContext;
 import com.compilers.edu.ShakespeareParser.PersonExpressionContext;
 import com.compilers.edu.ShakespeareParser.PopSentenceContext;
+import com.compilers.edu.ShakespeareParser.PushArgumentSentenceContext;
 import com.compilers.edu.ShakespeareParser.PushSentenceContext;
 import com.compilers.edu.ShakespeareParser.SceneContext;
 import com.compilers.edu.ShakespeareParser.SceneExpressionContext;
@@ -245,7 +247,9 @@ public class AstBuilder {
                 try {
                     long actNum = new RomanNumeral(numString).longVal();
                     long loc = Locator.make(actNum, 1, 1, 1);
-                    yield new Dialogue.GetTheeStatement(loc);
+
+                    long numArgs = numArgs(gta.args());
+                    yield new Dialogue.GetTheeStatement(loc, numArgs);
                 } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
                 }
@@ -255,10 +259,16 @@ public class AstBuilder {
                 try {
                     long sceneNum = new RomanNumeral(numString).longVal();
                     long loc = Locator.make(actNum, sceneNum, 1, 1);
-                    yield new Dialogue.GetTheeStatement(loc);
+                    
+                    long numArgs = numArgs(gts.args());
+                    yield new Dialogue.GetTheeStatement(loc, numArgs);
                 } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
                 }
+            }
+            case PushArgumentSentenceContext pasc -> {
+                Expression exp = buildExp(pasc.integer(), getCurrentLoc());
+                yield new Dialogue.SendForthStatement(exp);
             }
             default -> {
                 String sentenceType = sentence.getClass().getSimpleName();
@@ -286,7 +296,8 @@ public class AstBuilder {
                 try {
                     long actLong = new RomanNumeral(numString).longVal();
                     long actLoc = Locator.make(actLong, 1, 1, 1);
-                    yield new Expression.FunctionCallExpression(actLoc);
+                    long numArgs = numArgs(acec.args());
+                    yield new Expression.FunctionCallExpression(actLoc, numArgs);
                 } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
                 }            
@@ -296,7 +307,8 @@ public class AstBuilder {
                 try {
                     long sceneLong = new RomanNumeral(numString).longVal();
                     long sceneLoc = Locator.make(actNum, sceneLong, 1, 1);
-                    yield new Expression.FunctionCallExpression(sceneLoc);
+                    long numArgs = numArgs(sec.args());
+                    yield new Expression.FunctionCallExpression(sceneLoc, numArgs);
                 } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
                 }
@@ -311,9 +323,7 @@ public class AstBuilder {
                     yield new Expression.PlayerExpression(cast.get(asString));
                 }
                 
-                String lastWord = words.getLast().getText();
-                int valence = valenceOf(lastWord);
-                long val = evalLiteral(words, valence);
+                long val = evalLiteral(words);
                 yield new Expression.LiteralExpression(val);
             }
             default -> null;
@@ -329,6 +339,14 @@ public class AstBuilder {
         return player;
     }
 
+    private static long numArgs(ArgsContext args) {
+        if (args == null) {
+            return 0;
+        }
+        List<TerminalNode> words = args.words().WORD();
+        return evalLiteral(words);
+    }
+
     private static int valenceOf(String word) {
         Integer valenceObj = valenceMap.get(word);
         if (valenceObj == null) {
@@ -339,7 +357,10 @@ public class AstBuilder {
         }
     }
 
-    private static long evalLiteral(List<TerminalNode> allWords, int valence) {
+    private static long evalLiteral(List<TerminalNode> allWords) {
+        String lastWord = allWords.getLast().getText();
+        int valence = valenceOf(lastWord);
+
         long numAdjectives = allWords.size() - 1; // exclude final word (since that determined valence)
         for (TerminalNode terminalNode : allWords) {
             String txt = terminalNode.getText().toLowerCase();
