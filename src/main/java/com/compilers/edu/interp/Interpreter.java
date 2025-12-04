@@ -171,7 +171,8 @@ public class Interpreter {
                     AUTHOR.replaceTop(interpExp(returnVal, null));
                     return true;
                 } catch (EmptyStackException e) {
-                    throw new StagingException("Exiting while pursued, with nowhere to go next!", location);
+                    throw new StagingException("Exiting while pursued, but there's nowhere to go next!", 
+                        location);
                 }
             }
         }
@@ -216,13 +217,13 @@ public class Interpreter {
             }
             case PlayerExpression plr -> plr.player().peek();
             case FunctionCallExpression fce -> {
-                // TODO: args
+                stage.enterEnsemble(fce.numArgs());
+
                 AUTHOR.push(fce.loc());
-
                 interpretUntilReturn();
-
-                long returnVal = AUTHOR.peek();
-                AUTHOR.pop(); // remove return value from stack
+                long returnVal = AUTHOR.pop();
+                
+                stage.exitEnsemble(fce.numArgs());
                 yield returnVal;
             }
             case EnsembleMemberExpression eme -> {
@@ -231,5 +232,5 @@ public class Interpreter {
             }
         };
     }
-   
+
 }

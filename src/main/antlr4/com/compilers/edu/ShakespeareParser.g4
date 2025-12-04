@@ -35,12 +35,12 @@ sentence  : INT_IN  								     # IntegerInputSentence
 
 		  | REMEMBER comment 						     # PushSentence
 		  | RECALL comment   						     # PopSentence
-		  | GOTO TO ACT ROMAN_NUMERAL   				     # GotoActSentence
-	      | GOTO TO SCENE ROMAN_NUMERAL 				     # GotoSceneSentence
+		  | GOTO TO ACT ROMAN_NUMERAL   				 # GotoActSentence
+	      | GOTO TO SCENE ROMAN_NUMERAL 				 # GotoSceneSentence
 		  | GET_THEE args? TO ACT ROMAN_NUMERAL	 		 # GetTheeActSentence
 		  | GET_THEE args? TO SCENE ROMAN_NUMERAL	     # GetTheeSceneSentence
 		  | SEND_FORTH integer 							 # PushArgumentSentence
-		  | COPULA integer NOT? AS WORD AS integer       # EqualityTestSentence
+		  | COPULA integer NOT? (AS WORD AS)? integer    # EqualityTestSentence
 		  | COPULA integer NOT? MORE_? WORD THAN integer # ComparisonTestSentence
 		  | iff COMMA sentence 		  			     	 # IfSentence
 		  | person (COPULA (AS WORD AS)?)? integer       # VarAssignmentSentence
@@ -82,5 +82,5 @@ person  : FIRST_P  # FirstPerson
 	    | SECOND_P # SecondPerson
         ;
 
-words   : (WORD | THE)+?  ;
+words   : (WORD | THE | ORDINAL)+?  ;
 comment : (~(STMT_END))+? ;

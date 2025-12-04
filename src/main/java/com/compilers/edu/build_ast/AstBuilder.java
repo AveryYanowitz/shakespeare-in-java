@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.antlr.v4.runtime.tree.ParseTree;
 import org.antlr.v4.runtime.tree.TerminalNode;
 
 import com.compilers.edu.ShakespeareParser;
@@ -393,8 +394,8 @@ public class AstBuilder {
     }
 
     private static String joinWithSpaces(WordsContext ctx) {
-        Stream<TerminalNode> nodeStream = ctx.WORD().stream();
-        return nodeStream.map(TerminalNode::getText)
+        Stream<ParseTree> children = ctx.children.stream();
+        return children.map(ParseTree::getText)
                 .collect(Collectors.joining(" "));
     }
 
