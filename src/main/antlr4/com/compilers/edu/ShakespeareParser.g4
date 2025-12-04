@@ -35,8 +35,8 @@ sentence  : INT_IN  								     # IntegerInputSentence
 
 		  | REMEMBER comment 						     # PushSentence
 		  | RECALL comment   						     # PopSentence
-		  | GOTO ACT ROMAN_NUMERAL   				     # GotoActSentence
-	      | GOTO SCENE ROMAN_NUMERAL 				     # GotoSceneSentence
+		  | GOTO TO ACT ROMAN_NUMERAL   				     # GotoActSentence
+	      | GOTO TO SCENE ROMAN_NUMERAL 				     # GotoSceneSentence
 		  | GET_THEE args? TO ACT ROMAN_NUMERAL	 		 # GetTheeActSentence
 		  | GET_THEE args? TO SCENE ROMAN_NUMERAL	     # GetTheeSceneSentence
 		  | SEND_FORTH integer 							 # PushArgumentSentence

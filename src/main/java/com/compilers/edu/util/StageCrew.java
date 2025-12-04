@@ -13,7 +13,7 @@ public class StageCrew extends Actor {
     }
 
     @Override
-    public long getVal() {
+    public long peek() {
         return _stack.peek();
     }
 
@@ -22,17 +22,12 @@ public class StageCrew extends Actor {
     }
 
     @Override
-    public void setVal(long newVal) {
+    public void push(long newVal) {
         _stack.push(newVal);
     }
 
     @Override
-    public void remember() {
-        throw new UnsupportedOperationException("Cannot remember value on stage crew");
-    }
-
-    @Override
-    public void recall() throws StagingException {
+    public void pop() throws StagingException {
         try {
             _stack.pop();
         } catch (NoSuchElementException e) {

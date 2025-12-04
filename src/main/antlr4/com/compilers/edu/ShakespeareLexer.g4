@@ -8,7 +8,7 @@ EXIT             : E X I T                         ; // caps or lower-case,
 EXEUNT           : E X E U N T                     ; // but I recommend caps
 CURTAINS         : C U R T A I N S                 ; // for aesthetics
 EXIT_PURSUED     : EXIT COMMA ' ' P U R S U E D ' ' B Y ;
-GOTO             : ORDER ' ' ADVANCE        ;
+GOTO             : ORDER ' ' ADVANCE         ;
 GET_THEE         : GET   ' ' SECOND_P        ;
 SEND_FORTH       : ORDER ' send forth '            ;
 TO               : T O ;

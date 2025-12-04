@@ -27,7 +27,7 @@ public class Interpreter {
     private final Stage stage;
     private final Play play;
     private final Deque<Boolean> boolStack;
-    /** The only time AUTHOR can have setVal() or recall() 
+    /** The only time AUTHOR can be pushed or popped 
      * called on it are in interpretDialogue, interpretStageDirection,
      * and function calls:
      * 
@@ -45,21 +45,21 @@ public class Interpreter {
         this.play = play;
         stage = new Stage();
         boolStack = new ArrayDeque<>();
-        AUTHOR.setVal(Locator.FIRST);
+        AUTHOR.push(Locator.FIRST);
     }
 
     public void interpret() throws IOException {
         long authorVal;
         do {
             interpretUntilReturn();
-            authorVal = AUTHOR.getVal();
+            authorVal = AUTHOR.peek();
         } while (authorVal > -1);
     }
 
     private void interpretUntilReturn() {
         boolean isReturnStmt;
         do {            
-            long thisLoc = AUTHOR.getVal();    
+            long thisLoc = AUTHOR.peek();    
             if (thisLoc == -1) {
                 break;
             }
@@ -76,14 +76,15 @@ public class Interpreter {
     }
 
     private boolean interpretDialogue(Dialogue dialogue, Player speaker) {
-        long location = AUTHOR.getVal();
+        long location = AUTHOR.peek();
         
         Player partner = stage.getOther(speaker, location);
         switch (dialogue) {
             case Dialogue.GetTheeStatement gth -> {
-                AUTHOR.setVal(gth.loc());
+                // TODO: args
+                AUTHOR.push(gth.loc());
                 interpretUntilReturn();
-                AUTHOR.recall();
+                AUTHOR.pop();
             }
             case Dialogue.GoToStatement gts -> {
                 AUTHOR.replaceTop(gts.loc());
@@ -97,18 +98,18 @@ public class Interpreter {
             }
             case Dialogue.NumberInStatement _ -> {
                 long newVal = Long.parseLong(IO.readln("\nEnter number: "));
-                partner.setVal(newVal);
+                partner.push(newVal);
             }
             case Dialogue.NumberOutStatement _ -> {
-                long val = partner.getVal();
+                long val = partner.peek();
                 IO.println(val);
             }
             case Dialogue.CharInStatement _ -> {
                 String s = IO.readln("\nEnter character: ");
-                partner.setVal(s.charAt(0));
+                partner.push(s.charAt(0));
             }
             case Dialogue.CharOutStatement _ -> {
-                long intVal = partner.getVal();
+                long intVal = partner.peek();
                 IO.print((char) intVal);
             }
             case Dialogue.ComparisonStatement cmp -> {
@@ -129,14 +130,17 @@ public class Interpreter {
                 partner.remember();
             }
             case Dialogue.RecallStatement _ -> {
-                partner.recall();
+                partner.pop();
             }
             case Dialogue.AssignStatement as -> {
                 Player target = as.toSelf() ? speaker : partner;
                 long value = interpExp(as.value(), speaker);
-                target.setVal(value);
+                target.push(value);
             }
-            case Dialogue.SendForthStatement _ -> throw new UnsupportedOperationException(); // TODO
+            case Dialogue.SendForthStatement sfs -> {
+                long value = interpExp(sfs.value(), speaker);
+                GREEK_CHORUS.push(value);
+            }
         }
 
         long nextLoc = play.nextStmt(location);
@@ -145,7 +149,7 @@ public class Interpreter {
     }
 
     private boolean interpretDirection(StageDirection direction) {
-        long location = AUTHOR.getVal();
+        long location = AUTHOR.peek();
         boolean isReturnStmt = false;
         
         switch (direction) {
@@ -175,7 +179,7 @@ public class Interpreter {
     }    
 
     private long interpExp(Expression value, Player speaker) {
-        long location = AUTHOR.getVal();
+        long location = AUTHOR.peek();
         return switch (value) {
             case LiteralExpression lit -> lit.value();
             case UnaryExpression une -> {
@@ -204,18 +208,19 @@ public class Interpreter {
                     throw new InterpretationException("Pronoun was null", location);
                 }
                 if (prn.firstPerson()) {
-                    yield speaker.getVal();
+                    yield speaker.peek();
                 }
-                yield stage.getOther(speaker, location).getVal();
+                yield stage.getOther(speaker, location).peek();
             }
-            case PlayerExpression plr -> plr.player().getVal();
+            case PlayerExpression plr -> plr.player().peek();
             case FunctionCallExpression fce -> {
-                AUTHOR.setVal(fce.loc());
+                // TODO: args
+                AUTHOR.push(fce.loc());
 
                 interpretUntilReturn();
 
-                long returnVal = AUTHOR.getVal();
-                AUTHOR.recall(); // remove return value from stack
+                long returnVal = AUTHOR.peek();
+                AUTHOR.pop(); // remove return value from stack
                 yield returnVal;
             }
         };

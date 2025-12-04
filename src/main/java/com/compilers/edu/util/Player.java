@@ -28,22 +28,21 @@ public class Player extends Actor {
     }
 
     @Override
-    public long getVal() {
+    public long peek() {
         return _current;
     }
 
     @Override
-    public void setVal(long newVal) {
+    public void push(long newVal) {
         _current = newVal;
     }
 
-    @Override
     public void remember() {
         _stack.push(_current);
     }
 
     @Override
-    public void recall() throws NoSuchElementException {
+    public void pop() throws NoSuchElementException {
         _current = _stack.pop();
     }
 
