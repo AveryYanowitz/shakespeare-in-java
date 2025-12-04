@@ -82,5 +82,5 @@ person  : FIRST_P  # FirstPerson
 	    | SECOND_P # SecondPerson
         ;
 
-words   : (WORD | THE | ORDINAL)+?  ;
+words   : (WORD | THE | ORDINAL | OF)+?  ;
 comment : (~(STMT_END))+? ;

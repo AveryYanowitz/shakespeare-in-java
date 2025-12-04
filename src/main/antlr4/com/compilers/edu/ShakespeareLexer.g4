@@ -94,7 +94,7 @@ fragment MEMBER   : M E M B E R     ;
 // General text
 ZERO      : N O T H I N G      ;
 
-WORD      : [a-zA-Z']+         ;
+WORD      : [a-zA-Z'()]+         ;
 
 LBRACK  : '['                  ;
 RBRACK  : ']'                  ;
