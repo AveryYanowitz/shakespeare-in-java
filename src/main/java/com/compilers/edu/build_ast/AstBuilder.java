@@ -328,20 +328,20 @@ public class AstBuilder {
                 yield new Expression.LiteralExpression(val);
             }
             case EnsembleExpressionContext eec -> {
-                int ordinal = switch (eec.ORDINAL().getText().toLowerCase()) {
-                    case "first"   -> 1;
-                    case "second"  -> 2;
-                    case "third"   -> 3;
-                    case "fourth"  -> 4;
-                    case "fifth"   -> 5;
-                    case "sixth"   -> 6;
-                    case "seventh" -> 7;
-                    case "eighth"  -> 8;
-                    case "ninth"   -> 9;
-                    case "tenth"   -> 10;
+                int index = switch (eec.ORDINAL().getText().toLowerCase()) {
+                    case "first"   -> 0;
+                    case "second"  -> 1;
+                    case "third"   -> 2;
+                    case "fourth"  -> 3;
+                    case "fifth"   -> 4;
+                    case "sixth"   -> 5;
+                    case "seventh" -> 6;
+                    case "eighth"  -> 7;
+                    case "ninth"   -> 8;
+                    case "tenth"   -> 9;
                     default -> throw new InvalidElementException(eec.ORDINAL().getText(), Integer.class);
                 };
-                yield new Expression.EnsembleMemberExpression(ordinal);
+                yield new Expression.EnsembleMemberExpression(index);
             }
             default -> null;
         };

@@ -82,10 +82,11 @@ public class Interpreter {
         Player partner = stage.getOther(speaker, location);
         switch (dialogue) {
             case Dialogue.GetTheeStatement gth -> {
-                // TODO: args
+                stage.enterEnsemble(gth.numArgs());
                 AUTHOR.push(gth.loc());
                 interpretUntilReturn();
                 AUTHOR.pop();
+                stage.exitEnsemble(gth.numArgs());
             }
             case Dialogue.GoToStatement gts -> {
                 AUTHOR.replaceTop(gts.loc());
@@ -224,7 +225,11 @@ public class Interpreter {
                 AUTHOR.pop(); // remove return value from stack
                 yield returnVal;
             }
-            case EnsembleMemberExpression eme -> throw new UnsupportedOperationException(); // TODO
+            case EnsembleMemberExpression eme -> {
+                int i = eme.ordinal();
+                yield stage.ensembleValue(i);
+            }
         };
     }
+   
 }

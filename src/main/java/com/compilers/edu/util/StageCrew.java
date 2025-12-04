@@ -8,7 +8,7 @@ public class StageCrew extends Actor {
     public static final StageCrew AUTHOR = new StageCrew("William");
     public static final StageCrew GREEK_CHORUS = new StageCrew("Greek Chorus");
     
-    private StageCrew(String name) {
+    public StageCrew(String name) {
         super(name, true);
     }
 
@@ -27,9 +27,9 @@ public class StageCrew extends Actor {
     }
 
     @Override
-    public void pop() throws StagingException {
+    public long pop() throws StagingException {
         try {
-            _stack.pop();
+            return _stack.pop();
         } catch (NoSuchElementException e) {
             throw new StagingException(_name+"'s stack is empty!", -1);
         }

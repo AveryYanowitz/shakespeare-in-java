@@ -18,11 +18,11 @@ public abstract class Actor implements Comparable<Actor> {
 
     // --- Abstract Methods --- //
 
-    abstract long peek();
-    abstract void push(long newVal);
-    abstract void pop() throws StagingException;
-    abstract void enter();
-    abstract void exit();
+    public abstract long peek();
+    public abstract void push(long newVal);
+    public abstract long pop() throws StagingException;
+    public abstract void enter();
+    public abstract void exit();
 
     // --- Concrete Methods --- //
 

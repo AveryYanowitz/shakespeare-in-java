@@ -42,8 +42,9 @@ public class Player extends Actor {
     }
 
     @Override
-    public void pop() throws NoSuchElementException {
+    public long pop() throws NoSuchElementException {
         _current = _stack.pop();
+        return _current;
     }
 
 }

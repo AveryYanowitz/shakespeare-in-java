@@ -6,11 +6,13 @@ import com.compilers.edu.util.Player;
 import com.compilers.edu.util.StageCrew;
 
 public class Stage {
-    private Actor[] onstage;
+    private final Actor[] onstage;
+    private Actor[] ensemble;
     private final int STAGE_SIZE;
 
     public Stage() {
         onstage = new Actor[4];
+        ensemble = genEnsemble(10);
         STAGE_SIZE = 2; // Exclude StageCrew
         onstage[2] = StageCrew.AUTHOR;
         onstage[3] = StageCrew.GREEK_CHORUS;
@@ -80,6 +82,23 @@ public class Stage {
         }
     }
 
+    public void enterEnsemble(long size) {
+        for (int i = 0; i < size; i++) {
+            long startVal = StageCrew.GREEK_CHORUS.pop();
+            ensemble[i].push(startVal);
+        }
+    }
+
+    public void exitEnsemble(long size) {
+        for (int i = 0; i < size; i++) {
+            ensemble[i].pop();
+        }
+    }
+
+    public long ensembleValue(int index) {
+        return ensemble[index].peek();
+    }
+
     private int findIndex(Player player) {
         for (int i = 0; i < STAGE_SIZE; i++) { // exclude author
             if (onstage[i] == player) {
@@ -87,6 +106,14 @@ public class Stage {
             }
         }
         return -1;
+    }
+
+    private static Actor[] genEnsemble(int len) {
+        Actor[] ensemble = new Actor[len];
+        for (int i = 0; i < len; i++) {
+            ensemble[i] = new StageCrew("Ensemble Member "+(i + 1));
+        }
+        return ensemble;
     }
 
 }
