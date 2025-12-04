@@ -23,6 +23,7 @@ import com.compilers.edu.ShakespeareParser.ComparisonTestSentenceContext;
 import com.compilers.edu.ShakespeareParser.ConstantExpressionContext;
 import com.compilers.edu.ShakespeareParser.CurtainsLineContext;
 import com.compilers.edu.ShakespeareParser.DialogueLineContext;
+import com.compilers.edu.ShakespeareParser.EnsembleExpressionContext;
 import com.compilers.edu.ShakespeareParser.EnterLineContext;
 import com.compilers.edu.ShakespeareParser.EqualityTestSentenceContext;
 import com.compilers.edu.ShakespeareParser.ExeuntLineContext;
@@ -325,6 +326,22 @@ public class AstBuilder {
                 
                 long val = evalLiteral(words);
                 yield new Expression.LiteralExpression(val);
+            }
+            case EnsembleExpressionContext eec -> {
+                int ordinal = switch (eec.ORDINAL().getText().toLowerCase()) {
+                    case "first"   -> 1;
+                    case "second"  -> 2;
+                    case "third"   -> 3;
+                    case "fourth"  -> 4;
+                    case "fifth"   -> 5;
+                    case "sixth"   -> 6;
+                    case "seventh" -> 7;
+                    case "eighth"  -> 8;
+                    case "ninth"   -> 9;
+                    case "tenth"   -> 10;
+                    default -> throw new InvalidElementException(eec.ORDINAL().getText(), Integer.class);
+                };
+                yield new Expression.EnsembleMemberExpression(ordinal);
             }
             default -> null;
         };

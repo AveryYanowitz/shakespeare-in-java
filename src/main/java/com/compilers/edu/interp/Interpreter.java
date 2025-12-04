@@ -10,6 +10,7 @@ import com.compilers.edu.ast.dramatic_structure.Play;
 import com.compilers.edu.ast.elements.Dialogue;
 import com.compilers.edu.ast.elements.Expression;
 import com.compilers.edu.ast.elements.Expression.BinaryExpression;
+import com.compilers.edu.ast.elements.Expression.EnsembleMemberExpression;
 import com.compilers.edu.ast.elements.Expression.FunctionCallExpression;
 import com.compilers.edu.ast.elements.Expression.LiteralExpression;
 import com.compilers.edu.ast.elements.Expression.PlayerExpression;
@@ -223,6 +224,7 @@ public class Interpreter {
                 AUTHOR.pop(); // remove return value from stack
                 yield returnVal;
             }
+            case EnsembleMemberExpression eme -> throw new UnsupportedOperationException(); // TODO
         };
     }
 }

@@ -56,6 +56,7 @@ integer   : ZERO      					     			# ZeroExpression
 		  | unary_op integer			     			# UnaryOpExpression
 		  | person					 	     			# PersonExpression
 		  | words						     		    # ConstantExpression
+		  | ORDINAL ENSEMBLE_MEMBER 					# EnsembleExpression
 		  | THE SPAWN OF ACT ROMAN_NUMERAL args?        # ActExpression
 		  | THE SPAWN OF SCENE ROMAN_NUMERAL args? 		# SceneExpression
 		  ;

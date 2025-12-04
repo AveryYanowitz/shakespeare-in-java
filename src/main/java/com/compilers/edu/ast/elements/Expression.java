@@ -16,4 +16,6 @@ public sealed interface Expression {
 
     record FunctionCallExpression(long loc, long numArgs) implements Expression {}
 
+    record EnsembleMemberExpression(int ordinal) implements Expression {}
+
 }
