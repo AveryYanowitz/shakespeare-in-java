@@ -14,4 +14,9 @@ public class InvalidElementException extends RuntimeException {
         super("Invalid element "+obj+" from class "+className+" at "+locString);
     }
 
+    public InvalidElementException(String obj, Class<?> type, String explanation) {
+        String className = type.getSimpleName();
+        super("Invalid element "+obj+" from class "+className+" because "+explanation);
+    }
+
 }

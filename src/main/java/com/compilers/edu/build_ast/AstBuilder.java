@@ -362,7 +362,12 @@ public class AstBuilder {
             return 0;
         }
         List<TerminalNode> words = args.words().WORD();
-        return evalLiteral(words);
+        long numArgs = evalLiteral(words);
+        if (numArgs < 0) {
+            String longStr = Long.toString(numArgs);
+            throw new InvalidElementException(longStr, Long.class, "can't have <0 args");
+        }
+        return numArgs;
     }
 
     private static int valenceOf(String word) {
