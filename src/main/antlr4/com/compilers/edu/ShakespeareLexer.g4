@@ -8,12 +8,15 @@ EXIT             : E X I T                         ; // caps or lower-case,
 EXEUNT           : E X E U N T                     ; // but I recommend caps
 CURTAINS         : C U R T A I N S                 ; // for aesthetics
 EXIT_PURSUED     : EXIT COMMA ' ' P U R S U E D ' ' B Y ;
-GOTO             : ORDER ' ' ADVANCE  ' to'        ;
-GET_THEE         : GET   ' ' SECOND_P ' to'        ;
+GOTO             : ORDER ' ' ADVANCE         ;
+GET_THEE         : GET   ' ' SECOND_P        ;
+SEND_FORTH       : ORDER ' send forth '            ;
+TO               : T O ;
 
 fragment ORDER   : L'et us' | W'e shall' | W'e must' ;
 fragment ADVANCE : R'eturn' | P'roceed'              ;
 fragment GET     : G'et'                             ;
+
 
 // Stacks
 REMEMBER : R'emember';
@@ -63,15 +66,35 @@ MORE_ : M O R E            ;
 // Grammatical particles
 COPULA : (A M) | (A R E) | (A R T) | (I S) | (W A S) | (W E R E) ;
 
-FIRST_P   : I | M'yself' | M'e' ;
-SECOND_P  : Y'ou' | Y'ourself'
-          | T'hou' | T'hee' | T'hyself'
+FIRST_P   : I | M Y S E L F | M E ;
+SECOND_P  : Y O U | Y O U R S E L F
+          | T H O U | T H E E | T H Y S E L F
           ;
+
+// Ensemble members
+
+ENSEMBLE_MEMBER   : ENSEMBLE WS MEMBER ;
+
+ORDINAL : FIRST | SECOND | THIRD | FOURTH | FIFTH | SIXTH | SEVENTH | EIGHTH | NINTH | TENTH ;
+
+fragment FIRST   : F I R S T     ;
+fragment SECOND  : S E C O N D   ;
+fragment THIRD   : T H I R D     ;
+fragment FOURTH  : F O U R T H   ;
+fragment FIFTH   : F I F T H     ;
+fragment SIXTH   : S I X T H     ;
+fragment SEVENTH : S E V E N T H ;
+fragment EIGHTH  : E I G H T H   ;
+fragment NINTH   : N I N T H     ;
+fragment TENTH   : T E N T H     ;
+
+fragment ENSEMBLE : E N S E M B L E ;
+fragment MEMBER   : M E M B E R     ;
 
 // General text
 ZERO      : N O T H I N G      ;
 
-WORD      : [a-zA-Z']+         ;
+WORD      : [a-zA-Z'()]+         ;
 
 LBRACK  : '['                  ;
 RBRACK  : ']'                  ;

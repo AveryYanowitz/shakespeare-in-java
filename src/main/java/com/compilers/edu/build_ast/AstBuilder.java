@@ -10,44 +10,11 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.antlr.v4.runtime.tree.ParseTree;
 import org.antlr.v4.runtime.tree.TerminalNode;
 
 import com.compilers.edu.ShakespeareParser;
-import com.compilers.edu.ShakespeareParser.ActContext;
-import com.compilers.edu.ShakespeareParser.ActExpressionContext;
-import com.compilers.edu.ShakespeareParser.BinaryOpExpressionContext;
-import com.compilers.edu.ShakespeareParser.CharInputSentenceContext;
-import com.compilers.edu.ShakespeareParser.CharOutputSentenceContext;
-import com.compilers.edu.ShakespeareParser.ComparisonTestSentenceContext;
-import com.compilers.edu.ShakespeareParser.ConstantExpressionContext;
-import com.compilers.edu.ShakespeareParser.CurtainsLineContext;
-import com.compilers.edu.ShakespeareParser.DialogueLineContext;
-import com.compilers.edu.ShakespeareParser.EnterLineContext;
-import com.compilers.edu.ShakespeareParser.EqualityTestSentenceContext;
-import com.compilers.edu.ShakespeareParser.ExeuntLineContext;
-import com.compilers.edu.ShakespeareParser.ExitLineContext;
-import com.compilers.edu.ShakespeareParser.ExitPursuedLineContext;
-import com.compilers.edu.ShakespeareParser.FirstPersonContext;
-import com.compilers.edu.ShakespeareParser.GetTheeActSentenceContext;
-import com.compilers.edu.ShakespeareParser.GetTheeSceneSentenceContext;
-import com.compilers.edu.ShakespeareParser.GotoActSentenceContext;
-import com.compilers.edu.ShakespeareParser.GotoSceneSentenceContext;
-import com.compilers.edu.ShakespeareParser.IfSentenceContext;
-import com.compilers.edu.ShakespeareParser.IfSoExpressionContext;
-import com.compilers.edu.ShakespeareParser.IntegerContext;
-import com.compilers.edu.ShakespeareParser.IntegerInputSentenceContext;
-import com.compilers.edu.ShakespeareParser.IntegerOutputSentenceContext;
-import com.compilers.edu.ShakespeareParser.LineContext;
-import com.compilers.edu.ShakespeareParser.PersonExpressionContext;
-import com.compilers.edu.ShakespeareParser.PopSentenceContext;
-import com.compilers.edu.ShakespeareParser.PushSentenceContext;
-import com.compilers.edu.ShakespeareParser.SceneContext;
-import com.compilers.edu.ShakespeareParser.SceneExpressionContext;
-import com.compilers.edu.ShakespeareParser.SentenceContext;
-import com.compilers.edu.ShakespeareParser.UnaryOpExpressionContext;
-import com.compilers.edu.ShakespeareParser.VarAssignmentSentenceContext;
-import com.compilers.edu.ShakespeareParser.WordsContext;
-import com.compilers.edu.ShakespeareParser.ZeroExpressionContext;
+import com.compilers.edu.ShakespeareParser.*;
 import com.compilers.edu.ast.dramatic_structure.Act;
 import com.compilers.edu.ast.dramatic_structure.Line;
 import com.compilers.edu.ast.dramatic_structure.Play;
@@ -62,9 +29,9 @@ import com.compilers.edu.ast.elements.UnaryOp;
 import com.compilers.edu.exceptions.AstException;
 import com.compilers.edu.exceptions.InvalidElementException;
 import com.compilers.edu.file_reading.FileUtil;
-import com.compilers.edu.util.LocationMaker;
-import com.compilers.edu.util.Player;
-import com.compilers.edu.util.RomanNumeral;
+import com.compilers.edu.interp.Player;
+import com.compilers.edu.locations.Locator;
+import com.compilers.edu.locations.RomanNumeral;
 
 public class AstBuilder {
     private static long actNum, sceneNum, lineNum, statementNum;
@@ -72,6 +39,12 @@ public class AstBuilder {
     private static Map<String, Integer> valenceMap;
     private static Set<String> determiners;
 
+    /**
+     * Convert a concrete parse tree to an abstract syntax tree
+     * @param pc The PlayContext representing the concrete parse three
+     * @return A Play object representing the AST
+     * @throws IOException If an issue is encountered when fetching the afinn or bonus CSVs
+     */
     public static Play buildPlay(ShakespeareParser.PlayContext pc) throws IOException {
         valenceMap = new HashMap<>();
         determiners = Set.of("the", "an", "a", "your", "thy", "my", "his", "her", "their", "that", "those", "this", "these");
@@ -224,7 +197,7 @@ public class AstBuilder {
                 String numString = gta.ROMAN_NUMERAL().getText();
                 try {
                     long actNum = new RomanNumeral(numString).longVal();
-                    long loc = LocationMaker.make(actNum, 1, 1, 1);
+                    long loc = Locator.make(actNum, 1, 1, 1);
                     yield new Dialogue.GoToStatement(loc);
                 } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
@@ -234,7 +207,7 @@ public class AstBuilder {
                 String numString = gts.ROMAN_NUMERAL().getText();
                 try {
                     long sceneNum = new RomanNumeral(numString).longVal();
-                    long loc = LocationMaker.make(actNum, sceneNum, 1, 1);
+                    long loc = Locator.make(actNum, sceneNum, 1, 1);
                     yield new Dialogue.GoToStatement(loc);
                 } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
@@ -244,8 +217,10 @@ public class AstBuilder {
                 String numString = gta.ROMAN_NUMERAL().getText();
                 try {
                     long actNum = new RomanNumeral(numString).longVal();
-                    long loc = LocationMaker.make(actNum, 1, 1, 1);
-                    yield new Dialogue.GetTheeStatement(loc);
+                    long loc = Locator.make(actNum, 1, 1, 1);
+
+                    long numArgs = numArgs(gta.args());
+                    yield new Dialogue.GetTheeStatement(loc, numArgs);
                 } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
                 }
@@ -254,11 +229,17 @@ public class AstBuilder {
                 String numString = gts.ROMAN_NUMERAL().getText();
                 try {
                     long sceneNum = new RomanNumeral(numString).longVal();
-                    long loc = LocationMaker.make(actNum, sceneNum, 1, 1);
-                    yield new Dialogue.GetTheeStatement(loc);
+                    long loc = Locator.make(actNum, sceneNum, 1, 1);
+                    
+                    long numArgs = numArgs(gts.args());
+                    yield new Dialogue.GetTheeStatement(loc, numArgs);
                 } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
                 }
+            }
+            case PushArgumentSentenceContext pasc -> {
+                Expression exp = buildExp(pasc.integer(), getCurrentLoc());
+                yield new Dialogue.SendForthStatement(exp);
             }
             default -> {
                 String sentenceType = sentence.getClass().getSimpleName();
@@ -285,8 +266,9 @@ public class AstBuilder {
                 String numString = acec.ROMAN_NUMERAL().getText();
                 try {
                     long actLong = new RomanNumeral(numString).longVal();
-                    long actLoc = LocationMaker.make(actLong, 1, 1, 1);
-                    yield new Expression.FunctionCallExpression(actLoc);
+                    long actLoc = Locator.make(actLong, 1, 1, 1);
+                    long numArgs = numArgs(acec.args());
+                    yield new Expression.FunctionCallExpression(actLoc, numArgs);
                 } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
                 }            
@@ -295,8 +277,9 @@ public class AstBuilder {
                 String numString = sec.ROMAN_NUMERAL().getText();
                 try {
                     long sceneLong = new RomanNumeral(numString).longVal();
-                    long sceneLoc = LocationMaker.make(actNum, sceneLong, 1, 1);
-                    yield new Expression.FunctionCallExpression(sceneLoc);
+                    long sceneLoc = Locator.make(actNum, sceneLong, 1, 1);
+                    long numArgs = numArgs(sec.args());
+                    yield new Expression.FunctionCallExpression(sceneLoc, numArgs);
                 } catch (ParseException e) {
                     throw new InvalidElementException(numString, RomanNumeral.class);
                 }
@@ -311,10 +294,24 @@ public class AstBuilder {
                     yield new Expression.PlayerExpression(cast.get(asString));
                 }
                 
-                String lastWord = words.getLast().getText();
-                int valence = valenceOf(lastWord);
-                long val = evalLiteral(words, valence);
+                long val = evalLiteral(words);
                 yield new Expression.LiteralExpression(val);
+            }
+            case EnsembleExpressionContext eec -> {
+                int index = switch (eec.ORDINAL().getText().toLowerCase()) {
+                    case "first"   -> 0;
+                    case "second"  -> 1;
+                    case "third"   -> 2;
+                    case "fourth"  -> 3;
+                    case "fifth"   -> 4;
+                    case "sixth"   -> 5;
+                    case "seventh" -> 6;
+                    case "eighth"  -> 7;
+                    case "ninth"   -> 8;
+                    case "tenth"   -> 9;
+                    default -> throw new InvalidElementException(eec.ORDINAL().getText(), Integer.class);
+                };
+                yield new Expression.EnsembleMemberExpression(index);
             }
             default -> null;
         };
@@ -329,6 +326,19 @@ public class AstBuilder {
         return player;
     }
 
+    private static long numArgs(ArgsContext args) {
+        if (args == null) {
+            return 0;
+        }
+        List<TerminalNode> words = args.words().WORD();
+        long numArgs = evalLiteral(words);
+        if (numArgs < 0) {
+            String longStr = Long.toString(numArgs);
+            throw new InvalidElementException(longStr, Long.class, "can't have <0 args");
+        }
+        return numArgs;
+    }
+
     private static int valenceOf(String word) {
         Integer valenceObj = valenceMap.get(word);
         if (valenceObj == null) {
@@ -339,7 +349,10 @@ public class AstBuilder {
         }
     }
 
-    private static long evalLiteral(List<TerminalNode> allWords, int valence) {
+    private static long evalLiteral(List<TerminalNode> allWords) {
+        String lastWord = allWords.getLast().getText();
+        int valence = valenceOf(lastWord);
+
         long numAdjectives = allWords.size() - 1; // exclude final word (since that determined valence)
         for (TerminalNode terminalNode : allWords) {
             String txt = terminalNode.getText().toLowerCase();
@@ -351,12 +364,12 @@ public class AstBuilder {
     }
 
     private static long getCurrentLoc() {
-        return LocationMaker.make(actNum, sceneNum, lineNum, statementNum);
+        return Locator.make(actNum, sceneNum, lineNum, statementNum);
     }
 
     private static String joinWithSpaces(WordsContext ctx) {
-        Stream<TerminalNode> nodeStream = ctx.WORD().stream();
-        return nodeStream.map(TerminalNode::getText)
+        Stream<ParseTree> children = ctx.children.stream();
+        return children.map(ParseTree::getText)
                 .collect(Collectors.joining(" "));
     }
 

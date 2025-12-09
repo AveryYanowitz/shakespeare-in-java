@@ -16,6 +16,12 @@ public enum BinOp {
     MINUS
     ;
 
+    /**
+     * Converts a concrete parse tree operation to an AST BinOp
+     * @param arithm The ParserContext to convert
+     * @param loc The location of the context (for exception handling)
+     * @return The corresponding BinOp
+     */
     public static BinOp convertBinary(Binary_opContext arithm, long loc) {
         return switch(arithm) {
             case ProductExpressionContext _ -> TIMES;

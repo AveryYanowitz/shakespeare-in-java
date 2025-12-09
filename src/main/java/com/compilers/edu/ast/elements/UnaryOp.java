@@ -15,6 +15,13 @@ public enum UnaryOp {
     THRICE,
     ROOT;
 
+    /**
+     * Converts a concrete parse tree operation to an AST UnaryOp
+     * @param arithm The ParserContext to convert
+     * @param loc The location of the context (for exception handling)
+     * @return The corresponding UnaryOp
+     */
+
     public static UnaryOp convertUnary(Unary_opContext arithm, long loc) {
         return switch(arithm) {
             case SquareExpressionContext _ -> SQUARE;
