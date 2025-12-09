@@ -17,6 +17,12 @@ public sealed interface Expression {
     record PlayerExpression(Player player) implements Expression {}
 
     record FunctionCallExpression(long loc, long numArgs) implements Expression {
+        /**
+         * Default record constructor, but throws an AstException if numArgs is larger than MAX_ARGS
+         * @param loc The location of the callee
+         * @param numArgs The number of args it's called with
+         */
+
         public FunctionCallExpression(long loc, long numArgs) {
             if (numArgs > Stage.MAX_ARGS) {
                 throw new AstException("Cannot have more than "+Stage.MAX_ARGS+" arguments");

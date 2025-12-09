@@ -9,6 +9,12 @@ public enum BoolOp {
     GTE
     ;
 
+    /**
+     * Get the inequality operator that corresponds semantically to the given booleans.
+     * @param lessThan Are you asking if something is less than?
+     * @param negated Are you negating whether it's less than?
+     * @return LT, GT, LTE, or GTE
+     */
     public static BoolOp getOp(boolean lessThan, boolean negated) {
         if (lessThan) {
             if (negated) {

@@ -23,6 +23,11 @@ public sealed interface Dialogue extends Statement {
     record GoToStatement(long loc) implements Dialogue {}
 
     record GetTheeStatement(long loc, long numArgs) implements Dialogue {
+        /**
+         * Default record constructor, but throws an AstException if numArgs is larger than MAX_ARGS
+         * @param loc The location to get thyself too
+         * @param numArgs The number of args to accompany thyself
+         */
         public GetTheeStatement(long loc, long numArgs) {
             if (numArgs > Stage.MAX_ARGS) {
                 throw new AstException("Cannot have more than "+Stage.MAX_ARGS+" arguments");

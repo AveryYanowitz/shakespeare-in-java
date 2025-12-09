@@ -8,6 +8,11 @@ import com.compilers.edu.locations.Locator;
 
 public record Play(Map<String, Player> cast, Map<Long, Act> script) {
 
+    /**
+     * Find the statement at the given location, or -1 if the location is invalid.
+     * @param loc The location to test
+     * @return The Statement object at that location
+     */
     public Statement stmtAt(long loc) {
         Line line = lineAt(loc);
         if (line == null) {
@@ -21,6 +26,11 @@ public record Play(Map<String, Player> cast, Map<Long, Act> script) {
         return line.stmts().get(stmtInt - 1);
     }
 
+    /**
+     * Find the line at the given location, or -1 if the location is invalid.
+     * @param loc The location to test
+     * @return The Line object at that location
+     */
     public Line lineAt(long loc) {
         Scene scene = sceneAt(loc);
         if (scene == null) {
@@ -34,6 +44,11 @@ public record Play(Map<String, Player> cast, Map<Long, Act> script) {
         return scene.lines().get(lineInt - 1);
     }
 
+    /**
+     * Find the scene at the given location, or -1 if the location is invalid.
+     * @param loc The location to test
+     * @return The Scene object at that location
+     */
     public Scene sceneAt(long loc) {
         Act act = script.get(Locator.act(loc));
         if (act == null) {
@@ -44,6 +59,12 @@ public record Play(Map<String, Player> cast, Map<Long, Act> script) {
         return act.scenes().get(scene);
     }
 
+    /**
+     * Find the next statement after loc, 
+     * or -1 if this is the last statement in the play.
+     * @param loc The starting location
+     * @return The location of the next statement
+     */
     public long nextStmt(long loc) {
         long stmt = Locator.stmt(loc);
 
@@ -57,6 +78,12 @@ public record Play(Map<String, Player> cast, Map<Long, Act> script) {
         return Locator.withStatement(lineLoc, 1);
     }
 
+    /**
+     * Find the first statement of the next line after loc, 
+     * or -1 if this is the last line in the play.
+     * @param loc The starting location
+     * @return The location of the next line (Statement I)
+     */
     public long nextLine(long loc) {
         long line  = Locator.line(loc);
 
@@ -68,6 +95,12 @@ public record Play(Map<String, Player> cast, Map<Long, Act> script) {
         return nextScene(loc);
     }
 
+    /**
+     * Find the first line of the next scene after loc, 
+     * or -1 if this is the last scene in the play.
+     * @param loc The starting location
+     * @return The location of the next scene (Line I)
+     */
     public long nextScene(long loc) {
         long act   = Locator.act(loc);
         long scene = Locator.scene(loc);
