@@ -18,18 +18,47 @@ public abstract class Actor implements Comparable<Actor> {
 
     // --- Abstract Methods --- //
 
+    /**
+     * Look at the top value of the Actor's stack without popping it
+     * @return The value at the top of the stack
+     */
     public abstract long peek();
+
+    /**
+     * Push the given value to the Actor's stack
+     * @param newVal The value to push
+     */
     public abstract void push(long newVal);
+
+    /**
+     * Remove and return the top value of the Actor's stack
+     * @return The value removed from the stack
+     * @throws StagingException If the Actor's stack is empty
+     */
     public abstract long pop() throws StagingException;
+
+    /** 
+     * Bring this Actor onstage.
+     */
     public abstract void enter();
+
+    /**
+     * Bring this Actor offstage.
+     */
     public abstract void exit();
 
     // --- Concrete Methods --- //
 
+    /**
+     * @return The Actor's name
+     */
     public String name() {
         return _name;
     }
 
+    /**
+     * @return If the Actor is onstage right now
+     */
     public boolean onstage() {
         return _onstage;
     }

@@ -17,10 +17,23 @@ public class Stage {
         ensemble = genEnsemble();
     }
 
+    /**
+     * Get the other player on the stage. Verifies if the speaker is onstage first.
+     * @param speaker The first player
+     * @param loc The location (for exception handling)
+     * @return The other player
+     */
     public Player getOther(Player speaker, long loc) {
         return getOther(speaker, true, loc);
     }
 
+    /**
+     * Get the other player on the stage. Verifies if the speaker is onstage first.
+     * @param speaker The first player
+     * @param loc The location (for exception handling)
+     * @param throwIfNone Whether to throw an exception (instead of returning null) if the speaker is alone
+     * @return The other player, or null if the speaker is alone on stage and throwIfNone is false
+     */
     public Player getOther(Player speaker, boolean throwIfNone, long loc) {
         if (!speaker.onstage()) {
             throw new StagingException(speaker, "speaking from offstage", loc);
@@ -41,6 +54,11 @@ public class Stage {
         return target;
     }
 
+    /**
+     * Remove the given player from the stage, or throw an exception if they're already offstage
+     * @param player The player to remove
+     * @param loc The location (for exception handling)
+     */
     public void remove(Player player, long loc) {
         int i = findIndex(player);
         if (i < 0 || i > STAGE_SIZE) {
@@ -54,6 +72,7 @@ public class Stage {
         player.exit();
     }
 
+    /** Exit all players on stage (if any) */
     public void removeAll() {
         for (int i = 0; i < STAGE_SIZE; i++) {
             Player p = (Player) onstage[i];
@@ -64,6 +83,11 @@ public class Stage {
         }
     }
 
+    /**
+     * Add the given player to the stage, or throw an exception if they're already onstage.
+     * @param player The player to add
+     * @param loc The location (for exception handling)
+     */
     public void add(Player player, long loc) {
         int i = findIndex(player);
         if (i != -1) {
@@ -81,6 +105,10 @@ public class Stage {
         }
     }
 
+    /**
+     * Enter a new function
+     * @param size The number of arguments in the entered function
+     */
     public void enterEnsemble(long size) {
         for (int i = 0; i < size; i++) {
             long startVal = StageCrew.GREEK_CHORUS.pop();
@@ -88,12 +116,21 @@ public class Stage {
         }
     }
 
+    /**
+     * Exit a function
+     * @param size The number of arguments in the exited function
+     */
     public void exitEnsemble(long size) {
         for (int i = 0; i < size; i++) {
             ensemble[i].pop();
         }
     }
 
+    /**
+     * Get the value of the index-th ensemble member
+     * @param index The index of the ensemble member to check
+     * @return The value of the ensemble member at that index
+     */
     public long ensembleValue(int index) {
         return ensemble[index].peek();
     }

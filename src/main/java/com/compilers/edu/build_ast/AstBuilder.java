@@ -39,6 +39,12 @@ public class AstBuilder {
     private static Map<String, Integer> valenceMap;
     private static Set<String> determiners;
 
+    /**
+     * Convert a concrete parse tree to an abstract syntax tree
+     * @param pc The PlayContext representing the concrete parse three
+     * @return A Play object representing the AST
+     * @throws IOException If an issue is encountered when fetching the afinn or bonus CSVs
+     */
     public static Play buildPlay(ShakespeareParser.PlayContext pc) throws IOException {
         valenceMap = new HashMap<>();
         determiners = Set.of("the", "an", "a", "your", "thy", "my", "his", "her", "their", "that", "those", "this", "these");

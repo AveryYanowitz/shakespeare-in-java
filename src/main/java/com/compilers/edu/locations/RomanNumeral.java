@@ -11,7 +11,12 @@ public record RomanNumeral (long longVal, String stringVal) implements Comparabl
 
     public static final long MAX_VALUE = 3999;
 
-    public RomanNumeral(long longVal) {
+    /**
+     * Create a RomanNumeral with the given numerical value
+     * @param longVal The value
+     * @throws IllegalArgumentException If longVal is less than 1 or greater than 3999
+     */
+    public RomanNumeral(long longVal) throws IllegalArgumentException {
         if (longVal == 0) {
             throw new IllegalArgumentException("Cannot instantiate zero-numeral; use RomanNumeral.blank() instead");
         }
@@ -22,15 +27,24 @@ public record RomanNumeral (long longVal, String stringVal) implements Comparabl
         this(longVal, s);
     }
 
+    /**
+     * Create a RomanNumeral with the given string form
+     * @param stringVal The string representation
+     * @throws ParseException If the given string does not represent a valid RomanNumeral
+     */
     public RomanNumeral(String stringVal) throws ParseException {
         int i = _f.parse(stringVal).intValue();
         this(i, stringVal);
     }
 
     private RomanNumeral() {
-        this(0, "");
+        this(0, "0");
     }
 
+    /**
+     * Returns a RomanNumeral object representing the number zero.
+     * @return A singleton instance (the same every time you call this function)
+     */
     public static RomanNumeral blank() {
         return blankNumeral;
     }
@@ -45,7 +59,12 @@ public record RomanNumeral (long longVal, String stringVal) implements Comparabl
         return stringVal;
     }
 
-    public RomanNumeral plusOne() {
+    /**
+     * The roman numeral representing this value plus one
+     * @return A new RomanNumeral instance
+     * @throws IllegalArgumentException If this represents 3999
+     */
+    public RomanNumeral plusOne() throws IllegalArgumentException {
         return new RomanNumeral(longVal + 1);
     }
 

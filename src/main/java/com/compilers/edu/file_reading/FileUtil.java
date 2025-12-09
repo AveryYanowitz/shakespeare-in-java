@@ -135,6 +135,12 @@ public class FileUtil {
         return getLineSetOrNone();
     }
 
+    /**
+     * Add the elements of a CSV to a Map
+     * @param filePath The path to the CSV to read from
+     * @param map The Map to mutate
+     * @throws IOException If an issue is encountered while reading the CSV
+     */
     public static void addFromCsv(String filePath, Map<String, Integer> map) throws IOException {
         try (FileReader fr = new FileReader(filePath)) {            
             CSVParser parser = CSVParser.builder()
@@ -161,6 +167,11 @@ public class FileUtil {
 
     // -----------
 
+    /**
+     * Get an ANTLR4 CommonTokenStream from System.in.
+     * @return The user's input as a CommonTokenStream, provided by the Shakespeare lexer
+     * @throws RuntimeException if an IOException is reached during lexing
+     */
     public static CommonTokenStream tokensFromInput() {
         try {
             Reader inReader = new InputStreamReader(System.in, System.getProperty("stdin.encoding"));
@@ -178,9 +189,7 @@ public class FileUtil {
             tokStream.fill();
             return tokStream;
         } catch (IOException e) {
-            System.err.println(e);
-            System.exit(1);
-            return null; // never executed
+            throw new RuntimeException();
         }
     }
 

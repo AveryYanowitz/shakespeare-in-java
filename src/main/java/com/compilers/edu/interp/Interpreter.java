@@ -1,6 +1,5 @@
 package com.compilers.edu.interp;
 
-import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.EmptyStackException;
@@ -46,7 +45,10 @@ public class Interpreter {
         AUTHOR.push(Locator.FIRST);
     }
 
-    public void interpret() throws IOException {
+    /**
+     * Interpret the play
+     */
+    public void interpret() {
         long authorVal;
         do {
             interpretUntilReturn();

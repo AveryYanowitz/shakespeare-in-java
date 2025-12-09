@@ -3,7 +3,9 @@ package com.compilers.edu.interp;
 import java.util.NoSuchElementException;
 import java.util.Set;
 
+import com.compilers.edu.exceptions.InterpretationException;
 import com.compilers.edu.exceptions.InvalidElementException;
+import com.compilers.edu.exceptions.StagingException;
 import com.compilers.edu.file_reading.FileUtil;
 
 public class Player extends Actor {
@@ -42,9 +44,13 @@ public class Player extends Actor {
     }
 
     @Override
-    public long pop() throws NoSuchElementException {
-        _current = _stack.pop();
-        return _current;
+    public long pop() throws StagingException {
+        try {
+            _current = _stack.pop();
+            return _current;
+        } catch (NoSuchElementException e) {
+            throw new InterpretationException(_name+"'s stack is empty!", -1);
+        }
     }
 
 }

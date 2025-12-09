@@ -60,6 +60,8 @@ Players have already been discussed: these are Shakespeare characters. (I couldn
 
 The other subclass of Actor is StageCrew, which consists of Actors who are always onstage. Two instances are accessible statically, AUTHOR and GREEK_CHORUS. The former is the call/return value stack, and the latter is a stack of arguments.
 
+The primary difference between these two subclasses, besides the semantic use, is that Player also has a current value (`_current`), which is not part of the stack. This may seem frustrating, but it's simply part of the genius of the original Shakespeare documentation, for which I can, regrettably, take no credit.
+
 ### Stage
 `Stage.java` is a class responsible for keeping track of who's onstage and when, as well as managing the arguments of a current function. At initialization, it creates an ensemble of length 16, which holds the possible arguments. (Attempting to call a function with more than 16 arguments will throw an exception during AST construction.)
 
