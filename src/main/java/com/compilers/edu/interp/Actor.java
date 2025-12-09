@@ -1,4 +1,4 @@
-package com.compilers.edu.util;
+package com.compilers.edu.interp;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -34,7 +34,7 @@ public abstract class Actor implements Comparable<Actor> {
         return _onstage;
     }
 
-    // --- Basic Methods --- //
+    // --- Basic Object Methods --- //
 
     @Override
     public boolean equals(Object o) {

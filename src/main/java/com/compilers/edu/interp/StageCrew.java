@@ -1,7 +1,8 @@
-package com.compilers.edu.util;
+package com.compilers.edu.interp;
 
 import java.util.NoSuchElementException;
 
+import com.compilers.edu.exceptions.InterpretationException;
 import com.compilers.edu.exceptions.StagingException;
 
 public class StageCrew extends Actor {
@@ -31,7 +32,7 @@ public class StageCrew extends Actor {
         try {
             return _stack.pop();
         } catch (NoSuchElementException e) {
-            throw new StagingException(_name+"'s stack is empty!", -1);
+            throw new InterpretationException(_name+"'s stack is empty!", -1);
         }
     }
 

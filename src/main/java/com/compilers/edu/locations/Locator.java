@@ -1,4 +1,4 @@
-package com.compilers.edu.util;
+package com.compilers.edu.locations;
 
 public class Locator {
     public static final long BASE = RomanNumeral.MAX_VALUE + 1;

@@ -1,6 +1,6 @@
 package com.compilers.edu.exceptions;
 
-import com.compilers.edu.util.Locator;
+import com.compilers.edu.locations.Locator;
 
 public class AstException extends RuntimeException {
     public AstException(String message, long loc) {

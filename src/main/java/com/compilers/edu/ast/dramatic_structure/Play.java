@@ -3,8 +3,8 @@ package com.compilers.edu.ast.dramatic_structure;
 import java.util.Map;
 
 import com.compilers.edu.ast.elements.Statement;
-import com.compilers.edu.util.Locator;
-import com.compilers.edu.util.Player;
+import com.compilers.edu.interp.Player;
+import com.compilers.edu.locations.Locator;
 
 public record Play(Map<String, Player> cast, Map<Long, Act> script) {
 

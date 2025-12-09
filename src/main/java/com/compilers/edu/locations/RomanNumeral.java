@@ -1,4 +1,4 @@
-package com.compilers.edu.util;
+package com.compilers.edu.locations;
 
 import java.text.ParseException;
 

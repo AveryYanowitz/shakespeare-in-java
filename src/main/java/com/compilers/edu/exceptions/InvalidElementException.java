@@ -1,6 +1,6 @@
 package com.compilers.edu.exceptions;
 
-import com.compilers.edu.util.Locator;
+import com.compilers.edu.locations.Locator;
 
 public class InvalidElementException extends RuntimeException {
     public InvalidElementException(String obj, Class<?> type) {

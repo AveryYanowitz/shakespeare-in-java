@@ -19,10 +19,7 @@ import com.compilers.edu.ast.elements.Expression.UnaryExpression;
 import com.compilers.edu.ast.elements.StageDirection;
 import com.compilers.edu.ast.elements.Statement;
 import com.compilers.edu.exceptions.InterpretationException;
-import com.compilers.edu.exceptions.StagingException;
-import com.compilers.edu.util.Locator;
-import com.compilers.edu.util.Player;
-import com.compilers.edu.util.StageCrew;
+import com.compilers.edu.locations.Locator;
 
 public class Interpreter {
     private final Stage stage;
@@ -171,7 +168,7 @@ public class Interpreter {
                     AUTHOR.replaceTop(interpExp(returnVal, null));
                     return true;
                 } catch (EmptyStackException e) {
-                    throw new StagingException("Exiting while pursued, but there's nowhere to go next!", 
+                    throw new InterpretationException("Exiting while pursued, but there's nowhere to go next!", 
                         location);
                 }
             }

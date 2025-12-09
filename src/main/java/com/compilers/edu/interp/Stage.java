@@ -1,21 +1,20 @@
 package com.compilers.edu.interp;
 
 import com.compilers.edu.exceptions.StagingException;
-import com.compilers.edu.util.Actor;
-import com.compilers.edu.util.Player;
-import com.compilers.edu.util.StageCrew;
 
 public class Stage {
     private final Actor[] onstage;
     private Actor[] ensemble;
-    private final int STAGE_SIZE;
+    
+    public static final int STAGE_SIZE = 2; // Exclude Author and Greek Chorus
+    public static final int MAX_ARGS = 16;
 
     public Stage() {
-        onstage = new Actor[4];
-        ensemble = genEnsemble(10);
-        STAGE_SIZE = 2; // Exclude StageCrew
+        onstage = new Actor[STAGE_SIZE + 2];
         onstage[2] = StageCrew.AUTHOR;
         onstage[3] = StageCrew.GREEK_CHORUS;
+
+        ensemble = genEnsemble();
     }
 
     public Player getOther(Player speaker, long loc) {
@@ -108,9 +107,9 @@ public class Stage {
         return -1;
     }
 
-    private static Actor[] genEnsemble(int len) {
-        Actor[] ensemble = new Actor[len];
-        for (int i = 0; i < len; i++) {
+    private static Actor[] genEnsemble() {
+        Actor[] ensemble = new Actor[MAX_ARGS];
+        for (int i = 0; i < MAX_ARGS; i++) {
             ensemble[i] = new StageCrew("Ensemble Member "+(i + 1));
         }
         return ensemble;

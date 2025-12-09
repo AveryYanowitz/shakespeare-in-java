@@ -1,7 +1,7 @@
 package com.compilers.edu.exceptions;
 
-import com.compilers.edu.util.Locator;
-import com.compilers.edu.util.Player;
+import com.compilers.edu.interp.Player;
+import com.compilers.edu.locations.Locator;
 
 public class StagingException extends RuntimeException {
     public StagingException(Player player, String issueWithPlayer, long loc) {

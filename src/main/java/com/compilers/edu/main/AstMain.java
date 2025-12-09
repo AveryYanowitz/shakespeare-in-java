@@ -12,7 +12,7 @@ import com.compilers.edu.ast.dramatic_structure.Line;
 import com.compilers.edu.ast.dramatic_structure.Play;
 import com.compilers.edu.build_ast.AstBuilder;
 import com.compilers.edu.file_reading.FileUtil;
-import com.compilers.edu.util.RomanNumeral;
+import com.compilers.edu.locations.RomanNumeral;
 
 public class AstMain {
     public static void main(String[] args) throws RecognitionException, IOException {

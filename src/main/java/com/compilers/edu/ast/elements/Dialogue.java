@@ -1,5 +1,8 @@
 package com.compilers.edu.ast.elements;
 
+import com.compilers.edu.exceptions.AstException;
+import com.compilers.edu.interp.Stage;
+
 /** A command given by an actor. */
 public sealed interface Dialogue extends Statement {
 
@@ -19,7 +22,15 @@ public sealed interface Dialogue extends Statement {
 
     record GoToStatement(long loc) implements Dialogue {}
 
-    record GetTheeStatement(long loc, long numArgs) implements Dialogue {}
+    record GetTheeStatement(long loc, long numArgs) implements Dialogue {
+        public GetTheeStatement(long loc, long numArgs) {
+            if (numArgs > Stage.MAX_ARGS) {
+                throw new AstException("Cannot have more than "+Stage.MAX_ARGS+" arguments");
+            }
+            this.loc = loc;
+            this.numArgs = numArgs;
+        }
+    }
     
     record RememberStatement() implements Dialogue {}
 
