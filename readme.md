@@ -124,25 +124,25 @@ Procedures calls and function expressions may both contain arguments. To do this
 
 
 ## Example Programs
-This project has several example programs written in Shakespeare, which can be divided into three categories. All of them can be found in `src/resources`. They’re all relatively simple, because writing anything complex in Shakespeare Lang is nearly as painful as writing assembly code manually.
+This project has several example programs written in Shakespeare, which can be divided into three categories. All of them can be found in `src/main/resources`. They’re all relatively simple, because writing anything complex in Shakespeare Lang is nearly as painful as writing assembly code manually.
 
 ### Canon Programs
 These are the two programs included in the original documentation, linked above. Both included bugs, which I fixed.
 
-* `hello.spl`: This program prints out “HELLO WORLD”
-* `primes.spl`: This program takes a number as input and outputs all the prime numbers less than or equal to it.
+* [`hello.spl`](src/main/resources/hello.spl): This program prints out “HELLO WORLD”
+* [`primes.spl`](src/main/resources/primes.spl): This program takes a number as input and outputs all the prime numbers less than or equal to it.
 
 ### Toy Programs
 These do nothing interesting, and serve only to test that various parts of the interpreter work. They are the programs whose titles include `toy`.
 
-* `get-thee-toy.spl`: This program prints out “A”.
-* `spawn-toy.spl`: This program prints out the number 16.
-* `rev-print-toy.spl`: This program takes in two numbers and prints them out in reverse order.
+* [`get-thee-toy.spl`](src/main/resources/get-thee-toy.spl): This program prints out “A”.
+* [`spawn-toy.spl`](src/main/resources/spawn-toy.spl): This program prints out the number 16.
+* [`rev-print-toy.spl`](src/main/resources/rev-print-toy.spl): This program takes in two numbers and prints them out in reverse order.
 
 
 ### Programs: Beyond Canon
 These programs are more complicated than the toy programs, and demonstrate new features of the expanded language.
 
-* `or.spl`: This program takes two numbers, each either 0 or 1, and outputs the result of putting them through an OR gate. It is written extremely inefficiently on purpose, to maximize the number of function calls.
-* `factorial.spl`: This program takes a number and prints its factorial, calculated (semi-)recursively.
-* `even-test.spl`: This program takes a number and prints out “Y” if it’s even, or “N” if it’s odd. It is mutually (semi-)recursive.
+* [`or.spl`](src/main/resources/or.spl): This program takes two numbers, each either 0 or 1, and outputs the result of putting them through an OR gate. It is written extremely inefficiently on purpose, to maximize the number of function calls.
+* [`factorial.spl`](src/main/resources/factorial.spl): This program takes a number and prints its factorial, calculated (semi-)recursively.
+* [`even-test.spl`](src/main/resources/even-test.spl): This program takes a number and prints out “Y” if it’s even, or “N” if it’s odd. It is mutually (semi-)recursive.
