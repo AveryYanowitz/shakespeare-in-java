@@ -1,13 +1,13 @@
 # Shakespeare: Beyond Canon
-This project is an interpreter based on the Shakespeare Programming Language, following as closely as possible the specifications, explicit and implicit, of [the original documentation](https://web.archive.org/web/20220721085340/http://shakespearelang.sourceforge.net/report/shakespeare/shakespeare.html), with one major exception: I have added function calls that implement a "branch and link" mechanism. (See **SPL Documentation** section for more information.)
+This project is an interpreter based on the Shakespeare Programming Language (SPL), following as closely as possible the specifications, explicit and implicit, of [the original documentation](https://web.archive.org/web/20220721085340/http://shakespearelang.sourceforge.net/report/shakespeare/shakespeare.html), with one major exception: I have added function calls that implement a "branch and link" mechanism. (See **SPL Documentation** section for more information.)
 
 ## Getting Started
 ### Project Outline
 This project is written in Java 25; you will need the corresponding JDK/JRE in order to run it, as well as Maven, the  build tool I used. 
 
-In addition to the typical Maven filepath under `src/main/java`, there is also an `src/main/antlr4` package that contains the lexer and parser grammars of this language, using ANTLR4. The ANTLR4 dependency is already included in the Maven build file, so it should work automatically. `src/lib` contains data files used to verify the accuracy of variable names and noun phrases, while `src/main/resources` contains example Shakespeare programs. (See **Example Programs** below for more information.)
+In addition to the typical Maven filepath under `src/main/java`, there is also an `src/main/antlr4` package that contains the lexer and parser grammars of this language, using ANTLR4. The ANTLR4 dependency is already included in the Maven build file, so it should work automatically. `src/lib` contains data files used to verify the accuracy of variable names and noun phrases, while `src/main/resources` contains example SPL programs. (See **Example Programs** below for more information.)
 
-There are three runnable files in this project, all in the `main` package. All three files, when run, will query the user for input in the default `System.in`. Once you've typed your input, press CTRL+D to submit it. The program will attempt to parse it as the name of a file in `src/main/resources`; if this fails, it will treat it as a Shakespeare program in itself. (If you attempt to input a file name and get an incomprehensible parsing error, it likely means the file was not found.)
+There are three runnable files in this project, all in the `main` package. All three files, when run, will query the user for input in the default `System.in`. Once you've typed your input, press CTRL+D to submit it. The program will attempt to parse it as the name of a file in `src/main/resources`; if this fails, it will treat it as an SPL program in itself. (If you attempt to input a file name and get an incomprehensible parsing error, it likely means the file was not found.)
 
 ### LexParseMain
 `LexParseMain` will attempt to separate the input program into tokens, then assemble these into a concrete parse tree. It will then print this tree vertically, with each node followed directly by its children; children are one indentation level greater than their parents. For non-terminal nodes, it will only have the class; for others, it will list the ANTLR4 token display name.
@@ -28,7 +28,7 @@ The `file_reading` package only has two programs: `FileUtil` and `GetPlyrNames`.
 
 ## Abstract Syntax
 ### `ast` Package
-The abstract syntax of Shakespeare has two categories: dramatic structure and elements. Dramatic structure corresponds to the play (the program), and the Acts that compose it. Acts are in turn divided into Scenes, which are lists of Lines. A Line is a list of commands. Elements are those commands: statements (both dialogue and stage directions) as well as expressions and operators. In other words, dramatic structure includes everything that can be branched or returned to, while elements include everything more granular.
+The abstract syntax of SPL has two categories: dramatic structure and elements. Dramatic structure corresponds to the play (the program), and the Acts that compose it. Acts are in turn divided into Scenes, which are lists of Lines. A Line is a list of commands. Elements are those commands: statements (both dialogue and stage directions) as well as expressions and operators. In other words, dramatic structure includes everything that can be branched or returned to, while elements include everything more granular.
 
 ### `build_ast` Package
 The `build_ast` package has a single file, the aptly-named `AstBuilder.java`. This takes a `ShakespeareParser.PlayContext` and recursively builds all of its component pieces. Before getting into the meat of the program, it parses the dramatis personae, which is a list of the variables in the program; if any variables are not named after Shakespeare characters, an error will be thrown, and AST construction will cease. Assuming all variables are valid, this process will yield the play's cast, equivalent to what less cultured programming languages might call a symbol table.
@@ -44,7 +44,7 @@ At last, the program will recursively build the AST of each Act, Scene, and Line
 
 ## Locations
 ### RomanNumeral
-Shakespeare programs do not use integers; instead, they use Roman numerals. Parsing them into numbers is non-trivial, but luckily, someone already made a Java library to solve that problem. However, it's not very fast, and the same numeral is typically referenced multiple times during AST building. To minimize the amount of repeated work, I created `RomanNumeral.java` to call the formatter once per instance, at construction.
+SPL programs do not use integers; instead, they use Roman numerals. Parsing them into numbers is non-trivial, but luckily, someone already made a Java library to solve that problem. However, it's not very fast, and the same numeral is typically referenced multiple times during AST building. To minimize the amount of repeated work, I created `RomanNumeral.java` to call the formatter once per instance, at construction.
 
 ### Locator
 Even with this optimization, Roman numerals are still slow. To fix that, once the interpreter gets underway, all locations are converted into Longs. Each location has four numbers: Act, Scene, Line, and Statement number. (That is, the four elements of `ast.dramatic_structure`.) Since the largest valid Roman numeral is 3999, a location can be conceptualized as a four-digit base-4000 number. This has to be a long, rather than an int, because it's too large to store in 32 bits.
@@ -56,11 +56,11 @@ Locator is a collection of utility functions that make this conversion as easy a
 
 ## Interpretation
 ### Actors, Players, and Stage Crew
-Players have already been discussed: these are Shakespeare characters. (I couldn't use `Character` because it conflicts with the base `java.lang.Character` class. After vacillating for far too long, I landed on `Player` as the next-best choice.) However, `Player.java` is actually a child subclass of `Actor.java`, which represents a Deque\<Long\>. I use Long rather than Integer because some Actors—namely StageCrew—store locations rather than integer values. I could have parameterized Actor, but it's nice to be able to store larger values in Player, too. Although this uses more memory, anyone who writes enough Shakespeare code to get an OutOfMemoryError probably deserves it.
+Players have already been discussed: these are Shakespeare characters. (I couldn't use `Character` because it conflicts with the base `java.lang.Character` class. After vacillating for far too long, I landed on `Player` as the next-best choice.) However, `Player.java` is actually a child subclass of `Actor.java`, which represents a Deque\<Long\>. I use Long rather than Integer because some Actors—namely StageCrew—store locations rather than integer values. I could have parameterized Actor, but it's nice to be able to store larger values in Player, too. Although this uses more memory, anyone who writes enough SPL code to get an OutOfMemoryError probably deserves it.
 
 The other subclass of Actor is StageCrew, which consists of Actors who are always onstage. Two instances are accessible statically, AUTHOR and GREEK_CHORUS. The former is the call/return value stack, and the latter is a stack of arguments.
 
-The primary difference between these two subclasses, besides the semantic use, is that Player also has a current value (`_current`), which is not part of the stack. This may seem frustrating, but it's simply part of the genius of the original Shakespeare documentation, for which I can, regrettably, take no credit.
+The primary difference between these two subclasses, besides the semantic use, is that Player also has a current value (`_current`), which is not part of their stack until pushed. This may seem frustrating, but it's simply part of the genius of the original SPL documentation, for which I can, regrettably, take no credit.
 
 ### Stage
 `Stage.java` is a class responsible for keeping track of who's onstage and when, as well as managing the arguments of a current function. At initialization, it creates an ensemble of length 16, which holds the possible arguments. (Attempting to call a function with more than 16 arguments will throw an exception during AST construction.)
@@ -79,7 +79,7 @@ The other special case are procedure/function calls: they push the location of t
 
 
 ## Exception Handling
-Though the Shakespeare Programming Language is about artistry, not "accuracy," it is still a programming language, and therefore can encounter errors. These are represented by the following custom Java exceptions, all of which are unchecked.
+SPL is more about artistry than "accuracy" in the traditional and limiting sense. Nonetheless, it does still operate on a computer, and therefore can encounter errors. These are represented by the following custom Java exceptions, all of which are unchecked.
 
 ### AstException
 `AstException` is a general-purpose class for a variety of errors in abstract syntax tree construction, mainly to do with parsing.
